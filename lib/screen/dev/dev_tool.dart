@@ -341,9 +341,7 @@ class DevToolPage extends HookWidget {
                 title: const Text('Welcome guide'),
                 onTap: () => context.pushNamed(
                   AppRoutes.welcome,
-                  arguments: const WelcomeArgs(
-                    destination: AppRoutes.login,
-                  ),
+                  arguments: const WelcomeArgs(destination: AppRoutes.login),
                 ),
               ),
               ListTile(

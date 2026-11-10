@@ -506,9 +506,8 @@ class WebViewPage extends HookWidget {
                         TextButton(
                           onPressed: () => Navigator.pop(dialogContext, false),
                           child: Text(
-                            MaterialLocalizations.of(
-                              dialogContext,
-                            ).cancelButtonLabel,
+                            MaterialLocalizations.of(dialogContext)
+                                .cancelButtonLabel,
                           ),
                         ),
                         FilledButton(

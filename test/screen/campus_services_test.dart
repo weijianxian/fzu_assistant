@@ -9,6 +9,7 @@ import 'package:fzu_assistant/model/campus_service.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/screen/guest/webview_page.dart';
 import 'package:fzu_assistant/screen/toolbox/campus_services/campus_services_page.dart';
+import 'package:fzu_assistant/service/settings/app_settings.dart';
 
 void main() {
   for (final locale in ['zh', 'en']) {
@@ -254,15 +255,20 @@ void main() {
         'fzu_password': 'password',
       });
       var loginOpened = false;
+      final settings = AppSettings();
+      addTearDown(settings.dispose);
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('zh'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const WebViewPage(
-            url: 'https://kjgl.fzu.edu.cn/libseat',
-            injectCookies: false,
-            injectSsoCookies: true,
+          home: AppSettingsProvider(
+            settings: settings,
+            child: const WebViewPage(
+              url: 'https://kjgl.fzu.edu.cn/libseat',
+              injectCookies: false,
+              injectSsoCookies: true,
+            ),
           ),
           onGenerateRoute: (route) {
             expect(route.name, AppRoutes.campusServicesLogin);

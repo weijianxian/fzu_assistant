@@ -6,14 +6,26 @@
 const kPublicNoticePattern =
     r'^https://jwch\.fzu\.edu\.cn/(?:content\.jsp|info/\d+/\d+\.htm)(?:[?#]|$)';
 
-/// Add a phone viewport only when the official document has none.
-const kPublicNoticeViewportJs = '''
+/// Add a phone viewport and an independent scrollport around each article
+/// table. Wrapping preserves the site's table, thead and tbody column layout.
+const kPublicNoticeDocumentJs = '''
   (() => {
-    if (document.querySelector('meta[name="viewport"]')) return;
-    const viewport = document.createElement('meta');
-    viewport.name = 'viewport';
-    viewport.content = 'width=device-width, initial-scale=1';
-    document.head.appendChild(viewport);
+    if (!document.querySelector('meta[name="viewport"]')) {
+      const viewport = document.createElement('meta');
+      viewport.name = 'viewport';
+      viewport.content = 'width=device-width, initial-scale=1';
+      document.head.appendChild(viewport);
+    }
+    if (!window.matchMedia('(max-width: 767px)').matches) return;
+    for (const table of document.querySelectorAll('.w-main .v_news_content table')) {
+      if (table.closest('.fzu-notice-table-scroll') || table.parentElement.closest('table')) {
+        continue;
+      }
+      const scrollport = document.createElement('div');
+      scrollport.className = 'fzu-notice-table-scroll';
+      table.before(scrollport);
+      scrollport.appendChild(table);
+    }
   })();
 ''';
 
@@ -21,8 +33,25 @@ const kPublicNoticeViewportJs = '''
 /// the phone layout and give wide tables/attachments their own scroll area.
 const kPublicNoticeCss = '''
   @media screen and (max-width: 767px) {
+    /* The fixed 66px next/previous arrows cover article text on a phone.
+       The same links remain available in .nav-single below the article. */
+    .nav-links {
+      display: none !important;
+    }
+
+    /* The site's body uses min-width: max-content; it otherwise grows to the
+       1294px header even when the article itself is made responsive. */
+    body,
+    .page {
+      box-sizing: border-box;
+      min-width: 0 !important;
+      width: 100% !important;
+      max-width: 100%;
+    }
+
     .w-top,
     .w-footer {
+      width: 100%;
       max-width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -52,8 +81,9 @@ const kPublicNoticeCss = '''
     }
 
     .w-main .xl_sj span {
-      padding-left: 0;
-      padding-right: 8px;
+      display: inline-block;
+      padding-left: 29px;
+      padding-right: 12px;
     }
 
     .w-main .xl_sj,
@@ -78,20 +108,13 @@ const kPublicNoticeCss = '''
       max-width: 100% !important;
     }
 
+    .w-main #detailCon {
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
+
     .w-main .v_news_content {
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    .w-main .v_news_content p,
-    .w-main .v_news_content div {
-      box-sizing: border-box;
-      max-width: 100% !important;
-      overflow-wrap: anywhere;
-    }
-
-    .w-main .v_news_content p {
-      white-space: normal !important;
+      overflow-wrap: break-word;
     }
 
     .w-main .v_news_content img,
@@ -105,13 +128,18 @@ const kPublicNoticeCss = '''
       max-width: 100% !important;
     }
 
-    .w-main .v_news_content table {
+    .w-main .v_news_content .fzu-notice-table-scroll {
       box-sizing: border-box;
-      display: block;
       width: 100% !important;
       max-width: 100% !important;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+    }
+
+    .w-main .v_news_content .fzu-notice-table-scroll > table {
+      width: max-content !important;
+      min-width: 100%;
+      max-width: none !important;
     }
 
     /* Visual SiteBuilder puts download links in a direct child list. */

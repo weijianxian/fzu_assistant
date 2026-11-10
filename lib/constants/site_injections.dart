@@ -62,7 +62,7 @@ const kSiteInjections = <SiteInjection>[
   // 教务处公开通知正文与文章链接。
   SiteInjection(
     pattern: kPublicNoticePattern,
-    js: kPublicNoticeViewportJs,
+    js: kPublicNoticeDocumentJs,
     css: kPublicNoticeCss,
   ),
   // 招聘会和宣讲会官方详情仅在内置 WebView 的手机宽度下适配。
