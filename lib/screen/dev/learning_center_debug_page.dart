@@ -199,7 +199,7 @@ class LearningCenterDebugPage extends HookWidget {
           _DebugButtonGroup(
             children: [
               button(
-                'Direct check-in (debug)',
+                'Dheck in',
                 () => request('/station/app/signIn', {
                   'id': appointmentId.text.trim(),
                 }),
