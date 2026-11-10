@@ -622,6 +622,18 @@
   "@webView": {
     "description": "webView"
   },
+  "webViewDisableCssInjection": "关闭 CSS 注入",
+  "@webViewDisableCssInjection": {
+    "description": "WebView overflow menu action to disable page injection"
+  },
+  "webViewEnableCssInjection": "开启 CSS 注入",
+  "@webViewEnableCssInjection": {
+    "description": "WebView overflow menu action to enable page injection"
+  },
+  "webViewInjectionRefreshPrompt": "切换 CSS 注入需要刷新当前网页，确定继续吗？",
+  "@webViewInjectionRefreshPrompt": {
+    "description": "Confirmation before toggling WebView injection and reloading"
+  },
   "sslWarning": "SSL 证书验证已跳过，请注意网页安全",
   "@sslWarning": {
     "description": "warning shown when SSL certificate verification is bypassed in WebView"

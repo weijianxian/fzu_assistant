@@ -53,6 +53,10 @@ class WebViewPage extends HookWidget {
     final sso = SsoService.instance;
     final revision = useValueListenable(sso.sessionRevision);
     final retry = useState(0);
+    final injectionEnabledHere = useState(true);
+    final siteInjectionEnabled = useValueListenable(
+      AppSettingsProvider.of(context).siteInjectionEnabled,
+    );
     final controller = useRef<InAppWebViewController?>(null);
     final navigationRevision = useRef(0);
     final campusBridge = useMemoized(CampusWebViewBridge.new);
@@ -214,21 +218,50 @@ class WebViewPage extends HookWidget {
     }, [preparationKey]);
 
     Future<void> injectForDomain(InAppWebViewController web, Uri? uri) async {
-      if (!context.mounted ||
-          !AppSettingsProvider.of(context).siteInjectionEnabled.value) {
-        return;
+      if (uri == null || !context.mounted) return;
+      final matchingIndexes = [
+        for (var index = 0; index < kSiteInjections.length; index++)
+          if (RegExp(kSiteInjections[index].pattern).hasMatch(uri.toString()))
+            index,
+      ];
+      if (matchingIndexes.isEmpty) return;
+      final navigation = navigationRevision.value;
+      Future<bool> stillOnDocument() async {
+        if (!currentBrowser(web) ||
+            navigationRevision.value != navigation ||
+            !injectionEnabledHere.value ||
+            !AppSettingsProvider.of(context).siteInjectionEnabled.value) {
+          return false;
+        }
+        final current = await browserDocument(web);
+        return current != null &&
+            current.scheme == uri.scheme &&
+            current.host == uri.host &&
+            current.port == uri.port &&
+            current.path == uri.path &&
+            current.query == uri.query &&
+            navigationRevision.value == navigation;
       }
-      for (final injection in kSiteInjections) {
-        if (RegExp(injection.pattern).hasMatch(uri?.toString() ?? '')) {
-          if (injection.css != null) {
-            await web.evaluateJavascript(
-              source:
-                  'var s=document.createElement("style");s.textContent=${_jsStringLiteral(injection.css!)};document.head.appendChild(s);',
-            );
-          }
-          if (injection.js != null) {
-            await web.evaluateJavascript(source: injection.js!);
-          }
+
+      if (!await stillOnDocument()) return;
+      for (final index in matchingIndexes) {
+        final injection = kSiteInjections[index];
+        if (injection.css != null) {
+          if (!await stillOnDocument()) return;
+          await web.evaluateJavascript(
+            source:
+                '(() => {'
+                'if (document.getElementById("fzu-site-injection-$index")) return;'
+                'var s=document.createElement("style");'
+                's.id="fzu-site-injection-$index";'
+                's.textContent=${_jsStringLiteral(injection.css!)};'
+                'document.head.appendChild(s);'
+                '})()',
+          );
+        }
+        if (injection.js != null) {
+          if (!await stillOnDocument()) return;
+          await web.evaluateJavascript(source: injection.js!);
         }
       }
     }
@@ -435,7 +468,12 @@ class WebViewPage extends HookWidget {
                   }
                   return;
                 }
-                await injectForDomain(web, uri);
+                try {
+                  await injectForDomain(web, uri);
+                } catch (_) {
+                  // Navigation can replace the document while an injection
+                  // callback is awaiting the native WebView.
+                }
               },
             ),
           ),
@@ -453,6 +491,43 @@ class WebViewPage extends HookWidget {
               switch (value) {
                 case 'refresh':
                   retry.value++;
+                case 'toggleInjection':
+                  final enable = !injectionEnabledHere.value;
+                  final confirmed = await showDialog<bool>(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
+                      title: Text(
+                        enable
+                            ? l10n.webViewEnableCssInjection
+                            : l10n.webViewDisableCssInjection,
+                      ),
+                      content: Text(l10n.webViewInjectionRefreshPrompt),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext, false),
+                          child: Text(
+                            MaterialLocalizations.of(
+                              dialogContext,
+                            ).cancelButtonLabel,
+                          ),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(dialogContext, true),
+                          child: Text(l10n.refresh),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (!context.mounted || confirmed != true) return;
+                  injectionEnabledHere.value = enable;
+                  navigationRevision.value++;
+                  final web = controller.value;
+                  if (web == null || !currentBrowser(web)) return;
+                  try {
+                    await web.reload();
+                  } catch (_) {
+                    if (context.mounted) retry.value++;
+                  }
                 case 'copy':
                   await Clipboard.setData(
                     ClipboardData(text: currentUrl.value),
@@ -473,6 +548,15 @@ class WebViewPage extends HookWidget {
             },
             itemBuilder: (_) => [
               PopupMenuItem(value: 'refresh', child: Text(l10n.refresh)),
+              if (siteInjectionEnabled)
+                PopupMenuItem(
+                  value: 'toggleInjection',
+                  child: Text(
+                    injectionEnabledHere.value
+                        ? l10n.webViewDisableCssInjection
+                        : l10n.webViewEnableCssInjection,
+                  ),
+                ),
               PopupMenuItem(value: 'copy', child: Text(l10n.copyLink)),
               PopupMenuItem(value: 'open', child: Text(l10n.openInBrowser)),
               PopupMenuItem(value: 'clear', child: Text(l10n.clearCookies)),

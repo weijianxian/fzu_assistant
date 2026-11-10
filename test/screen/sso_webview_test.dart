@@ -10,17 +10,20 @@ import 'package:fzu_assistant/model/campus_service.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/screen/guest/webview_page.dart';
 import 'package:fzu_assistant/service/api/sso_service.dart';
+import 'package:fzu_assistant/service/settings/app_settings.dart';
 
 void main() {
   final platform = _BrowserPlatform();
   final previousGeolocator = GeolocatorPlatform.instance;
   final locations = _Locations();
+  final settings = AppSettings();
   setUpAll(() {
     InAppWebViewPlatform.instance = platform;
     GeolocatorPlatform.instance = locations;
   });
   tearDownAll(() => GeolocatorPlatform.instance = previousGeolocator);
   setUp(() {
+    settings.siteInjectionEnabled.value = true;
     platform.cookies
       ..saved = null
       ..acceptCookie = true
@@ -33,20 +36,116 @@ void main() {
     });
   });
 
-  Widget app(CampusService service, {RouteFactory? onGenerateRoute}) =>
-      MaterialApp(
-        locale: const Locale('zh'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        onGenerateRoute: onGenerateRoute,
-        home: WebViewPage(
-          url: service.url,
-          injectCookies: false,
-          injectSsoCookies: service.requiresSso,
-        ),
-      );
+  Widget app(
+    CampusService service, {
+    RouteFactory? onGenerateRoute,
+    String? urlOverride,
+  }) => MaterialApp(
+    locale: const Locale('zh'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    onGenerateRoute: onGenerateRoute,
+    home: AppSettingsProvider(
+      settings: settings,
+      child: WebViewPage(
+        url: urlOverride ?? service.url,
+        injectCookies: false,
+        injectSsoCookies: service.requiresSso,
+      ),
+    ),
+  );
 
   final loginPrompt = find.widgetWithText(FilledButton, '统一身份认证登录');
+  testWidgets('injects only into the current WebView document', (tester) async {
+    await tester.pumpWidget(
+      app(CampusService.map, urlOverride: 'https://example.com/'),
+    );
+    await tester.pumpAndSettle();
+    final view =
+        tester.widget<InAppWebView>(find.byType(InAppWebView)).platform
+            as _BrowserView;
+
+    view.controller.url = WebUri('https://example.com/other');
+    view.finish('https://example.com/');
+    await tester.pumpAndSettle();
+    expect(view.controller.scripts, isEmpty);
+
+    view.controller.url = WebUri('https://example.com/');
+    view.finish('https://example.com/');
+    await tester.pumpAndSettle();
+    expect(view.controller.scripts, hasLength(2));
+    expect(view.controller.scripts.first, contains('fzu-site-injection-0'));
+    expect(view.controller.scripts.last, contains('inject-success'));
+
+    settings.siteInjectionEnabled.value = false;
+    view.finish('https://example.com/');
+    await tester.pumpAndSettle();
+    expect(view.controller.scripts, hasLength(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('menu confirms injection change before reloading this WebView', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(CampusService.map, urlOverride: 'https://example.com/'),
+    );
+    await tester.pumpAndSettle();
+    final view =
+        tester.widget<InAppWebView>(find.byType(InAppWebView)).platform
+            as _BrowserView;
+    view.controller.url = WebUri('https://example.com/');
+    view.finish('https://example.com/');
+    await tester.pumpAndSettle();
+    expect(view.controller.scripts, hasLength(2));
+
+    int reloads() => platform.views.fold(
+      0,
+      (total, browser) => total + browser.controller.reloads,
+    );
+    expect(find.byIcon(Icons.code_off_outlined), findsNothing);
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('关闭 CSS 注入'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('切换 CSS 注入需要刷新当前网页，确定继续吗？'), findsOneWidget);
+    expect(reloads(), 0);
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(reloads(), 0);
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    expect(find.text('关闭 CSS 注入'), findsOneWidget);
+    await tester.tap(find.text('关闭 CSS 注入'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '刷新'));
+    await tester.pumpAndSettle();
+    expect(reloads(), 1);
+    final disabledView = platform.views.last;
+    disabledView.controller.url = WebUri('https://example.com/');
+    disabledView.controller.scripts.clear();
+    disabledView.finish('https://example.com/');
+    await tester.pumpAndSettle();
+    expect(disabledView.controller.scripts, isEmpty);
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('开启 CSS 注入'));
+    await tester.pumpAndSettle();
+    expect(reloads(), 1);
+    await tester.tap(find.widgetWithText(FilledButton, '刷新'));
+    await tester.pumpAndSettle();
+    expect(reloads(), 2);
+    final enabledView = platform.views.last;
+    enabledView.controller.url = WebUri('https://example.com/');
+    enabledView.finish('https://example.com/');
+    await tester.pumpAndSettle();
+    expect(enabledView.controller.scripts, hasLength(2));
+    expect(tester.takeException(), isNull);
+  });
+
   // The production cookie queue is shared across browser instances. Keep the
   // complete browser lifecycle in one fake-async zone, including logout.
   testWidgets(
@@ -324,6 +423,7 @@ class _Controller extends PlatformInAppWebViewController {
   WebUri? url;
   Completer<Object?>? document;
   final scripts = <String>[];
+  int reloads = 0;
 
   @override
   Future<WebUri?> getUrl() async => url;
@@ -339,6 +439,11 @@ class _Controller extends PlatformInAppWebViewController {
 
   @override
   Future<void> stopLoading() async {}
+
+  @override
+  Future<void> reload() async {
+    reloads++;
+  }
 
   @override
   void dispose({bool isKeepAlive = false}) {}

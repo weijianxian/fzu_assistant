@@ -622,6 +622,18 @@
   "@webView": {
     "description": "webView"
   },
+  "webViewDisableCssInjection": "Disable CSS injection",
+  "@webViewDisableCssInjection": {
+    "description": "WebView overflow menu action to disable page injection"
+  },
+  "webViewEnableCssInjection": "Enable CSS injection",
+  "@webViewEnableCssInjection": {
+    "description": "WebView overflow menu action to enable page injection"
+  },
+  "webViewInjectionRefreshPrompt": "Changing CSS injection requires refreshing this page. Continue?",
+  "@webViewInjectionRefreshPrompt": {
+    "description": "Confirmation before toggling WebView injection and reloading"
+  },
   "sslWarning": "SSL certificate verification bypassed, please stay alert",
   "@sslWarning": {
     "description": "warning shown when SSL certificate verification is bypassed in WebView"

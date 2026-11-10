@@ -732,6 +732,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webView => 'Web View';
 
   @override
+  String get webViewDisableCssInjection => 'Disable CSS injection';
+
+  @override
+  String get webViewEnableCssInjection => 'Enable CSS injection';
+
+  @override
+  String get webViewInjectionRefreshPrompt =>
+      'Changing CSS injection requires refreshing this page. Continue?';
+
+  @override
   String get sslWarning =>
       'SSL certificate verification bypassed, please stay alert';
 

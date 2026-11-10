@@ -1,3 +1,8 @@
+import 'package:fzu_assistant/constants/injections/academic_portal.dart';
+import 'package:fzu_assistant/constants/injections/course_documents.dart';
+import 'package:fzu_assistant/constants/injections/job_fair_details.dart';
+import 'package:fzu_assistant/constants/injections/public_notices.dart';
+
 class SiteInjection {
   final String pattern;
   final String? css;
@@ -8,129 +13,62 @@ class SiteInjection {
 
 const kSiteInjections = <SiteInjection>[
   SiteInjection(
-    pattern: r'https://example\.com/',
-    css: '#inject-success { color: green; font-size: 20px; }',
-    js: 'var content =  document.getElementsByTagName("body")[0].childNodes[0];content.innerHTML = content.innerHTML + "<p id=\'inject-success\'>注入成功</p>"',
+    pattern: r'^https://example\.com/?(?:[?#]|$)',
+    css: '#inject-success { color: #15803d; font-size: 20px; }',
+    js: '''
+      if (!document.getElementById("inject-success")) {
+        var result = document.createElement("p");
+        result.id = "inject-success";
+        result.textContent = "注入成功";
+        var firstParagraph = document.body.querySelector("p");
+        if (firstParagraph) {
+          firstParagraph.before(result);
+        } else {
+          document.body.appendChild(result);
+        }
+      }
+    ''',
+  ),
+  // 教务系统的旧版 ASPX 页面仅在手机宽度下改善阅读与横向滚动。
+  SiteInjection(
+    pattern: r'^https://jwcjwxt2\.fzu\.edu\.cn:81/(?:student/|jcxx/xsxx/|pyfa/pyjh/).+\.aspx(?:[?#]|$)',
+    js: kCourseDocumentViewportJs,
+    css: kAcademicPortalCss,
+  ),
+  SiteInjection(
+    pattern: r'^https://jwcjwxt2\.fzu\.edu\.cn:81/student/glxk/(?:xqxk|xxk|cxxk|erzyxk)/[^?#]*_cszt\.aspx(?:[?#]|$)',
+    css: kAcademicPortalSelectionCss,
+  ),
+  SiteInjection(
+    pattern: r'^https://jwcjwxt2\.fzu\.edu\.cn:81/jcxx/xsxx/StudentInformation\.aspx(?:[?#]|$)',
+    css: kAcademicPortalStudentInformationCss,
+  ),
+  SiteInjection(
+    pattern: r'^https://jwcjwxt2\.fzu\.edu\.cn:81/pyfa/pyjh/(?:pyjh_list|pyfa_bzy)\.aspx(?:[?#]|$)',
+    css: kAcademicPortalCultivatePlanCss,
   ),
   // 教学大纲页面移动端优化
   SiteInjection(
-    pattern: r'https://jwcjwxt2\.fzu\.edu\.cn:\d+/pyfa/jxdg/TeachingProgram_view\.aspx',
-    css: '''
-      body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        font-size: 14px;
-        line-height: 1.6;
-        padding: 0 8px;
-        word-break: break-word;
-        -webkit-text-size-adjust: 100%;
-      }
-
-      /* 主表格自适应 */
-      table[width="600px"] {
-        width: 100% !important;
-        table-layout: auto !important;
-        border-collapse: collapse;
-        margin: 0 auto;
-      }
-
-      /* 所有 td 优化间距 */
-      table td {
-        padding: 8px 10px;
-        vertical-align: top;
-        font-size: inherit;
-        line-height: 1.5;
-        word-break: break-word;
-      }
-
-      /* 标签列不换行 */
-      table[width="600px"] > tbody > tr > td:first-child:not([colspan]) {
-        white-space: nowrap;
-        font-weight: 600;
-      }
-
-      /* 内嵌表格 */
-      table table {
-        width: 100% !important;
-        margin: 4px 0;
-      }
-      table table td {
-        padding: 6px 8px;
-        font-size: inherit;
-        border: 1px solid #ddd;
-      }
-      table table tr:first-child td {
-        background: #e8e8e8;
-        font-weight: 600;
-        text-align: center;
-      }
-
-      /* 覆盖 font 标签固定字号 */
-      font[size="4"] { font-size: 18px !important; }
-      font[size="+1"] { font-size: 15px !important; }
-
-      /* 竖屏放大 */
-      @media (orientation: portrait) {
-        body { font-size: 18px; }
-        table td { padding: 10px 12px; }
-        table table td { padding: 8px 10px; }
-        font[size="4"] { font-size: 22px !important; }
-        font[size="+1"] { font-size: 18px !important; }
-      }
-    ''',
+    pattern: kTeachingProgramPattern,
+    js: kCourseDocumentViewportJs,
+    css: kTeachingProgramCss,
   ),
   // 授课计划页面移动端优化
   SiteInjection(
-    pattern:
-        r'https://jwcjwxt2\.fzu\.edu\.cn:\d+/pyfa/skjh/TeachingPlan_view\.aspx',
-    css: '''
-      body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        font-size: 14px;
-        line-height: 1.6;
-        padding: 0 8px;
-        word-break: break-word;
-        -webkit-text-size-adjust: 100%;
-      }
-
-      /* 主表格自适应 */
-      table[width="800"] {
-        width: 100% !important;
-        table-layout: auto !important;
-        border-collapse: collapse;
-        margin: 0 auto;
-      }
-
-      /* 所有 td */
-      table td {
-        padding: 8px 10px;
-        vertical-align: top;
-        font-size: inherit;
-        line-height: 1.5;
-        word-break: break-word;
-      }
-
-      /* 内嵌表格 */
-      table table {
-        width: 100% !important;
-        margin: 4px 0;
-      }
-      table table td {
-        padding: 6px 8px;
-        font-size: inherit;
-        border: 1px solid #ddd;
-      }
-      table table tr:first-child td {
-        background: #e8e8e8;
-        font-weight: 600;
-        text-align: center;
-      }
-
-      /* 竖屏放大 */
-      @media (orientation: portrait) {
-        body { font-size: 18px; }
-        table td { padding: 10px 12px; }
-        table table td { padding: 8px 10px; }
-      }
-    ''',
+    pattern: kTeachingPlanPattern,
+    js: kCourseDocumentViewportJs,
+    css: kTeachingPlanCss,
+  ),
+  // 教务处公开通知正文与文章链接。
+  SiteInjection(
+    pattern: kPublicNoticePattern,
+    js: kPublicNoticeViewportJs,
+    css: kPublicNoticeCss,
+  ),
+  // 招聘会和宣讲会官方详情仅在内置 WebView 的手机宽度下适配。
+  SiteInjection(
+    pattern: kJobFairDetailPattern,
+    js: kJobFairDetailViewportJs,
+    css: kJobFairDetailCss,
   ),
 ];

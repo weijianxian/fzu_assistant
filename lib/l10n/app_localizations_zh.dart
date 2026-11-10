@@ -692,6 +692,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webView => '网页浏览';
 
   @override
+  String get webViewDisableCssInjection => '关闭 CSS 注入';
+
+  @override
+  String get webViewEnableCssInjection => '开启 CSS 注入';
+
+  @override
+  String get webViewInjectionRefreshPrompt => '切换 CSS 注入需要刷新当前网页，确定继续吗？';
+
+  @override
   String get sslWarning => 'SSL 证书验证已跳过，请注意网页安全';
 
   @override

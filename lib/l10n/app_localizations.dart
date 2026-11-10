@@ -1406,6 +1406,24 @@ abstract class AppLocalizations {
   /// **'网页浏览'**
   String get webView;
 
+  /// WebView overflow menu action to disable page injection
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭 CSS 注入'**
+  String get webViewDisableCssInjection;
+
+  /// WebView overflow menu action to enable page injection
+  ///
+  /// In zh, this message translates to:
+  /// **'开启 CSS 注入'**
+  String get webViewEnableCssInjection;
+
+  /// Confirmation before toggling WebView injection and reloading
+  ///
+  /// In zh, this message translates to:
+  /// **'切换 CSS 注入需要刷新当前网页，确定继续吗？'**
+  String get webViewInjectionRefreshPrompt;
+
   /// warning shown when SSL certificate verification is bypassed in WebView
   ///
   /// In zh, this message translates to:
