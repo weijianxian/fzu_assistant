@@ -41,10 +41,17 @@ Widget _app(
   JobFairService service, {
   Locale locale = const Locale('zh'),
   WidgetBuilder? details,
+  TextScaler? textScaler,
 }) => MaterialApp(
   locale: locale,
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
+  builder: textScaler == null
+      ? null
+      : (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+          child: child!,
+        ),
   routes: {
     AppRoutes.webview: details ?? (_) => const Scaffold(body: Text('details')),
   },
@@ -72,9 +79,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('招聘会／宣讲会'), findsOneWidget);
-      expect(find.text('14:30'), findsOneWidget);
+      expect(find.text('14:30 · 宣讲会\n旗山校区'), findsOneWidget);
       expect(find.text('未开始'), findsOneWidget);
-      expect(find.text('宣讲会 · 旗山校区'), findsOneWidget);
       await tester.tap(find.text('活动 2026/11'));
       await tester.pumpAndSettle();
       expect(arguments, isNotNull);
@@ -162,6 +168,51 @@ void main() {
     expect(find.text('2026年11月'), findsOneWidget);
     expect(find.text('2026年12月'), findsOneWidget);
   });
+
+  testWidgets(
+    'long event details remain readable and tappable on a narrow phone',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const title =
+          '2026 Graduate Recruitment Fair: Renewable Energy and Advanced Manufacturing';
+      const place = 'Qishan Campus, Main Teaching Building, Conference Hall';
+      service.replies.add(
+        (month) => Future.value(
+          JobFairMonthData(
+            month: month,
+            events: [
+              JobFair(
+                id: 'long-event',
+                title: title,
+                place: place,
+                startsAt: DateTime.utc(2026, 11, 11, 6, 30),
+                type: JobFairType.recruitment,
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        _app(
+          service,
+          locale: const Locale('en'),
+          textScaler: const TextScaler.linear(1.4),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+      expect(find.text('14:30 · Job fair\n$place'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text(title));
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+      expect(find.text('details'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'month picker and empty state work in English on a narrow screen',

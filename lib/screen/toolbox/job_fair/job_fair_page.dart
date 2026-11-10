@@ -109,54 +109,57 @@ class JobFairPage extends HookWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-            child: Column(
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: l10n.jobFairPreviousMonth,
-                      onPressed:
-                          selectedMonth.value.year == 1 &&
-                              selectedMonth.value.month == 1
-                          ? null
-                          : () => selectedMonth.value = selectedMonth.value
-                                .shift(-1),
-                      icon: const Icon(Icons.chevron_left),
-                    ),
-                    Expanded(
-                      child: TextButton(
-                        onPressed: chooseMonth,
-                        child: Tooltip(
-                          message: l10n.jobFairSelectMonth,
-                          child: Text(
-                            DateFormat.yMMMM(locale)
-                                .format(selectedMonth.value.calendarDate),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleMedium,
+                IconButton(
+                  tooltip: l10n.jobFairPreviousMonth,
+                  onPressed:
+                      selectedMonth.value.year == 1 &&
+                          selectedMonth.value.month == 1
+                      ? null
+                      : () =>
+                            selectedMonth.value = selectedMonth.value.shift(-1),
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                Expanded(
+                  child: TextButton(
+                    onPressed: chooseMonth,
+                    child: Tooltip(
+                      message: l10n.jobFairSelectMonth,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              DateFormat.yMMMM(locale)
+                                  .format(selectedMonth.value.calendarDate),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.titleMedium,
+                            ),
                           ),
-                        ),
+                          const Icon(Icons.arrow_drop_down),
+                        ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: l10n.jobFairNextMonth,
-                      onPressed:
-                          selectedMonth.value.year == 9999 &&
-                              selectedMonth.value.month == 12
-                          ? null
-                          : () => selectedMonth.value = selectedMonth.value
-                                .shift(1),
-                      icon: const Icon(Icons.chevron_right),
-                    ),
-                    IconButton(
-                      tooltip: l10n.jobFairCurrentMonth,
-                      onPressed: selectedMonth.value == currentMonth
-                          ? null
-                          : () => selectedMonth.value = currentMonth,
-                      icon: const Icon(Icons.today_outlined),
-                    ),
-                  ],
+                  ),
                 ),
-                AppInfoCard(title: Text(l10n.jobFairDescription)),
+                IconButton(
+                  tooltip: l10n.jobFairNextMonth,
+                  onPressed:
+                      selectedMonth.value.year == 9999 &&
+                          selectedMonth.value.month == 12
+                      ? null
+                      : () =>
+                            selectedMonth.value = selectedMonth.value.shift(1),
+                  icon: const Icon(Icons.chevron_right),
+                ),
+                IconButton(
+                  tooltip: l10n.jobFairCurrentMonth,
+                  onPressed: selectedMonth.value == currentMonth
+                      ? null
+                      : () => selectedMonth.value = currentMonth,
+                  icon: const Icon(Icons.today_outlined),
+                ),
               ],
             ),
           ),
@@ -212,6 +215,10 @@ class JobFairPage extends HookWidget {
                     ),
                   ),
                 if (result != null && result.events.isEmpty)
+                  SliverToBoxAdapter(
+                    child: AppInfoCard(title: Text(l10n.jobFairDescription)),
+                  ),
+                if (result != null && result.events.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(child: Text(l10n.jobFairNoEvents)),
@@ -230,6 +237,10 @@ class JobFairPage extends HookWidget {
                     locale,
                   ),
                 ],
+                if (result != null && result.events.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: AppInfoCard(title: Text(l10n.jobFairDescription)),
+                  ),
               ],
             ),
           ),
@@ -294,16 +305,18 @@ class _JobFairTile extends StatelessWidget {
     final type = event.type == JobFairType.careerTalk
         ? l10n.jobFairKeynote
         : l10n.jobFairRecruitment;
+    final start = DateFormat.Hm().format(event.beijingStart);
     return ListTile(
       key: ValueKey('job-fair-${event.type.name}-${event.id}'),
-      leading: Text(
-        DateFormat.Hm().format(event.beijingStart),
-        style: theme.textTheme.titleSmall?.copyWith(
+      title: Text(title),
+      subtitle: Text(
+        '$start · $type\n$place',
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
-      title: Text(title, maxLines: 3, overflow: TextOverflow.ellipsis),
-      subtitle: Text('$type · $place'),
+      isThreeLine: true,
       trailing: const Icon(Icons.chevron_right),
       onTap: () {
         final uri = event.detailUri;

@@ -113,20 +113,6 @@ const kJobFairDetailCss = '''
     .doc-main .cms-left-nav > div:first-child {
       margin: 12px 0 !important;
     }
-    .doc-main .cms-left-nav ul {
-      display: flex;
-      gap: 12px;
-      margin: 0 12px !important;
-      padding: 0;
-      overflow-x: auto;
-    }
-    .doc-main .cms-left-nav li {
-      flex: 0 0 auto;
-      float: none !important;
-      width: auto !important;
-      padding: 0 8px;
-      white-space: nowrap;
-    }
     .doc-main [style*="margin-left: 34px"] {
       margin-left: 12px !important;
       margin-right: 12px !important;
