@@ -10,6 +10,72 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get welcomeTitle => '欢迎使用福大助手';
+
+  @override
+  String get welcomeDescription => '从课程表出发，查看学业信息与校园服务';
+
+  @override
+  String get welcomeSchedule => '按周查看课程、考试与校历';
+
+  @override
+  String get welcomeToolbox => '查询成绩、空教室和更多教务信息';
+
+  @override
+  String get welcomeCampusCode => '登录统一身份认证后使用校园码';
+
+  @override
+  String get welcomeThemeTitle => '选一个你喜欢的配色吧';
+
+  @override
+  String get welcomeThemeDescription => '之后再自定义';
+
+  @override
+  String get welcomePreferencesTitle => '按你的习惯显示课表';
+
+  @override
+  String get welcomePreferencesDescription => '这些选项之后也能在课表设置中修改';
+
+  @override
+  String get welcomePlatformTitle => '选择平台功能';
+
+  @override
+  String get welcomeAndroidDescription => 'Android 的特殊功能，后续可以在设置里修改';
+
+  @override
+  String get welcomeWindowsDescription => 'Windows 的特殊功能，后续可以在设置里修改';
+
+  @override
+  String get welcomeLoginTitle => '登录教务系统';
+
+  @override
+  String get welcomeLoginDescription => '登录后即可查看课程表与学业信息';
+
+  @override
+  String get welcomeSignedInDescription => '已经登录，继续进入应用';
+
+  @override
+  String get welcomeMascotBlink => '让小人眨眼';
+
+  @override
+  String get welcomeReminderHelp => '提醒需通知与精确闹钟权限；登录后根据课表安排';
+
+  @override
+  String get welcomeReminderPaused => '权限未齐，提醒暂不会运行';
+
+  @override
+  String get welcomeBack => '上一步';
+
+  @override
+  String get welcomeNext => '继续';
+
+  @override
+  String get welcomeFinish => '开始使用';
+
+  @override
+  String get welcomeSaveFailed => '操作未完成，请重试';
+
+  @override
   String get webdavSchemaVersion => '数据格式版本';
 
   @override

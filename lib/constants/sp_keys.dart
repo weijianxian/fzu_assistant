@@ -1,5 +1,6 @@
 /// SharedPreferences 存储 key 常量
 abstract final class SpKeys {
+  static const welcomeCompleted = 'welcome_completed_v1';
   static const courseReminderEnabled = 'course_reminder_enabled';
   static const courseReminderMinutes = 'course_reminder_minutes';
   static const courseLiveUpdatesEnabled = 'course_live_updates_enabled';

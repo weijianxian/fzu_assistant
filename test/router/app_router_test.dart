@@ -118,6 +118,7 @@ void main() {
   test('route names are unique', () {
     const routes = [
       ..._argumentFreeRoutes,
+      AppRoutes.welcome,
       AppRoutes.webview,
       AppRoutes.editor,
     ];
@@ -126,6 +127,12 @@ void main() {
   });
 
   test('resolves routes with typed arguments', () {
+    final welcome = AppRouter.onGenerateRoute(
+      const RouteSettings(
+        name: AppRoutes.welcome,
+        arguments: WelcomeArgs(destination: AppRoutes.login),
+      ),
+    );
     final webview = AppRouter.onGenerateRoute(
       const RouteSettings(
         name: AppRoutes.webview,
@@ -143,6 +150,7 @@ void main() {
       ),
     );
 
+    expect(welcome, isA<MaterialPageRoute<dynamic>>());
     expect(webview, isA<MaterialPageRoute<dynamic>>());
     expect(editor, isA<MaterialPageRoute<dynamic>>());
   });
@@ -194,6 +202,12 @@ void main() {
     expect(
       () => AppRouter.onGenerateRoute(
         const RouteSettings(name: AppRoutes.webview),
+      ),
+      throwsA(isA<TypeError>()),
+    );
+    expect(
+      () => AppRouter.onGenerateRoute(
+        const RouteSettings(name: AppRoutes.welcome),
       ),
       throwsA(isA<TypeError>()),
     );

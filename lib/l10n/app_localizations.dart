@@ -98,6 +98,138 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'欢迎使用福大助手'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'从课程表出发，查看学业信息与校园服务'**
+  String get welcomeDescription;
+
+  /// No description provided for @welcomeSchedule.
+  ///
+  /// In zh, this message translates to:
+  /// **'按周查看课程、考试与校历'**
+  String get welcomeSchedule;
+
+  /// No description provided for @welcomeToolbox.
+  ///
+  /// In zh, this message translates to:
+  /// **'查询成绩、空教室和更多教务信息'**
+  String get welcomeToolbox;
+
+  /// No description provided for @welcomeCampusCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录统一身份认证后使用校园码'**
+  String get welcomeCampusCode;
+
+  /// No description provided for @welcomeThemeTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选一个你喜欢的配色吧'**
+  String get welcomeThemeTitle;
+
+  /// No description provided for @welcomeThemeDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'之后再自定义'**
+  String get welcomeThemeDescription;
+
+  /// No description provided for @welcomePreferencesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'按你的习惯显示课表'**
+  String get welcomePreferencesTitle;
+
+  /// No description provided for @welcomePreferencesDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'这些选项之后也能在课表设置中修改'**
+  String get welcomePreferencesDescription;
+
+  /// No description provided for @welcomePlatformTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择平台功能'**
+  String get welcomePlatformTitle;
+
+  /// No description provided for @welcomeAndroidDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'Android 的特殊功能，后续可以在设置里修改'**
+  String get welcomeAndroidDescription;
+
+  /// No description provided for @welcomeWindowsDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'Windows 的特殊功能，后续可以在设置里修改'**
+  String get welcomeWindowsDescription;
+
+  /// No description provided for @welcomeLoginTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录教务系统'**
+  String get welcomeLoginTitle;
+
+  /// No description provided for @welcomeLoginDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录后即可查看课程表与学业信息'**
+  String get welcomeLoginDescription;
+
+  /// No description provided for @welcomeSignedInDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'已经登录，继续进入应用'**
+  String get welcomeSignedInDescription;
+
+  /// No description provided for @welcomeMascotBlink.
+  ///
+  /// In zh, this message translates to:
+  /// **'让小人眨眼'**
+  String get welcomeMascotBlink;
+
+  /// No description provided for @welcomeReminderHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'提醒需通知与精确闹钟权限；登录后根据课表安排'**
+  String get welcomeReminderHelp;
+
+  /// No description provided for @welcomeReminderPaused.
+  ///
+  /// In zh, this message translates to:
+  /// **'权限未齐，提醒暂不会运行'**
+  String get welcomeReminderPaused;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一步'**
+  String get welcomeBack;
+
+  /// No description provided for @welcomeNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续'**
+  String get welcomeNext;
+
+  /// No description provided for @welcomeFinish.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始使用'**
+  String get welcomeFinish;
+
+  /// No description provided for @welcomeSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作未完成，请重试'**
+  String get welcomeSaveFailed;
+
   /// No description provided for @webdavSchemaVersion.
   ///
   /// In zh, this message translates to:

@@ -16,6 +16,7 @@ import 'package:fzu_assistant/service/next_course_widget_service.dart';
 import 'package:fzu_assistant/service/desktop_window.dart';
 import 'package:fzu_assistant/service/windows_background_service.dart';
 import 'package:fzu_assistant/service/windows_course_notifications.dart';
+import 'package:fzu_assistant/service/first_launch_service.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
 import 'package:fzu_assistant/service/webview_environment.dart';
 import 'package:fzu_assistant/common/widget/layout/app_scaffold.dart';
@@ -155,7 +156,7 @@ class MyApp extends HookWidget {
             );
           },
           onGenerateRoute: AppRouter.onGenerateRoute,
-          home: const SplashScreen(),
+          home: SplashScreen(settingsReady: settingsReady),
         ),
       ),
     );
@@ -164,7 +165,16 @@ class MyApp extends HookWidget {
 
 /// 启动页：检查凭据 → 自动登录 → 跳转主页或登录页
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({
+    super.key,
+    this.settingsReady,
+    this.authenticate,
+    this.firstLaunch,
+  });
+
+  final Future<void>? settingsReady;
+  final Future<bool> Function()? authenticate;
+  final FirstLaunchService? firstLaunch;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -195,10 +205,28 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _autoLogin() async {
-    final api = ApiClient.instance;
-    final ok = await api.relogin() || await api.restoreCachedSession();
+    Future<bool> authenticate() async {
+      final api = ApiClient.instance;
+      return await api.relogin() || await api.restoreCachedSession();
+    }
+
+    final login = (widget.authenticate ?? authenticate)();
+    var complete = true;
+    try {
+      complete = await (widget.firstLaunch ?? FirstLaunchService())
+          .isComplete();
+      if (!complete) await widget.settingsReady;
+    } catch (_) {
+      // A settings read failure must not prevent the existing login flow.
+      complete = true;
+    }
+    final ok = await login;
     if (!mounted) return;
-    context.pushReplacementNamed(ok ? AppRoutes.home : AppRoutes.login);
+    final destination = ok ? AppRoutes.home : AppRoutes.login;
+    context.pushReplacementNamed(
+      complete ? destination : AppRoutes.welcome,
+      arguments: complete ? null : WelcomeArgs(destination: destination),
+    );
   }
 
   @override

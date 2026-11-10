@@ -10,6 +10,82 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get welcomeTitle => 'Welcome to FZU Assistant';
+
+  @override
+  String get welcomeDescription =>
+      'Your timetable, academic information and campus services in one place';
+
+  @override
+  String get welcomeSchedule => 'Browse weekly courses, exams and the calendar';
+
+  @override
+  String get welcomeToolbox =>
+      'Find grades, available rooms and academic tools';
+
+  @override
+  String get welcomeCampusCode => 'Sign in with SSO to use campus codes';
+
+  @override
+  String get welcomeThemeTitle => 'Pick a color you like';
+
+  @override
+  String get welcomeThemeDescription => 'You can customize it later';
+
+  @override
+  String get welcomePreferencesTitle => 'Make the timetable yours';
+
+  @override
+  String get welcomePreferencesDescription =>
+      'You can change these later in timetable settings';
+
+  @override
+  String get welcomePlatformTitle => 'Choose platform features';
+
+  @override
+  String get welcomeAndroidDescription =>
+      'Android features can be changed later in Settings';
+
+  @override
+  String get welcomeWindowsDescription =>
+      'Windows features can be changed later in Settings';
+
+  @override
+  String get welcomeLoginTitle => 'Sign in to academic services';
+
+  @override
+  String get welcomeLoginDescription =>
+      'Sign in to see your timetable and academic information';
+
+  @override
+  String get welcomeSignedInDescription =>
+      'You\'re signed in. Continue to the app';
+
+  @override
+  String get welcomeMascotBlink => 'Blink the mascot';
+
+  @override
+  String get welcomeReminderHelp =>
+      'Reminders need notifications and exact alarms; your timetable is used after sign-in';
+
+  @override
+  String get welcomeReminderPaused =>
+      'Permission missing; reminders are paused';
+
+  @override
+  String get welcomeBack => 'Back';
+
+  @override
+  String get welcomeNext => 'Continue';
+
+  @override
+  String get welcomeFinish => 'Get started';
+
+  @override
+  String get welcomeSaveFailed =>
+      'Could not finish this action. Please try again';
+
+  @override
   String get webdavSchemaVersion => 'Data schema version';
 
   @override

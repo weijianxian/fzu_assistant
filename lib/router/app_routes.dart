@@ -3,6 +3,7 @@ import 'package:fzu_assistant/model/custom_course.dart';
 import 'package:fzu_assistant/service/theme_customization_service.dart';
 
 abstract final class AppRoutes {
+  static const welcome = '/welcome';
   static const login = '/login';
   static const home = '/home';
   static const gpa = '/gpa';
@@ -64,6 +65,11 @@ abstract final class AppRoutes {
   static const devSecureStorage = '/dev/secure-storage';
   static const webview = '/webview';
   static const editor = '/editor';
+}
+
+class WelcomeArgs {
+  const WelcomeArgs({required this.destination});
+  final String destination;
 }
 
 class LearningAvailableSeatsArgs {

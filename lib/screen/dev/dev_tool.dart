@@ -336,6 +336,16 @@ class DevToolPage extends HookWidget {
           AppSection.list(
             title: 'Interface & Updates',
             children: [
+              ChevronListTile(
+                leading: const Icon(Icons.waving_hand_outlined),
+                title: const Text('Welcome guide'),
+                onTap: () => context.pushNamed(
+                  AppRoutes.welcome,
+                  arguments: const WelcomeArgs(
+                    destination: AppRoutes.login,
+                  ),
+                ),
+              ),
               ListTile(
                 leading: const Icon(Icons.drag_handle),
                 title: const Text('Native BottomSheet'),
