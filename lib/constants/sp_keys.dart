@@ -4,6 +4,7 @@ abstract final class SpKeys {
   static const courseReminderMinutes = 'course_reminder_minutes';
   static const courseLiveUpdatesEnabled = 'course_live_updates_enabled';
   static const windowsCloseToTray = 'windows_close_to_tray';
+  static const windowsWindowPlacement = 'windows_window_placement_v1';
   static const themeKey = 'theme_key';
   static const activeCustomTheme = 'active_custom_theme';
   static const themeMode = 'theme_mode';

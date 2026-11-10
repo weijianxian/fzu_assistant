@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/service/windows_background_service.dart';
+import 'package:nativeapi/nativeapi.dart' as native;
 import 'package:window_manager/window_manager.dart';
 
 class FakeWindowsCloseRequest extends Fake implements EventRequest {
@@ -16,6 +18,16 @@ class FakeBackgroundWindow extends Fake implements Window {
   FutureOr<void> Function(WindowEvent)? listener;
   bool hideFails = false;
   bool showFails = false;
+  native.Rectangle _bounds = const Rect.fromLTWH(10, 10, 1280, 720).toNative();
+
+  @override
+  native.Rectangle get bounds => _bounds;
+
+  @override
+  set bounds(native.Rectangle value) {
+    calls.add('bounds');
+    _bounds = value;
+  }
 
   @override
   bool isFocused = true;
@@ -44,6 +56,34 @@ class FakeBackgroundWindow extends Fake implements Window {
     final request = FakeWindowsCloseRequest();
     listener?.call(WindowCloseRequestedEvent(windowId: 1, request: request));
     return request;
+  }
+
+  void moveTo(Rect bounds) {
+    this.bounds = bounds.toNative();
+    listener?.call(
+      WindowMovedEvent(windowId: 1, newPosition: bounds.topLeft.toNative()),
+    );
+  }
+
+  void resizeTo(Rect bounds) {
+    this.bounds = bounds.toNative();
+    listener?.call(
+      WindowResizedEvent(windowId: 1, newSize: bounds.size.toNative()),
+    );
+  }
+
+  @override
+  void maximize() {
+    calls.add('maximize');
+    isMaximized = true;
+    listener?.call(const WindowMaximizedEvent(windowId: 1));
+  }
+
+  @override
+  void unmaximize() {
+    calls.add('unmaximize');
+    isMaximized = false;
+    listener?.call(const WindowRestoredEvent(windowId: 1));
   }
 
   @override
