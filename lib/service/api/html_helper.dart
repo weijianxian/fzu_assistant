@@ -14,8 +14,6 @@ import 'package:fzu_assistant/service/api/session_expired_exception.dart';
 abstract final class HtmlHelper {
   static Dio get _dio => ApiClient.instance.dio;
 
-  static const _prefix = 'https://jwcjwxt2.fzu.edu.cn:81';
-
   /// 课表与考场页面共用的学期选择框及 WebForms 提交令牌。
   static TermInfo parseTermInfo(Document doc) {
     final terms = doc
@@ -122,7 +120,7 @@ abstract final class HtmlHelper {
       if (error.error is SessionExpiredException) throw error.error!;
       rethrow;
     }
-    return _followIfNeeded(response, queryParameters: queryParameters);
+    return _followIfNeeded(response);
   }
 
   static (Document, String) _parseGbk(List<int> bytes, {required String url}) {
@@ -133,23 +131,27 @@ abstract final class HtmlHelper {
   }
 
   /// 处理 302 重定向：手动跟随并检测评议页面（与 jwch 逻辑一致）。
-  static Future<List<int>> _followIfNeeded(
-    Response<List<int>> resp, {
-    Map<String, dynamic>? queryParameters,
-  }) async {
-    if (resp.statusCode == 302) {
-      final location = resp.headers.value('Location');
-      if (location != null) {
-        final redirectUrl = '$_prefix$location';
-        final redirectResp = await _dio.get<List<int>>(
-          redirectUrl,
-          queryParameters: queryParameters,
-          options: Options(responseType: ResponseType.bytes),
-        );
-        return redirectResp.data ?? [];
-      }
+  static Future<List<int>> _followIfNeeded(Response<List<int>> response) async {
+    final location = response.headers.value('Location');
+    if (response.statusCode != 302 || location == null) {
+      return response.data ?? [];
     }
-    return resp.data ?? [];
+    final source = response.requestOptions.uri;
+    final target = source.resolve(location);
+    if (target.scheme != source.scheme ||
+        target.authority != source.authority) {
+      throw const FormatException('教务页面跳转到了其他站点');
+    }
+    final id = response.requestOptions.queryParameters['id'];
+    // 评议跳回选课页时 Location 已带 id。再拼原请求的查询参数会发出两个 id，
+    // 教务会把有效会话判为未登录。仅当目标沿用当前会话 id 时，才交给拦截器续期。
+    final carriesSessionId = id != null && target.queryParameters['id'] == id;
+    final redirected = await _dio.get<List<int>>(
+      carriesSessionId ? '${target.origin}${target.path}' : target.toString(),
+      queryParameters: carriesSessionId ? target.queryParametersAll : null,
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return redirected.data ?? [];
   }
 
   static Document _parse(List<int> bytes, {String? url}) {

@@ -117,6 +117,7 @@ const _secureStorageChannel = MethodChannel(
 
 class _EvaluationAdapter extends _RedirectOnlyAdapter {
   final requests = <RequestOptions>[];
+  String? listRedirect;
   String submitResponse = '';
 
   @override
@@ -127,6 +128,15 @@ class _EvaluationAdapter extends _RedirectOnlyAdapter {
   ) async {
     requests.add(options);
     if (options.uri.path.endsWith('/TeaList.aspx')) {
+      if (listRedirect case final location?) {
+        return ResponseBody.fromString(
+          '',
+          302,
+          headers: {
+            'location': [location],
+          },
+        );
+      }
       return ResponseBody.fromString('''
         <html><body><a href="/login.aspx">重新登录</a>
         <script>function check(info) {
@@ -135,6 +145,9 @@ class _EvaluationAdapter extends _RedirectOnlyAdapter {
         <a href="TeaEvaluation.aspx?id=OLD&amp;kcmc=数学&amp;jsxm=张老师">评议</a>
         </body></html>
       ''', 200);
+    }
+    if (options.uri.path.endsWith('/xqxk_cszt.aspx')) {
+      return ResponseBody.fromString('<p>学期选课</p>', 200);
     }
     if (options.uri.path.endsWith('/TeaEvaluation.aspx')) {
       if (options.method == 'POST') {
@@ -343,6 +356,31 @@ void main() {
         });
       }
       expect(evaluationAdapter.requests, hasLength(2));
+    });
+
+    test('评议列表跳回选课页时仅发送目的地址的参数', () async {
+      final adapter = _EvaluationAdapter();
+      final api = ApiClient.instance;
+      api.dio.httpClientAdapter = adapter;
+      await api.login('20210001', 'secret', '12');
+      const path = '/student/glxk/xqxk/xqxk_cszt.aspx';
+      for (final location in [
+        '$path?id=IDENTIFIER',
+        '../glxk/xqxk/xqxk_cszt.aspx?id=IDENTIFIER&tag=a%2Bb&tag=c',
+        '$path?id=other',
+        path,
+      ]) {
+        adapter.listRedirect = location;
+        adapter.requests.clear();
+        expect(await AcademicService().getEvaluationTeachers('xqxk'), isEmpty);
+        expect(adapter.requests, hasLength(2));
+        final redirected = adapter.requests.last.uri;
+        expect(redirected.path, path);
+        expect(
+          redirected.queryParametersAll,
+          Uri.parse(location).queryParametersAll,
+        );
+      }
     });
 
     test('评议 GET/POST 使用当前 id 和表单令牌，透出服务器拒绝原因', () async {
