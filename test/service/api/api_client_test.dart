@@ -118,6 +118,7 @@ const _secureStorageChannel = MethodChannel(
 class _EvaluationAdapter extends _RedirectOnlyAdapter {
   final requests = <RequestOptions>[];
   String? listRedirect;
+  String? evaluationHtml;
   String submitResponse = '';
 
   @override
@@ -136,6 +137,9 @@ class _EvaluationAdapter extends _RedirectOnlyAdapter {
             'location': [location],
           },
         );
+      }
+      if (evaluationHtml case final html?) {
+        return ResponseBody.fromString(html, 200);
       }
       return ResponseBody.fromString('''
         <html><body><a href="/login.aspx">重新登录</a>
@@ -380,6 +384,38 @@ void main() {
           redirected.queryParametersAll,
           Uri.parse(location).queryParametersAll,
         );
+      }
+    });
+
+    test('教材独立于教师待评列表，保留课程参数并使用打开时的会话', () async {
+      final adapter = _EvaluationAdapter();
+      ApiClient.instance.dio.httpClientAdapter = adapter;
+      await ApiClient.instance.login('20210001', 'secret', '12');
+      const textbookLinks = '''
+        <a href="./JCEvaluation.aspx?id=OLD&amp;kcdm=A1&amp;kcmc=材料学&amp;kkxq=202601&amp;bj=score">开始评议</a>
+        <a href="https://other.invalid/student/jscp/JCEvaluation.aspx?kcmc=其他">忽略</a>
+      ''';
+      for (final hasTeacher in [false, true]) {
+        adapter.evaluationHtml =
+            textbookLinks +
+            (hasTeacher
+                ? '<a href="TeaEvaluation.aspx?kcmc=数学&amp;jsxm=教师">评议教师</a>'
+                : '');
+        final pending = await AcademicService().getPendingEvaluations('score');
+        expect(
+          pending.teachers.map((teacher) => teacher.courseName),
+          hasTeacher ? ['数学'] : isEmpty,
+        );
+        final textbook = pending.textbooks.single;
+        expect(textbook.courseName, '材料学');
+        expect(textbook.form.origin, 'https://jwcjwxt2.fzu.edu.cn:81');
+        expect(textbook.form.path, '/student/jscp/JCEvaluation.aspx');
+        expect(textbook.form.queryParameters, {
+          'kcdm': 'A1',
+          'kcmc': '材料学',
+          'kkxq': '202601',
+          'bj': 'score',
+        });
       }
     });
 

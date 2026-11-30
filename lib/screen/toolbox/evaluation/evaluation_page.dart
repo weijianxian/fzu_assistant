@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/evaluation.dart';
+import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/screen/toolbox/evaluation/evaluation_captcha_dialog.dart';
 import 'package:fzu_assistant/screen/toolbox/evaluation/widgets/evaluation_teacher_card.dart';
 import 'package:fzu_assistant/service/api/academic_service.dart';
@@ -71,6 +72,7 @@ class _EvaluationTab extends HookWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final teachers = useState<List<EvaluationTeacher>>([]);
+    final textbooks = useState<List<TextbookEvaluation>>([]);
     final loading = useState(true);
     final error = useState<String?>(null);
     final refreshTime = useState<DateTime?>(null);
@@ -79,16 +81,19 @@ class _EvaluationTab extends HookWidget {
     final selectedComments = useState<List<int?>>([]);
     final customComments = useState<List<String>>([]);
 
-    Future<void> load() async {
+    Future<void> load({bool textbooksOnly = false}) async {
       loading.value = true;
       error.value = null;
       try {
-        final data = await service.getEvaluationTeachers(type);
+        final data = await service.getPendingEvaluations(type);
         if (!context.mounted) return;
-        teachers.value = data;
-        scores.value = List.filled(data.length, '');
-        selectedComments.value = List.filled(data.length, null);
-        customComments.value = List.filled(data.length, '');
+        textbooks.value = data.textbooks;
+        if (!textbooksOnly) {
+          teachers.value = data.teachers;
+          scores.value = List.filled(data.teachers.length, '');
+          selectedComments.value = List.filled(data.teachers.length, null);
+          customComments.value = List.filled(data.teachers.length, '');
+        }
         refreshTime.value = DateTime.now();
         error.value = null;
       } catch (e) {
@@ -168,52 +173,62 @@ class _EvaluationTab extends HookWidget {
         loading: loading.value,
         error: error.value,
         refreshTime: refreshTime.value,
-        hasData: teachers.value.isNotEmpty,
+        hasData: teachers.value.isNotEmpty || textbooks.value.isNotEmpty,
         emptyText: l10n.noEvaluationData,
-        child: teachers.value.isEmpty
-            ? Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.noEvaluationData,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(l10n.evalNotAvailable),
-                  ],
-                ),
-              )
-            : AppListView.grouped(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                itemCount: teachers.value.length,
-                itemBuilder: (context, i) => EvaluationTeacherCard(
-                  teacher: teachers.value[i],
-                  score: scores.value[i],
-                  selectedComment: selectedComments.value[i],
-                  customComment: customComments.value[i],
-                  onScoreChanged: (v) {
-                    final newList = List<String>.from(scores.value);
-                    newList[i] = v;
-                    scores.value = newList;
-                  },
-                  onCommentChanged: (idx) {
-                    final newList = List<int?>.from(selectedComments.value);
-                    newList[i] = idx;
-                    selectedComments.value = newList;
-                  },
-                  onCustomCommentChanged: (v) {
-                    final newList = List<String>.from(customComments.value);
-                    newList[i] = v;
-                    customComments.value = newList;
-                  },
-                  onSubmit: () => submitSingle(i),
-                ),
+        slivers: [
+          if (teachers.value.isNotEmpty)
+            AppSliverList(
+              itemCount: teachers.value.length,
+              itemBuilder: (context, i) => EvaluationTeacherCard(
+                teacher: teachers.value[i],
+                score: scores.value[i],
+                selectedComment: selectedComments.value[i],
+                customComment: customComments.value[i],
+                onScoreChanged: (v) {
+                  final newList = List<String>.from(scores.value);
+                  newList[i] = v;
+                  scores.value = newList;
+                },
+                onCommentChanged: (idx) {
+                  final newList = List<int?>.from(selectedComments.value);
+                  newList[i] = idx;
+                  selectedComments.value = newList;
+                },
+                onCustomCommentChanged: (v) {
+                  final newList = List<String>.from(customComments.value);
+                  newList[i] = v;
+                  customComments.value = newList;
+                },
+                onSubmit: () => submitSingle(i),
               ),
+            ),
+          if (textbooks.value.isNotEmpty)
+            AppSliverList(
+              title: l10n.textbookEvaluation,
+              itemCount: textbooks.value.length,
+              itemBuilder: (context, index) {
+                final textbook = textbooks.value[index];
+                return ListTile(
+                  title: Text(
+                    textbook.courseName.isEmpty
+                        ? l10n.textbookEvaluation
+                        : textbook.courseName,
+                  ),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () async {
+                    await context.pushNamed(
+                      AppRoutes.webview,
+                      arguments: WebViewArgs(
+                        url: textbook.form.toString(),
+                        title: l10n.textbookEvaluation,
+                      ),
+                    );
+                    if (context.mounted) await load(textbooksOnly: true);
+                  },
+                );
+              },
+            ),
+        ],
       ),
       bottomNavigationBar: teachers.value.isNotEmpty
           ? AppBottomBar(

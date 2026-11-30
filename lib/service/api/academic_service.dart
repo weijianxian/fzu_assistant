@@ -1028,7 +1028,10 @@ class AcademicService {
 
   /// 获取待评议的教师列表。
   /// [type] 为 'xqxk'（学期选课）或 'score'（成绩查询）。
-  Future<List<EvaluationTeacher>> getEvaluationTeachers(String type) async {
+  Future<List<EvaluationTeacher>> getEvaluationTeachers(String type) async =>
+      (await getPendingEvaluations(type)).teachers;
+
+  Future<PendingEvaluations> getPendingEvaluations(String type) async {
     final id = ApiClient.instance.userId;
     if (id == null) throw Exception('未登录');
 
@@ -1037,25 +1040,40 @@ class AcademicService {
       queryParameters: {..._idParam, 'bj': type},
     );
 
-    final anchors = doc.querySelectorAll('a[href^="TeaEvaluation.aspx"]');
+    final base = Uri.parse(_evalTeacherListUrl);
+    final teacherForm = Uri.parse(_evalTeacherUrl);
+    final textbookForm = base.resolve('JCEvaluation.aspx');
     final teachers = <EvaluationTeacher>[];
-
-    for (final a in anchors) {
-      final href = a.attributes['href'] ?? '';
-      if (href.isEmpty) continue;
-
-      final uri = Uri.parse('$_evalBaseUrl/student/jscp/$href');
+    final textbooks = <TextbookEvaluation>[];
+    // 成绩评议可能只剩教材。缺少 TeaEvaluation 链接不代表本页没有待评项目。
+    for (final anchor in doc.querySelectorAll('a[href]')) {
+      final link = Uri.tryParse(anchor.attributes['href']!);
+      if (link == null) continue;
+      final uri = base.resolveUri(link);
+      if (uri.scheme != base.scheme || uri.authority != base.authority) {
+        continue;
+      }
       final params = uri.queryParameters;
-      teachers.add(
-        EvaluationTeacher(
-          courseName: params['kcmc'] ?? '',
-          teacherName: params['jsxm'] ?? '',
-          params: params,
-        ),
-      );
+      if (uri.path == teacherForm.path) {
+        teachers.add(
+          EvaluationTeacher(
+            courseName: params['kcmc'] ?? '',
+            teacherName: params['jsxm'] ?? '',
+            params: params,
+          ),
+        );
+      } else if (uri.path == textbookForm.path) {
+        final courseName = params['kcmc']?.trim() ?? '';
+        textbooks.add((
+          courseName: courseName,
+          form: textbookForm.replace(
+            queryParameters: {...uri.queryParametersAll}..remove('id'),
+          ),
+        ));
+      }
     }
 
-    return teachers;
+    return (teachers: teachers, textbooks: textbooks);
   }
 
   /// 获取评议验证码图片。

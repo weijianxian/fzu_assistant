@@ -1,3 +1,9 @@
+typedef TextbookEvaluation = ({String courseName, Uri form});
+typedef PendingEvaluations = ({
+  List<EvaluationTeacher> teachers,
+  List<TextbookEvaluation> textbooks,
+});
+
 class EvaluationTeacher {
   final String courseName;
   final String teacherName;

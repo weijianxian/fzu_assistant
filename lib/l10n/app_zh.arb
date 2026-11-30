@@ -722,6 +722,7 @@
   "@evalTabXqxk": {
     "description": "evalTabXqxk"
   },
+  "textbookEvaluation": "教材评议",
   "evalTabScore": "成绩查询",
   "@evalTabScore": {
     "description": "evalTabScore"

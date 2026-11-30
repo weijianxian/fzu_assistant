@@ -758,6 +758,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evalTabXqxk => 'Course Selection';
 
   @override
+  String get textbookEvaluation => 'Textbook evaluation';
+
+  @override
   String get evalTabScore => 'Grade Query';
 
   @override

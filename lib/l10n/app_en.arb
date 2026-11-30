@@ -722,6 +722,7 @@
   "@evalTabXqxk": {
     "description": "evalTabXqxk"
   },
+  "textbookEvaluation": "Textbook evaluation",
   "evalTabScore": "Grade Query",
   "@evalTabScore": {
     "description": "evalTabScore"

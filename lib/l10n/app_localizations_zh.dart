@@ -722,6 +722,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get evalTabXqxk => '学期选课';
 
   @override
+  String get textbookEvaluation => '教材评议';
+
+  @override
   String get evalTabScore => '成绩查询';
 
   @override

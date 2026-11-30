@@ -1466,6 +1466,12 @@ abstract class AppLocalizations {
   /// **'学期选课'**
   String get evalTabXqxk;
 
+  /// No description provided for @textbookEvaluation.
+  ///
+  /// In zh, this message translates to:
+  /// **'教材评议'**
+  String get textbookEvaluation;
+
   /// evalTabScore
   ///
   /// In zh, this message translates to:
