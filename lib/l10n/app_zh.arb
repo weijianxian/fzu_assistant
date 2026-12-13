@@ -897,9 +897,31 @@
   "learningCenter": "学习中心",
   "ssoLogin": "统一身份认证登录",
   "ssoLoginDescription": "使用独立的统一认证账号登录校园服务，密码不在本机保存。",
-  "ssoSmsVerification": "手机验证",
-  "ssoSendSms": "发送验证码",
-  "ssoSmsSent": "验证码已发送",
+  "ssoSmsVerification": "短信验证",
+  "ssoSendSms": "发送",
+  "ssoSmsSending": "发送中",
+  "ssoSmsRateLimited": "验证码发送频率过快，请在倒计时结束后重试",
+  "ssoResendSms": "重发",
+  "ssoSmsResendIn": "{seconds} 秒",
+  "@ssoSmsResendIn": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "ssoSmsRecipient": "验证码将发送至 {phone}",
+  "@ssoSmsRecipient": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "ssoSmsSentTo": "验证码已发送至 {phone}",
+  "@ssoSmsSentTo": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "ssoSmsCode": "6 位验证码",
+  "ssoVerifySms": "验证",
   "ssoLogout": "退出统一认证",
   "ssoLogoutDescription": "退出统一认证、一码通和学习中心，保留教务登录。",
   "ssoSessionExpired": "学习中心登录已过期，请重新登录后重试操作。",

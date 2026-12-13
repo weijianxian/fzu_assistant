@@ -3,26 +3,26 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/service/api/campus_code_service.dart';
 import 'package:fzu_assistant/service/api/sso_service.dart';
+import 'package:fzu_assistant/service/auth_storage.dart';
 
 class _Sso extends SsoService {
-  String? cached = 'cached';
   int renewals = 0;
-  @override
-  Future<String?> loadCampusToken() async => cached;
-  @override
-  Future<void> clearCampusToken() async => cached = null;
+  static const storage = FlutterSecureStorage();
   @override
   Future<String> getCampusToken() async {
     renewals++;
+    await storage.write(key: 'fzu_sso_account_campus_token', value: 'renewed');
     return 'renewed';
   }
 }
 
 class _Adapter implements HttpClientAdapter {
   bool expired = false;
+  Future<void> Function()? beforeUnauthorized;
   String? voucher = 'fake-voucher';
   Object? barcodes = ['12345678901234567890'];
   bool networkError = false;
@@ -44,6 +44,10 @@ class _Adapter implements HttpClientAdapter {
     Object data;
     if (options.path.endsWith('/user')) {
       if (expired && options.headers['Synjones-Auth'] == 'bearer cached') {
+        if (beforeUnauthorized != null) {
+          await beforeUnauthorized!();
+          return ResponseBody.fromString('', 401);
+        }
         return ResponseBody.fromString(
           '{"code":401}',
           200,
@@ -96,11 +100,17 @@ class _Adapter implements HttpClientAdapter {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late CampusCodeService service;
   late _Adapter adapter;
   late _Sso sso;
   late Map<String, dynamic> fixture;
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues({
+      'fzu_username': 'account',
+      'fzu_password': 'test',
+      'fzu_sso_account_campus_token': 'cached',
+    });
     fixture = jsonDecode(
       File('test/fixtures/campus_rsa.json').readAsStringSync(),
     ) as Map<String, dynamic>;
@@ -160,13 +170,30 @@ void main() {
       expect(session.token, 'renewed');
       expect(session.user.account, '123456789');
       expect(sso.renewals, 1);
-      sso.cached = 'cached';
+      await _Sso.storage.write(
+        key: 'fzu_sso_account_campus_token',
+        value: 'cached',
+      );
       adapter.networkError = true;
       await expectLater(service.loadSession(), throwsA(isA<DioException>()));
-      expect(sso.cached, 'cached');
+      expect(await sso.loadCampusToken(), 'cached');
       expect(sso.renewals, 1);
     },
   );
+  test('换号后旧一卡通空白 401 不清理新账号或触发续期', () async {
+    adapter.expired = true;
+    adapter.beforeUnauthorized = () async {
+      await AuthStorage().saveCredentials('other', 'password');
+      await _Sso.storage.write(
+        key: 'fzu_sso_other_campus_token',
+        value: 'cached',
+      );
+    };
+    await expectLater(service.loadSession(), throwsA(isA<SsoLoginRequired>()));
+    expect(await sso.loadCampusToken(), 'cached');
+    expect(sso.renewals, 0);
+    expect(adapter.requests, hasLength(1));
+  });
   test('payment endpoints use exact parameter names and no auth on front configuration', () async {
     final code = await service.getPayCode('test-token');
     expect(

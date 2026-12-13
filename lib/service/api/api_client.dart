@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
-import 'package:dio/io.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
@@ -55,11 +53,6 @@ class ApiClient {
       ),
     );
     _cookieJar = CookieJar();
-    (_dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
-      final client = HttpClient();
-      client.badCertificateCallback = (_, _, _) => true;
-      return client;
-    };
     _dio.interceptors.add(CookieManager(_cookieJar));
     _dio.interceptors.add(_AuthInterceptor(this));
   }

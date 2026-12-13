@@ -1982,20 +1982,62 @@ abstract class AppLocalizations {
   /// No description provided for @ssoSmsVerification.
   ///
   /// In zh, this message translates to:
-  /// **'手机验证'**
+  /// **'短信验证'**
   String get ssoSmsVerification;
 
   /// No description provided for @ssoSendSms.
   ///
   /// In zh, this message translates to:
-  /// **'发送验证码'**
+  /// **'发送'**
   String get ssoSendSms;
 
-  /// No description provided for @ssoSmsSent.
+  /// No description provided for @ssoSmsSending.
   ///
   /// In zh, this message translates to:
-  /// **'验证码已发送'**
-  String get ssoSmsSent;
+  /// **'发送中'**
+  String get ssoSmsSending;
+
+  /// No description provided for @ssoSmsRateLimited.
+  ///
+  /// In zh, this message translates to:
+  /// **'验证码发送频率过快，请在倒计时结束后重试'**
+  String get ssoSmsRateLimited;
+
+  /// No description provided for @ssoResendSms.
+  ///
+  /// In zh, this message translates to:
+  /// **'重发'**
+  String get ssoResendSms;
+
+  /// No description provided for @ssoSmsResendIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'{seconds} 秒'**
+  String ssoSmsResendIn(int seconds);
+
+  /// No description provided for @ssoSmsRecipient.
+  ///
+  /// In zh, this message translates to:
+  /// **'验证码将发送至 {phone}'**
+  String ssoSmsRecipient(String phone);
+
+  /// No description provided for @ssoSmsSentTo.
+  ///
+  /// In zh, this message translates to:
+  /// **'验证码已发送至 {phone}'**
+  String ssoSmsSentTo(String phone);
+
+  /// No description provided for @ssoSmsCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'6 位验证码'**
+  String get ssoSmsCode;
+
+  /// No description provided for @ssoVerifySms.
+  ///
+  /// In zh, this message translates to:
+  /// **'验证'**
+  String get ssoVerifySms;
 
   /// No description provided for @ssoLogout.
   ///

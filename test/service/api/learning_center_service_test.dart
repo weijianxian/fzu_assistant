@@ -13,6 +13,7 @@ class _Adapter implements HttpClientAdapter {
   final requests = <RequestOptions>[];
   final bodies = <RequestOptions, String>{};
   int status = 200;
+  Future<void> Function()? beforeResponse;
   Map<String, dynamic> result = {'code': '0', 'dataList': []};
   @override
   Future<ResponseBody> fetch(
@@ -26,6 +27,7 @@ class _Adapter implements HttpClientAdapter {
         await stream.expand((part) => part).toList(),
       );
     }
+    await beforeResponse?.call();
     return ResponseBody.fromString(
       jsonEncode(result),
       status,
@@ -50,7 +52,7 @@ void main() {
   setUp(() async {
     FlutterSecureStorage.setMockInitialValues({});
     await AuthStorage().saveCredentials('account', 'password');
-    sso = SsoService();
+    sso = SsoService(clearWebViewCookies: () async {});
     await sso.saveStudyToken('stored-token');
     adapter = _Adapter();
     api = LearningCenterService(
@@ -148,6 +150,27 @@ void main() {
       '1247',
     );
   });
+  for (final status in [200, 401]) {
+    test('换号后丢弃旧学习中心响应，保留新账号同值令牌 ($status)', () async {
+      adapter.status = status;
+      adapter.beforeResponse = () async {
+        await sso.logout();
+        await AuthStorage().saveCredentials('other', 'password');
+        await sso.saveStudyToken('stored-token');
+      };
+      await expectLater(api.appointments(), throwsA(isA<SsoLoginRequired>()));
+      expect(adapter.requests, hasLength(1));
+      expect(await sso.loadStudyToken(), 'stored-token');
+    });
+  }
+
+  test('同账号换发令牌后旧业务 401 不清理新令牌', () async {
+    adapter.result = {'code': 401};
+    adapter.beforeResponse = () => sso.saveStudyToken('new-token');
+    await expectLater(api.appointments(), throwsA(isA<SsoLoginRequired>()));
+    expect(await sso.loadStudyToken(), 'new-token');
+  });
+
   test(
     'HTTP 500 invalidates stored token and never retries a mutation',
     () async {

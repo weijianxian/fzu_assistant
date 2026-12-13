@@ -11,6 +11,8 @@ import 'package:fzu_assistant/service/auth_storage.dart';
 
 class _SsoAdapter implements HttpClientAdapter {
   bool sms = false;
+  int smsSendStatus = 200;
+  String smsSendBody = '{"code":200}';
   bool reject = false;
   bool expire = false;
   bool foreignRedirect = false;
@@ -79,7 +81,7 @@ class _SsoAdapter implements HttpClientAdapter {
       if (reject) return response('<div id="msg">账号或密码错误</div>');
       if (sms && body['type'] != 'smsLogin') {
         return response(
-          '<p id="current-login-type">smsLogin</p><p id="phone-number">138****0000</p><p id="second-auth-tip">手机验证</p><p id="login-page-flowkey">flow2</p>',
+          '<p id="current-login-type">smsLogin</p><p id="phone-number">13800000000</p><p id="second-auth-tip">手机验证</p><p id="login-page-flowkey">flow2</p>',
         );
       }
       return response(
@@ -89,7 +91,10 @@ class _SsoAdapter implements HttpClientAdapter {
         cookie: 'SOURCEID_TGC=fake-ticket; Path=/; Secure; HttpOnly',
       );
     }
-    if (path.endsWith('/sendSmsCode') || path.endsWith('/checkToken')) {
+    if (path.endsWith('/sendSmsCode')) {
+      return response(smsSendBody, status: smsSendStatus, json: true);
+    }
+    if (path.endsWith('/checkToken')) {
       return response('{"code":200}', json: true);
     }
     if (path == '/oauth2.0/authorize') {
@@ -325,12 +330,21 @@ void main() {
         'sso-user',
         'password',
         onSmsRequired: (phone, tip, send) async {
-          expect(phone, '138****0000');
+          expect(phone, '13800000000');
           await send();
           return '123456';
         },
       );
       expect(await service.loadStudyToken(), 'fake-study-token');
+      final sending = adapter.requests.singleWhere(
+        (request) => request.uri.path.endsWith('/sendSmsCode'),
+      );
+      expect(sending.headers['cookie'], contains('SESSION=session1'));
+      expect(sending.headers['Csrf-Key'], isNotEmpty);
+      expect(jsonDecode(adapter.bodies[sending]!), {
+        'businessNo': '0008',
+        'phone': '13800000000',
+      });
       final verification = adapter.requests.firstWhere(
         (r) => r.uri.path.endsWith('/checkToken'),
       );
@@ -344,6 +358,41 @@ void main() {
       expect(data['password'], '123456');
     },
   );
+  for (final (status, body) in [
+    (200, '{"code":412}'),
+    (200, '{"code":"412","msg":"rate limited"}'),
+    (412, 'Request rejected'),
+  ]) {
+    test('SMS rate limit at HTTP $status with $body', () async {
+      adapter
+        ..sms = true
+        ..smsSendStatus = status
+        ..smsSendBody = body;
+      await expectLater(
+        service.login(
+          'sso-user',
+          'password',
+          onSmsRequired: (_, _, send) async {
+            await send();
+            return '123456';
+          },
+        ),
+        throwsA(isA<SsoSmsRateLimited>()),
+      );
+      expect(
+        adapter.requests.where(
+          (request) => request.uri.path.endsWith('/sendSmsCode'),
+        ),
+        hasLength(1),
+      );
+      expect(
+        adapter.requests.where(
+          (request) => request.uri.path.endsWith('/checkToken'),
+        ),
+        isEmpty,
+      );
+    });
+  }
   test('cancelled SMS verification does not obtain a study token', () async {
     adapter.sms = true;
     await expectLater(login(), throwsException);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -21,6 +22,20 @@ typedef SmsVerification = Future<String?> Function(
   Future<void> Function() sendSms,
 );
 
+/// 请求发出时的账号、登录代次和业务凭据，供响应回来时核对。
+class SsoTokenSnapshot {
+  const SsoTokenSnapshot._(
+    this._prefix,
+    this._kind,
+    this._generation,
+    this.value,
+  );
+  final String _prefix, _kind;
+  final int _generation;
+  final String? value;
+  String get _key => '$_prefix$_kind';
+}
+
 /// Protocol adapted from west2-online/fzuhelper-app lib/sso-login.ts.
 /// SSO cookies are isolated from the academic session and stored per account.
 class SsoService {
@@ -39,6 +54,9 @@ class SsoService {
 
   static final instance = SsoService();
   static const loginUrl = 'https://sso.fzu.edu.cn/login';
+  static const _smsUrl =
+      'https://sso.fzu.edu.cn/api/protected/sms/publicNoToken/sendSmsCode';
+  static const _traceSms = bool.fromEnvironment('FZU_SSO_SMS_TRACE');
   static const studyAuthorizeUrl =
       'https://sso.fzu.edu.cn/oauth2.0/authorize?response_type=code&client_id=wlwxt&redirect_uri=http://aiot.fzu.edu.cn/api/admin/sso/getIbsToken';
   static const appUserAgent =
@@ -59,27 +77,96 @@ class SsoService {
   final _storage = const FlutterSecureStorage(
     mOptions: MacOsOptions(usesDataProtectionKeychain: false),
   );
+  Future<void>? _pending;
+
+  Future<T> _serialize<T>(Future<T> Function() operation) async {
+    final previous = _pending;
+    final done = Completer<void>();
+    _pending = done.future;
+    try {
+      if (previous != null) await previous;
+      return await operation();
+    } finally {
+      if (identical(_pending, done.future)) _pending = null;
+      done.complete();
+    }
+  }
+
+  Future<String?> _accountPrefix() async {
+    final account = (await AuthStorage().loadCredentials())?.username;
+    return account == null ? null : 'fzu_sso_${Uri.encodeComponent(account)}_';
+  }
 
   Future<String> _key(String kind) async {
-    final account = (await AuthStorage().loadCredentials())?.username;
-    if (account == null) throw Exception('请先登录教务账号');
-    return 'fzu_sso_${Uri.encodeComponent(account)}_$kind';
+    final prefix = await _accountPrefix();
+    if (prefix == null) throw Exception('请先登录教务账号');
+    return '$prefix$kind';
   }
 
   Future<String?> loadStudyToken() async =>
       _storage.read(key: await _key('study_token'));
 
-  Future<void> saveStudyToken(String token) async =>
-      _storage.write(key: await _key('study_token'), value: token);
+  Future<SsoTokenSnapshot> captureStudyToken() => _capture('study_token');
+  Future<SsoTokenSnapshot> captureCampusToken() => _capture('campus_token');
 
-  Future<void> clearStudyToken() async =>
-      _storage.delete(key: await _key('study_token'));
+  Future<SsoTokenSnapshot> _capture(String kind) async {
+    final generation = _sessionGeneration;
+    final prefix = await _key('');
+    return _serialize(() async {
+      final value = await _storage.read(key: '$prefix$kind');
+      await _checkAccount(prefix, generation);
+      return SsoTokenSnapshot._(prefix, kind, generation, value);
+    });
+  }
+
+  Future<void> _checkAccount(String prefix, int generation) async {
+    final current = await _accountPrefix();
+    if (_loggingOut || generation != _sessionGeneration || prefix != current) {
+      throw const SsoLoginRequired();
+    }
+  }
+
+  Future<void> checkToken(SsoTokenSnapshot token, {bool invalidate = false}) =>
+      _serialize(() async {
+        final value = await _storage.read(key: token._key);
+        await _checkAccount(token._prefix, token._generation);
+        if (value != token.value) throw const SsoLoginRequired();
+        if (invalidate) {
+          await _storage.delete(key: token._key);
+          await _checkAccount(token._prefix, token._generation);
+        }
+      });
+
+  Future<void> _setToken(String kind, String? value) async {
+    final generation = _sessionGeneration;
+    final prefix = await _key('');
+    await _serialize(() async {
+      await _checkAccount(prefix, generation);
+      await _storage.write(key: '$prefix$kind', value: value);
+    });
+  }
+
+  Future<void> saveStudyToken(String token) => _setToken('study_token', token);
+
+  Future<void> clearStudyToken() => _setToken('study_token', null);
 
   Future<String?> loadCampusToken() async =>
       _storage.read(key: await _key('campus_token'));
 
-  Future<void> clearCampusToken() async =>
-      _storage.delete(key: await _key('campus_token'));
+  Future<void> clearCampusToken() => _setToken('campus_token', null);
+
+  Future<void> _saveAuthorizedToken(
+    String prefix,
+    String kind,
+    String token,
+    String cookie,
+    int generation,
+  ) => _serialize(() async {
+    final current = await _storage.read(key: '${prefix}cookie');
+    await _checkAccount(prefix, generation);
+    if (cookie != current) throw const SsoLoginRequired();
+    await _storage.write(key: '$prefix$kind', value: token);
+  });
 
   /// Only the SSO host may receive this ticket. The browser follows each
   /// service's own redirect flow and obtains its own domain-scoped session.
@@ -115,8 +202,11 @@ class SsoService {
     try {
       final prefix = await _key('');
       await Future.wait([
-        for (final kind in ['cookie', 'study_token', 'campus_token'])
-          _storage.delete(key: '$prefix$kind'),
+        _serialize(() async {
+          for (final kind in ['cookie', 'study_token', 'campus_token']) {
+            await _storage.delete(key: '$prefix$kind');
+          }
+        }),
         _cookies.deleteAll(),
         _clearWebViewCookies(),
       ]);
@@ -163,6 +253,15 @@ class SsoService {
     };
   }
 
+  static Set<String> _sentSessions(RequestOptions request) {
+    final header = request.headers[HttpHeaders.cookieHeader];
+    return {
+      if (header is String)
+        for (final entry in header.split(';').map((part) => part.trim()))
+          if (entry.startsWith('SESSION=')) entry.substring('SESSION='.length),
+    };
+  }
+
   Future<void> login(
     String username,
     String password, {
@@ -173,10 +272,22 @@ class SsoService {
       throw Exception('账号密码不能为空');
     }
     final generation = ++_sessionGeneration;
-    final cookieKey = await _key('cookie');
-    dio.options.headers['User-Agent'] = await browserUserAgent();
+    final prefix = await _key('');
+    final loginUserAgent = await browserUserAgent();
+    dio.options.headers['User-Agent'] = loginUserAgent;
     await _cookies.deleteAll();
     final page = await dio.get<String>(loginUrl);
+    final initialSessions = <String>{
+      if (_traceSms)
+        for (final cookie in await _cookies.loadForRequest(Uri.parse(loginUrl)))
+          if (cookie.name == 'SESSION') cookie.value,
+    };
+    if (_traceSms) {
+      debugPrintSynchronously(
+        '[FZU-SSO-SMS] flow=$generation login_page http=${page.statusCode} '
+        'session_count=${initialSessions.length}',
+      );
+    }
     final document = html.parse(page.data);
     final key = document.getElementById('login-croypto')?.text.trim();
     final execution = document
@@ -205,23 +316,100 @@ class SsoService {
         );
     var response = await submit(form);
     final challenge = html.parse(response.data);
-    if (challenge.getElementById('current-login-type')?.text.trim() ==
-        'smsLogin') {
+    final requiresSms =
+        challenge.getElementById('current-login-type')?.text.trim() ==
+        'smsLogin';
+    if (_traceSms) {
+      final sentSessions = _sentSessions(response.requestOptions);
+      debugPrintSynchronously(
+        '[FZU-SSO-SMS] flow=$generation password_submit '
+        'http=${response.statusCode} sms_challenge=$requiresSms '
+        'session_count=${sentSessions.length} '
+        'session_matches_initial=${setEquals(sentSessions, initialSessions)}',
+      );
+    }
+    if (requiresSms) {
       final phone = challenge.getElementById('phone-number')?.text.trim();
       if (phone == null || phone.isEmpty) throw Exception('未找到手机验证号码');
       final tip =
           challenge.getElementById('second-auth-tip')?.text.trim() ?? '';
+      final challengeSessions = <String>{
+        if (_traceSms)
+          for (final cookie in await _cookies.loadForRequest(
+            Uri.parse(_smsUrl),
+          ))
+            if (cookie.name == 'SESSION') cookie.value,
+      };
+      var smsAttempt = 0;
       final code = await onSmsRequired(phone, tip, () async {
-        final result = await dio.post<Map<String, dynamic>>(
-          'https://sso.fzu.edu.cn/api/protected/sms/publicNoToken/sendSmsCode',
-          data: {'businessNo': '0008', 'phone': phone},
-          options: Options(
-            headers: csrfHeaders(),
-            contentType: Headers.jsonContentType,
-          ),
-        );
-        if (result.data?['code'].toString() != '200') {
-          throw Exception(result.data?['msg'] ?? '验证码发送失败');
+        final timer = _traceSms ? (Stopwatch()..start()) : null;
+        final attempt = _traceSms ? ++smsAttempt : 0;
+        void traceResult(RequestOptions request, int? status, String outcome) {
+          if (!_traceSms) return;
+          final sentSessions = _sentSessions(request);
+          debugPrintSynchronously(
+            '[FZU-SSO-SMS] flow=$generation attempt=$attempt send_result '
+            'http=$status $outcome ms=${timer!.elapsedMilliseconds} '
+            'session_count=${sentSessions.length} '
+            'session_matches_initial=${setEquals(sentSessions, initialSessions)} '
+            'session_matches_challenge=${setEquals(sentSessions, challengeSessions)} '
+            'flow_current=${generation == _sessionGeneration} '
+            'ua_matches_login=${request.headers[HttpHeaders.userAgentHeader] == loginUserAgent}',
+          );
+        }
+
+        final Response<String> result;
+        try {
+          result = await dio.post<String>(
+            _smsUrl,
+            data: {'businessNo': '0008', 'phone': phone},
+            options: Options(
+              headers: csrfHeaders(),
+              contentType: Headers.jsonContentType,
+              responseType: ResponseType.plain,
+            ),
+          );
+        } on DioException catch (error) {
+          traceResult(
+            error.requestOptions,
+            error.response?.statusCode,
+            'error=${error.type.name}',
+          );
+          rethrow;
+        }
+        if (result.statusCode == 412) {
+          traceResult(result.requestOptions, result.statusCode, 'rate_limited');
+          throw const SsoSmsRateLimited();
+        }
+        final Object? payload;
+        try {
+          payload = jsonDecode(result.data ?? '');
+        } on FormatException {
+          traceResult(result.requestOptions, result.statusCode, 'invalid_json');
+          throw Exception('验证码发送失败');
+        }
+        final data = payload is Map<String, dynamic> ? payload : null;
+        final resultCode = data?['code']?.toString();
+        if (_traceSms) {
+          final safeCode = RegExp(r'^[0-9]{1,4}$').hasMatch(resultCode ?? '')
+              ? resultCode
+              : resultCode == null
+              ? 'missing'
+              : 'other';
+          traceResult(
+            result.requestOptions,
+            result.statusCode,
+            'code=$safeCode message_present=${data?['msg'] is String}',
+          );
+        }
+        if (resultCode == '412') throw const SsoSmsRateLimited();
+        if (result.statusCode != 200 || resultCode != '200') {
+          final message = data?['msg'];
+          throw Exception(
+            message is String && message.trim().isNotEmpty
+                ? message
+                : '验证码发送失败',
+          );
         }
       });
       if (code == null || code.trim().isEmpty) throw Exception('已取消手机验证');
@@ -268,14 +456,13 @@ class SsoService {
         message?.isNotEmpty == true ? message : '登录失败，请检查统一认证账号密码或验证码',
       );
     }
-    if (_loggingOut ||
-        generation != _sessionGeneration ||
-        cookieKey != await _key('cookie')) {
-      throw const SsoLoginRequired();
-    }
-    await _storage.write(key: cookieKey, value: ticket.value);
-    await clearStudyToken();
-    await clearCampusToken();
+    await _serialize(() async {
+      await _checkAccount(prefix, generation);
+      await _storage.write(key: '${prefix}cookie', value: ticket.value);
+      await _storage.delete(key: '${prefix}study_token');
+      await _storage.delete(key: '${prefix}campus_token');
+    });
+    await _checkAccount(prefix, generation);
     if (loadStudyToken) await getStudyToken();
     sessionRevision.value++;
   }
@@ -284,9 +471,9 @@ class SsoService {
     final generation = _sessionGeneration;
     // Capture the account before the redirect chain so a late response cannot
     // write the old account's token into a newly selected account.
-    final tokenKey = await _key('campus_token');
-    final cookieKey = await _key('cookie');
-    final cookie = await _storage.read(key: cookieKey);
+    final prefix = await _key('');
+    final cookie = await _storage.read(key: '${prefix}cookie');
+    await _checkAccount(prefix, generation);
     if (cookie == null || cookie.isEmpty) throw const SsoLoginRequired();
     await _cookies.deleteAll();
     await _cookies.saveFromResponse(Uri.parse(loginUrl), [
@@ -313,12 +500,13 @@ class SsoService {
           url.queryParameters['synjones-auth'] ??
           Uri.tryParse(url.fragment)?.queryParameters['synjones-auth'];
       if (url.host == 'xcx.fzu.edu.cn' && token != null && token.isNotEmpty) {
-        if (generation != _sessionGeneration ||
-            tokenKey != await _key('campus_token') ||
-            cookie != await _storage.read(key: cookieKey)) {
-          throw const SsoLoginRequired();
-        }
-        await _storage.write(key: tokenKey, value: token);
+        await _saveAuthorizedToken(
+          prefix,
+          'campus_token',
+          token,
+          cookie,
+          generation,
+        );
         return token;
       }
       final response = await dio.getUri<String>(
@@ -337,9 +525,9 @@ class SsoService {
 
   Future<String> getStudyToken() async {
     final generation = _sessionGeneration;
-    final tokenKey = await _key('study_token');
-    final cookieKey = await _key('cookie');
-    final cookie = await _storage.read(key: cookieKey);
+    final prefix = await _key('');
+    final cookie = await _storage.read(key: '${prefix}cookie');
+    await _checkAccount(prefix, generation);
     if (cookie == null || cookie.isEmpty) throw const SsoLoginRequired();
     await _cookies.deleteAll();
     await _cookies.saveFromResponse(Uri.parse(loginUrl), [
@@ -356,12 +544,13 @@ class SsoService {
           url.queryParameters['token'] ??
           Uri.tryParse(url.fragment)?.queryParameters['token'];
       if (url.host == 'aiot.fzu.edu.cn' && token != null && token.isNotEmpty) {
-        if (generation != _sessionGeneration ||
-            tokenKey != await _key('study_token') ||
-            cookie != await _storage.read(key: cookieKey)) {
-          throw const SsoLoginRequired();
-        }
-        await _storage.write(key: tokenKey, value: token);
+        await _saveAuthorizedToken(
+          prefix,
+          'study_token',
+          token,
+          cookie,
+          generation,
+        );
         return token;
       }
       // The published OAuth callback uses HTTP; prefer TLS for the same endpoint.
@@ -381,6 +570,12 @@ class SsoService {
     }
     throw Exception('学习中心登录跳转次数过多');
   }
+}
+
+class SsoSmsRateLimited implements Exception {
+  const SsoSmsRateLimited();
+
+  static const retryAfter = Duration(seconds: 120);
 }
 
 class SsoLoginRequired implements Exception {

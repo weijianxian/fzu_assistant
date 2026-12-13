@@ -990,13 +990,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ssoLoginDescription => '使用独立的统一认证账号登录校园服务，密码不在本机保存。';
 
   @override
-  String get ssoSmsVerification => '手机验证';
+  String get ssoSmsVerification => '短信验证';
 
   @override
-  String get ssoSendSms => '发送验证码';
+  String get ssoSendSms => '发送';
 
   @override
-  String get ssoSmsSent => '验证码已发送';
+  String get ssoSmsSending => '发送中';
+
+  @override
+  String get ssoSmsRateLimited => '验证码发送频率过快，请在倒计时结束后重试';
+
+  @override
+  String get ssoResendSms => '重发';
+
+  @override
+  String ssoSmsResendIn(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String ssoSmsRecipient(String phone) {
+    return '验证码将发送至 $phone';
+  }
+
+  @override
+  String ssoSmsSentTo(String phone) {
+    return '验证码已发送至 $phone';
+  }
+
+  @override
+  String get ssoSmsCode => '6 位验证码';
+
+  @override
+  String get ssoVerifySms => '验证';
 
   @override
   String get ssoLogout => '退出统一认证';

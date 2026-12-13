@@ -1045,10 +1045,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ssoSmsVerification => 'SMS verification';
 
   @override
-  String get ssoSendSms => 'Send code';
+  String get ssoSendSms => 'Send';
 
   @override
-  String get ssoSmsSent => 'Code sent';
+  String get ssoSmsSending => 'Sending';
+
+  @override
+  String get ssoSmsRateLimited =>
+      'Too many code requests. Try again when the countdown ends.';
+
+  @override
+  String get ssoResendSms => 'Resend';
+
+  @override
+  String ssoSmsResendIn(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String ssoSmsRecipient(String phone) {
+    return 'Send the code to $phone';
+  }
+
+  @override
+  String ssoSmsSentTo(String phone) {
+    return 'Code sent to $phone';
+  }
+
+  @override
+  String get ssoSmsCode => '6-digit code';
+
+  @override
+  String get ssoVerifySms => 'Verify';
 
   @override
   String get ssoLogout => 'Sign out of SSO';

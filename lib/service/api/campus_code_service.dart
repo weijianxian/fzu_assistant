@@ -43,14 +43,14 @@ class CampusCodeService {
         validateStatus: (s) => s != null && s < 500,
       ),
     );
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      throw const SsoLoginRequired();
+    }
     final dynamic data = response.data is String
         ? jsonDecode(response.data as String)
         : response.data;
     final code = data is Map ? data['code']?.toString() : null;
-    if (response.statusCode == 401 ||
-        response.statusCode == 403 ||
-        code == '401' ||
-        code == '403') {
+    if (code == '401' || code == '403') {
       throw const SsoLoginRequired();
     }
     if (code != '200') {
@@ -64,16 +64,29 @@ class CampusCodeService {
   }
 
   Future<({String token, CampusUser user})> loadSession() async {
-    var token = await sso.loadCampusToken();
+    final stored = await sso.captureCampusToken();
+    final token = stored.value;
     if (token != null && token.isNotEmpty) {
+      final CampusUser user;
       try {
-        return (token: token, user: await getUser(token));
+        user = await getUser(token);
       } on SsoLoginRequired {
-        await sso.clearCampusToken();
+        await sso.checkToken(stored, invalidate: true);
+        return _renewSession();
       }
+      await sso.checkToken(stored);
+      return (token: token, user: user);
     }
-    token = await sso.getCampusToken();
-    return (token: token, user: await getUser(token));
+    return _renewSession();
+  }
+
+  Future<({String token, CampusUser user})> _renewSession() async {
+    final token = await sso.getCampusToken();
+    final stored = await sso.captureCampusToken();
+    if (stored.value != token) throw const SsoLoginRequired();
+    final user = await getUser(token);
+    await sso.checkToken(stored);
+    return (token: token, user: user);
   }
 
   Future<CampusUser> getUser(String token) async => CampusUser.fromJson(

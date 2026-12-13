@@ -111,6 +111,87 @@ class _RedirectOnlyAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// Returns a transport timeout without any HTTP response.
+class _TransportTimeoutAdapter implements HttpClientAdapter {
+  final requestedUrls = <String>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requestedUrls.add(options.uri.toString());
+    throw DioException.connectionTimeout(
+      requestOptions: options,
+      timeout: options.connectTimeout ?? const Duration(seconds: 10),
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// Returns an ordinary non-expiry HTTP failure.
+class _UnexpectedHttpAdapter implements HttpClientAdapter {
+  final requestedUrls = <String>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requestedUrls.add(options.uri.toString());
+    return ResponseBody.fromString(
+      'temporary server failure',
+      503,
+      headers: {
+        Headers.contentTypeHeader: ['text/html; charset=utf-8'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// Expires every protected-page request, including the one post-login retry.
+class _RetryStillExpiredAdapter extends _RedirectOnlyAdapter {
+  final requests = <RequestOptions>[];
+  int businessCalls = 0;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    final path = options.uri.path;
+    if (path.endsWith('/verifycode.asp')) {
+      return ResponseBody.fromBytes(
+        File('test/fixtures/captcha/c1.gif').readAsBytesSync(),
+        200,
+      );
+    }
+    if (path.endsWith('/retry-still-expired.aspx')) {
+      businessCalls++;
+      return ResponseBody.fromString(
+        '',
+        302,
+        headers: {
+          'location': ['/error.asp?id=300'],
+        },
+      );
+    }
+    return super.fetch(options, requestStream, cancelFuture);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 const _secureStorageChannel = MethodChannel(
   'plugins.it_nomads.com/flutter_secure_storage',
 );
@@ -312,6 +393,91 @@ void main() {
         adapter.requestedVerifyCode,
         isTrue,
         reason: '重登应确实跑到取验证码这一步，而不是因缺少凭据提前退出',
+      );
+    });
+
+    test('会话请求的传输超时不会触发重登或重试', () async {
+      final timeoutAdapter = _TransportTimeoutAdapter();
+      ApiClient.instance.dio.httpClientAdapter = timeoutAdapter;
+
+      await expectLater(
+        ApiClient.instance.dio.get<String>(
+          'https://jwcjwxt2.fzu.edu.cn:81/session-timeout.aspx',
+          options: Options(responseType: ResponseType.plain),
+        ),
+        throwsA(
+          isA<DioException>().having(
+            (error) => error.type,
+            'type',
+            DioExceptionType.connectionTimeout,
+          ),
+        ),
+      );
+
+      expect(timeoutAdapter.requestedUrls, hasLength(1));
+      expect(
+        timeoutAdapter.requestedUrls.any(
+          (url) => url.contains('verifycode.asp'),
+        ),
+        isFalse,
+      );
+    });
+
+    test('非会话失效的异常 HTTP 状态原样返回且不重登', () async {
+      final httpAdapter = _UnexpectedHttpAdapter();
+      ApiClient.instance.dio.httpClientAdapter = httpAdapter;
+
+      final response = await ApiClient.instance.dio.get<String>(
+        'https://jwcjwxt2.fzu.edu.cn:81/unexpected-status.aspx',
+        options: Options(responseType: ResponseType.plain),
+      );
+
+      expect(response.statusCode, 503);
+      expect(response.data, 'temporary server failure');
+      expect(httpAdapter.requestedUrls, hasLength(1));
+      expect(
+        httpAdapter.requestedUrls.any((url) => url.contains('verifycode.asp')),
+        isFalse,
+      );
+    });
+
+    test('重登后的重试仍然过期时只重试一次并失败', () async {
+      final retryAdapter = _RetryStillExpiredAdapter();
+      final api = ApiClient.instance;
+      api.dio.httpClientAdapter = retryAdapter;
+      await AuthStorage().saveCredentials('20210001', 'secret');
+      await api.login('20210001', 'secret', '12');
+      retryAdapter.requests.clear();
+
+      await expectLater(
+        api.dio.get<String>(
+          'https://jwcjwxt2.fzu.edu.cn:81/retry-still-expired.aspx',
+          options: Options(responseType: ResponseType.plain),
+        ),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(retryAdapter.businessCalls, 2);
+      expect(
+        retryAdapter.requests
+            .where(
+              (request) =>
+                  request.uri.path.endsWith('/retry-still-expired.aspx'),
+            )
+            .length,
+        2,
+      );
+      expect(
+        retryAdapter.requests
+            .where((request) => request.uri.path.endsWith('/logincheck.asp'))
+            .length,
+        1,
+      );
+      expect(
+        retryAdapter.requests
+            .where((request) => request.uri.path.endsWith('/verifycode.asp'))
+            .length,
+        1,
       );
     });
 

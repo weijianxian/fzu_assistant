@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:charset/charset.dart';
@@ -14,7 +15,6 @@ import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
 import 'package:fzu_assistant/service/api/session_expired_exception.dart';
 import 'package:fzu_assistant/service/auth_storage.dart';
-import 'package:image/image.dart' as img;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fixtures/reminder_channel.dart';
@@ -53,7 +53,7 @@ class _DelayedAdapter extends ChangesAdapter {
     if (path.endsWith('/verifycode.asp')) {
       requests.add(options);
       response = ResponseBody.fromBytes(
-        img.encodePng(img.Image(width: 48, height: 10)),
+        File('test/fixtures/captcha/c1.gif').readAsBytesSync(),
         200,
       );
     } else if (!expired &&

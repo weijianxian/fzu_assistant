@@ -898,8 +898,30 @@
   "ssoLogin": "SSO login",
   "ssoLoginDescription": "Sign in to campus services with your separate SSO account without saving its password.",
   "ssoSmsVerification": "SMS verification",
-  "ssoSendSms": "Send code",
-  "ssoSmsSent": "Code sent",
+  "ssoSendSms": "Send",
+  "ssoSmsSending": "Sending",
+  "ssoSmsRateLimited": "Too many code requests. Try again when the countdown ends.",
+  "ssoResendSms": "Resend",
+  "ssoSmsResendIn": "{seconds}s",
+  "@ssoSmsResendIn": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "ssoSmsRecipient": "Send the code to {phone}",
+  "@ssoSmsRecipient": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "ssoSmsSentTo": "Code sent to {phone}",
+  "@ssoSmsSentTo": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "ssoSmsCode": "6-digit code",
+  "ssoVerifySms": "Verify",
   "ssoLogout": "Sign out of SSO",
   "ssoLogoutDescription": "Sign out of SSO, campus codes and the learning center while keeping your academic session.",
   "ssoSessionExpired": "Sign in again to continue.",

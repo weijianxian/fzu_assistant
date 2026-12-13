@@ -24,7 +24,8 @@ class LearningCenterService {
     Map<String, dynamic> data, {
     String? token,
   }) async {
-    final auth = token ?? await sso.loadStudyToken();
+    final stored = token == null ? await sso.captureStudyToken() : null;
+    final auth = token ?? stored?.value;
     if (auth == null || auth.isEmpty) throw const SsoLoginRequired();
     final response = await dio.post<dynamic>(
       path,
@@ -42,22 +43,19 @@ class LearningCenterService {
       ),
     );
     // The reference API uses HTTP 500 for expired tokens. Do not retry mutations.
-    if (response.statusCode == 500 ||
+    final expired =
+        response.statusCode == 500 ||
         response.statusCode == 401 ||
         response.statusCode == 302 ||
-        response.statusCode == 303) {
-      if (token == null) await sso.clearStudyToken();
-      throw const SsoLoginRequired();
-    }
+        response.statusCode == 303 ||
+        (response.data is Map && response.data['code']?.toString() == '401');
+    if (stored != null) await sso.checkToken(stored, invalidate: expired);
+    if (expired) throw const SsoLoginRequired();
     if (response.statusCode != 200 || response.data is! Map) {
       throw Exception('学习中心请求失败，请稍后重试');
     }
     final result = Map<String, dynamic>.from(response.data as Map);
     if (result['code'].toString() != '0') {
-      if (result['code'].toString() == '401') {
-        if (token == null) await sso.clearStudyToken();
-        throw const SsoLoginRequired();
-      }
       throw Exception(
         result['code'].toString() == '403'
             ? '刷新过快，请稍等 3 分钟后重试'

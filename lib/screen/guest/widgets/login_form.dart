@@ -38,7 +38,7 @@ class LoginForm extends HookWidget {
         codec.dispose();
         if (!context.mounted) return;
         captchaImage.value = image;
-        if (solution != null) captchaController.text = solution.toString();
+        captchaController.text = solution?.toString() ?? '';
       } catch (e) {
         if (!context.mounted) return;
         errorMessage.value = AppLocalizations.of(context)!
