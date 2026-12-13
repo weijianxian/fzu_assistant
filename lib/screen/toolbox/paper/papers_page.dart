@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/hooks/use_async_data.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/feature_access.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
@@ -118,8 +119,9 @@ class _AllowedPapersPage extends HookWidget {
       } catch (error) {
         if (context.mounted &&
             settings.papersAccess.value == FeatureAccess.allow) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(error.toString())));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(userErrorMessage(error, l10n))),
+          );
         }
       } finally {
         if (context.mounted) busy.value = false;
@@ -128,7 +130,13 @@ class _AllowedPapersPage extends HookWidget {
 
     return AppScaffold(
       appBar: AppBar(
-        title: Text(l10n.pastPapers),
+        title: path == '/'
+            ? Text(l10n.pastPapers)
+            : Tooltip(
+                message: path,
+                excludeFromSemantics: true,
+                child: Text(path.split('/').last, semanticsLabel: path),
+              ),
         actions: [
           IconButton(
             tooltip: l10n.downloadLibrary,
@@ -154,45 +162,28 @@ class _AllowedPapersPage extends HookWidget {
                 suffixIcon: search.text.isEmpty
                     ? null
                     : IconButton(
+                        tooltip: MaterialLocalizations.of(context)
+                            .clearButtonTooltip,
                         icon: const Icon(Icons.clear),
                         onPressed: search.clear,
                       ),
               ),
             ),
           ),
-          AppSection.list(
-            children: [
-              ListTile(
-                leading: Icon(
-                  path == '/' ? Icons.folder_open : Icons.arrow_upward,
-                ),
-                title: Text(path == '/' ? l10n.papersRoot : path),
-                subtitle: path == '/' ? null : Text(l10n.papersParent),
-                onTap: path == '/' || state.data == null
-                    ? null
-                    : () => context.pushReplacementNamed(
-                        AppRoutes.papers,
-                        arguments: PapersArgs(
-                          path: PaperService.parentPath(path),
-                        ),
-                      ),
-              ),
-            ],
-          ),
           Expanded(
             child: ToolPageWrapper(
+              key: ValueKey(keyword),
               loading: state.loading,
               error: state.error,
-              hasData: state.data != null,
+              hasData: entries.isNotEmpty,
               refreshTime: state.updatedAt,
-              emptyText: l10n.papersEmpty,
+              emptyText: keyword.isEmpty
+                  ? l10n.papersEmpty
+                  : WidgetsLocalizations.of(context).noResultsFound,
               onRefresh: state.refresh,
               child: AppListView.grouped(
-                itemCount: entries.isEmpty ? 1 : entries.length,
+                itemCount: entries.length,
                 itemBuilder: (context, index) {
-                  if (entries.isEmpty) {
-                    return ListTile(title: Text(l10n.papersEmpty));
-                  }
                   final entry = entries[index];
                   return ListTile(
                     leading: Icon(

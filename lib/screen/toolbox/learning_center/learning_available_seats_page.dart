@@ -9,6 +9,8 @@ import 'package:fzu_assistant/model/learning_center.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/screen/toolbox/learning_center/learning_center_widgets.dart';
 import 'package:fzu_assistant/service/api/learning_center_service.dart';
+import 'package:fzu_assistant/service/api/sso_service.dart'
+    show SsoLoginRequired;
 
 class LearningAvailableSeatsPage extends HookWidget {
   const LearningAvailableSeatsPage({
@@ -35,7 +37,7 @@ class LearningAvailableSeatsPage extends HookWidget {
           end: end,
           floor: floor,
         );
-      } catch (e) {
+      } on SsoLoginRequired catch (e) {
         if (context.mounted) await showLearningError(context, e);
         rethrow;
       } finally {
@@ -141,8 +143,9 @@ class LearningAvailableSeatsPage extends HookWidget {
         }
         if (!await confirmLearningAction(
           context,
-          l10n.learningReserve,
-          '${l10n.learningSeatLabel(seat.floor, seat.name)}\n$selectedDate $start–$finish',
+          seat: l10n.learningSeatLabel(seat.floor, seat.name),
+          period: '$selectedDate $start–$finish',
+          action: l10n.learningReserve,
         )) {
           return;
         }
@@ -292,7 +295,12 @@ class LearningAvailableSeatsPage extends HookWidget {
                                       seat.id.isEmpty
                                   ? null
                                   : () => selectSeat(seat),
-                              child: Text(seat.name),
+                              child: Text(
+                                seat.name,
+                                semanticsLabel:
+                                    '${l10n.learningSeatLabel(seat.floor, seat.name)} · '
+                                    '${seat.available ? l10n.learningAvailable : l10n.learningOccupied}',
+                              ),
                             );
                           },
                         ),
@@ -348,7 +356,6 @@ class LearningAvailableSeatsPage extends HookWidget {
                                 Expanded(
                                   child: Semantics(
                                     selected: currentArea.value == index,
-                                    label: areaTitle(groups[index].area),
                                     child: TextButton(
                                       key: ValueKey(
                                         'learning-area-${groups[index].area?.code ?? 'other'}',
@@ -370,6 +377,9 @@ class LearningAvailableSeatsPage extends HookWidget {
                                       onPressed: () => selectArea(index),
                                       child: Text(
                                         groups[index].area?.code ?? '#',
+                                        semanticsLabel: areaTitle(
+                                          groups[index].area,
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.clip,
                                       ),

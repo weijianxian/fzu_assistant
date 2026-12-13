@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/evaluation.dart';
 import 'package:fzu_assistant/service/api/evaluation_service.dart';
@@ -189,7 +190,7 @@ class _CaptchaDialogContent extends HookWidget {
         return;
       } catch (e) {
         if (!active()) return;
-        submitError.value = l10n.evalSubmitFailed(e.toString());
+        submitError.value = l10n.evalSubmitFailed(userErrorMessage(e, l10n));
       }
       if (active()) {
         submitting.value = false;

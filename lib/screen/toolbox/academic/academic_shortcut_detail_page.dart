@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/hooks/use_async_data.dart';
 import 'package:fzu_assistant/common/widgets.dart';
@@ -85,14 +85,6 @@ class AcademicShortcutDetailPage extends HookWidget {
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                           ),
-                        if (page.hasInteractiveContent)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: AppInfoCard(
-                              margin: EdgeInsets.zero,
-                              title: Text(l10n.academicPageActionsHint),
-                            ),
-                          ),
                         if (page.isEmpty)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 24),
@@ -138,7 +130,11 @@ class AcademicShortcutDetailPage extends HookWidget {
           child: TextButton.icon(
             onPressed: openOriginal,
             icon: const Icon(Icons.open_in_new),
-            label: Text(l10n.openOriginalAcademicPage),
+            label: Text(
+              page?.hasInteractiveContent == true
+                  ? l10n.academicPageActionsHint
+                  : l10n.openOriginalAcademicPage,
+            ),
           ),
         ),
       ),

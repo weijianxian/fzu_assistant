@@ -151,9 +151,9 @@ class LearningSeatsPage extends HookWidget {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Text(
-                      l10n.learningSelectPeriod,
-                      textAlign: TextAlign.center,
+                    AppInfoCard(
+                      margin: EdgeInsets.zero,
+                      title: Text(l10n.learningSelectPeriod),
                     ),
                     const SizedBox(height: 12),
                     LayoutBuilder(
@@ -255,7 +255,12 @@ class LearningSeatsPage extends HookWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 16),
                         child: Text(
-                          '${learningDate(date.value)}  ${l10n.learningBegin}: ${begin.value} · ${l10n.learningEnd}: ${end.value ?? '—'}',
+                          end.value == null
+                              ? '${learningDate(date.value)}  ${l10n.learningBegin} ${begin.value}'
+                              : '${learningDate(date.value)}  ${begin.value}–${end.value}',
+                          semanticsLabel: end.value == null
+                              ? null
+                              : '${learningDate(date.value)}  ${l10n.learningBegin} ${begin.value} · ${l10n.learningEnd} ${end.value}',
                           textAlign: TextAlign.center,
                         ),
                       ),

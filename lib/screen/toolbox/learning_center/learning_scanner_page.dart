@@ -92,7 +92,7 @@ class LearningScannerPage extends HookWidget {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(l10n.learningActionSucceeded),
+                                    content: Text(l10n.learningSignedIn),
                                   ),
                                 );
                                 Navigator.of(context).pop(true);

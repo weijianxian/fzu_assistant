@@ -301,7 +301,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolboxSearch => '搜索工具和服务';
 
   @override
-  String get toolboxSearchEmpty => '没有找到匹配的工具或服务';
+  String get toolboxSearchEmpty => '无匹配结果';
 
   @override
   String get navMy => '我的';
@@ -319,7 +319,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String dataUpdatedAt(String time) {
-    return '数据更新于 $time';
+    return '更新于 $time';
   }
 
   @override
@@ -396,6 +396,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get requestFailed => '暂时无法完成请求，请稍后重试';
+
+  @override
+  String get openCultivatePlan => '查看我的培养计划';
 
   @override
   String get login => '登录';
@@ -524,40 +527,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gpaInfo => '绩点信息';
 
   @override
-  String get gpaInfoSubtitle => '查看绩点排名数据';
+  String get gpaInfoSubtitle => '查看绩点和排名';
 
   @override
   String get marksQuery => '成绩查询';
 
   @override
-  String get marksQuerySubtitle => '查看全部课程成绩';
+  String get marksQuerySubtitle => '按学期查看课程成绩';
 
   @override
   String get unifiedExam => '统考成绩';
 
   @override
-  String get unifiedExamSubtitle => 'CET / 省计算机等级考试';
+  String get unifiedExamSubtitle => '四六级和省计算机等级考试';
 
   @override
   String get examRoom => '考场查询';
 
   @override
-  String get examRoomSubtitle => '查看考试时间与考场安排';
+  String get examRoomSubtitle => '查看考试时间和地点';
 
   @override
   String get creditStats => '学分统计';
 
   @override
-  String get creditStatsSubtitle => '查看各类学分完成进度';
+  String get creditStatsSubtitle => '查看各类学分进度';
 
   @override
-  String get noGpaData => '暂无绩点数据';
+  String get noGpaData => '暂无绩点记录';
 
   @override
   String get dataParseError => '数据解析异常';
 
   @override
-  String get noMarksData => '暂无成绩数据';
+  String get noMarksData => '暂无成绩';
 
   @override
   String get unknownSemester => '未知学期';
@@ -581,16 +584,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noUnifiedExamData => '暂无统考成绩';
 
   @override
-  String get cetScores => 'CET 成绩';
+  String get cetScores => '四六级成绩';
 
   @override
-  String get provincialComputerScores => '省计算机成绩';
+  String get provincialComputerScores => '省计算机等级考试成绩';
 
   @override
-  String get noExamRoomInfo => '暂无考场信息';
+  String get noExamRoomInfo => '该学期暂无考试安排';
 
   @override
-  String get examTaken => '已考';
+  String get examTaken => '已结束';
 
   @override
   String creditSuffix(String credit) {
@@ -598,7 +601,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get noCreditData => '暂无学分数据';
+  String get noCreditData => '暂无学分记录';
 
   @override
   String get appearance => '外观';
@@ -695,16 +698,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emptyClassroom => '空教室查询';
 
   @override
-  String get emptyClassroomSubtitle => '查找空闲教室';
+  String get emptyClassroomSubtitle => '按校区和节次查找空教室';
 
   @override
-  String get noEmptyRoomData => '暂无空教室数据';
+  String get noEmptyRoomData => '所选时段未找到空教室';
 
   @override
   String get selectDate => '选择日期';
-
-  @override
-  String get selectCampus => '选择校区';
 
   @override
   String get startPeriod => '开始节次';
@@ -719,16 +719,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get officeNotice => '教务通知';
 
   @override
-  String get officeNoticeSubtitle => '查看教务处通知公告';
+  String get officeNoticeSubtitle => '查看教务处公告和附件';
 
   @override
-  String get noNoticeData => '暂无通知数据';
+  String get noNoticeData => '暂无通知';
 
   @override
   String get noticeOpenOriginal => '查看原文';
 
   @override
-  String get noticeReadAtSource => '请打开原文查看完整内容';
+  String get noticeReadAtSource => '完整内容见原文';
 
   @override
   String get noticeLinkFailed => '无法打开链接';
@@ -837,13 +837,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoAdjustCourseDescription => '根据教务系统的调课记录调整课表';
 
   @override
-  String get evaluation => '一键评议';
+  String get evaluation => '教学评议';
 
   @override
-  String get evaluationSubtitle => '填写教师与教材评议';
+  String get evaluationSubtitle => '评议教师和教材';
 
   @override
-  String get noEvaluationData => '暂无待评议的课程';
+  String get noEvaluationData => '暂无待评议项目';
 
   @override
   String get evalTabXqxk => '学期选课';
@@ -852,7 +852,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textbookEvaluation => '教材评议';
 
   @override
-  String get fillTeacherEvaluations => '一键填写教师评议';
+  String get fillTeacherEvaluations => '为所有教师填入 100 分和随机评语';
 
   @override
   String textbookDimension(String dimension) {
@@ -878,15 +878,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get textbookSuggestion => '意见与建议（选填）';
+  String get textbookSuggestion => '建议（选填）';
 
   @override
   String evaluationCount(int count) {
     return '共 $count 项评议';
   }
-
-  @override
-  String get evalTabScore => '成绩查询';
 
   @override
   String get evalScoreHint => '百分制评分';
@@ -895,28 +892,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get evalSelectComment => '选择评语';
 
   @override
-  String get evalCustomComment => '自己评价';
+  String get evalCustomComment => '自行填写';
 
   @override
-  String get evalCustomHint => '来评价一下老师吧';
+  String get evalCustomHint => '评语';
 
   @override
   String get evalSubmit => '提交';
 
   @override
-  String get evalSubmitAll => '提交已填写项';
+  String get evalSubmitAll => '提交已完成的评议';
 
   @override
-  String get evalFillCaptcha => '填写验证码';
+  String get evalCaptchaRequired => '请输入验证码';
 
   @override
-  String get evalCaptchaRequired => '验证码不能为空';
+  String get evalCaptchaError => '验证码有误，请重新输入';
 
   @override
-  String get evalCaptchaError => '验证码错误';
-
-  @override
-  String get evalSuccess => '评议成功！';
+  String get evalSuccess => '评议已提交';
 
   @override
   String evalScoreRequired(String course) {
@@ -929,7 +923,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get evalRefreshCaptcha => '看不清，换一张';
+  String get evalRefreshCaptcha => '更换验证码';
 
   @override
   String get evalNotAvailable => '当前没有待评议的课程，您已经完成全部课程的评议，或评议尚未开始。';
@@ -939,7 +933,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String evalSubmitFailed(String error) {
-    return '评议提交失败: $error';
+    return '提交失败（$error）';
   }
 
   @override
@@ -1007,13 +1001,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openOriginalAcademicPage => '打开原网站';
 
   @override
-  String get academicPageUnavailable => '暂时无法解析此页，请打开原网站查看';
+  String get academicPageUnavailable => '暂时无法获取最新内容';
 
   @override
-  String get academicPageActionsHint => '此页的办理操作请在原网站完成';
+  String get academicPageActionsHint => '前往原网站办理';
 
   @override
-  String get academicPageNoContent => '未找到可展示的内容，请打开原网站查看';
+  String get academicPageNoContent => '暂无可显示的内容';
 
   @override
   String get courseSelection => '选课';
@@ -1145,7 +1139,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get learningAppointments => '我的预约';
 
   @override
-  String get learningInstructions => '预约晋江楼 4–5 层的学习座位，到场扫码签到并在离开时签退。';
+  String get learningInstructions => '晋江楼 4–5 层。到场扫码签到，离开时签退';
 
   @override
   String get learningCancel => '取消';
@@ -1154,7 +1148,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get learningConfirm => '确定';
 
   @override
-  String get learningSelectPeriod => '选择日期、时段和楼层（08:00–22:30，最多 4 小时）';
+  String get learningSelectPeriod => '选择起止时间（北京时间 08:00–22:30，最长 4 小时）';
 
   @override
   String get learningBegin => '开始时间';
@@ -1169,7 +1163,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String learningSeatLabel(String floor, String seat) {
-    return '$floor 层 · 座位 $seat';
+    return '$floor 层 · $seat 号座';
   }
 
   @override
@@ -1179,10 +1173,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get learningOccupied => '已占用';
 
   @override
-  String get learningSeatTimes => '座位当日可用时段';
+  String get learningSeatTimes => '当日时段';
 
   @override
-  String get learningReserved => '预约成功，请在「我的预约」查看并按时签到。';
+  String get learningReserved => '预约成功。请在“我的预约”中按时扫码签到';
 
   @override
   String get learningSeatList => '座位列表';
@@ -1196,7 +1190,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get learningOtherArea => '其他';
 
   @override
-  String get learningSeatGuide => '座位导览图';
+  String get learningSeatGuide => '座位图';
 
   @override
   String get learningSingleSeat => '单人座';
@@ -1216,19 +1210,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get learningNoSeats => '未查询到座位，请更换时段或稍后重试。';
+  String get learningNoSeats => '未找到座位，请换个时段或楼层';
 
   @override
-  String get learningSeatLegend => '浅色座位可预约；点击占用座位查看当日可用时段。';
+  String get learningSeatLegend => '空闲座位可预约，选择已占用的座位可查看当日时段';
 
   @override
   String get learningSignOut => '签退';
 
   @override
   String get learningCancelAppointment => '取消预约';
-
-  @override
-  String get learningActionSucceeded => '操作成功';
 
   @override
   String get learningUpcoming => '未开始';
@@ -1240,24 +1231,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get learningSignedIn => '已签到';
 
   @override
-  String get learningMissed => '未签到';
+  String get learningMissed => '未按时签到';
 
   @override
-  String get learningCancelled => '已取消';
+  String get learningCancelled => '预约已取消';
 
   @override
-  String get learningCompleted => '已完成';
+  String get learningCompleted => '预约已结束';
 
   @override
   String get learningUnknown => '未知状态';
 
   @override
-  String learningAppointmentTitle(String floor, String seat) {
-    return '$floor 层 $seat';
-  }
-
-  @override
-  String get learningNoAppointments => '暂无预约记录';
+  String get learningNoAppointments => '暂无预约';
 
   @override
   String get learningLoadMore => '加载更多';
@@ -1266,17 +1252,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get learningScanSignIn => '扫码签到';
 
   @override
-  String get learningScannerUnsupported =>
-      '此平台暂不支持相机扫码，请使用 Android、iOS 或 macOS 设备扫描现场二维码签到。';
+  String get learningScannerUnsupported => '现场扫码签到需使用 Android、iOS 或 macOS 设备';
 
   @override
-  String get learningCameraError => '无法使用相机，请检查系统相机权限后重新打开扫码页面。';
+  String get learningCameraError => '无法使用相机。请检查相机权限后重新打开扫码页';
 
   @override
-  String get learningInvalidQr => '二维码无效或已过期，请扫描现场最新二维码。';
+  String get learningInvalidQr => '二维码无效或已过期，请扫描现场最新的签到码';
 
   @override
-  String get learningScanHint => '请扫描学习中心现场签到二维码';
+  String get learningScanHint => '现场二维码约 1 分钟有效，扫码后自动签到';
 
   @override
   String get courseReminderTitle => '明日课程提醒';
@@ -1451,7 +1436,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get campusServices => '校园服务';
 
   @override
-  String get campusServicesDescription => '按需打开学校官方服务；需要登录的服务复用统一身份认证。';
+  String get campusServicesDescription => '查找学校服务、场馆预约和办事入口';
 
   @override
   String get campusDormRepair => '公寓报修';
@@ -1637,10 +1622,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cultivatePlan => '培养计划';
 
   @override
-  String get cultivatePlanDescription => '按年级、学院和专业查找教务处培养方案';
+  String get cultivatePlanDescription => '按年级和专业查看培养方案';
 
   @override
-  String get selectPlanManually => '在教务处手动选择培养计划';
+  String get selectPlanManually => '手动选择培养计划';
 
   @override
   String get studentCardServices => '学生证与附卡';
@@ -1664,13 +1649,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get papersSearch => '搜索当前目录';
 
   @override
-  String get papersRoot => '试卷根目录';
-
-  @override
-  String get papersParent => '返回上一级目录';
-
-  @override
-  String get papersEmpty => '当前目录没有匹配的试卷或文件夹';
+  String get papersEmpty => '此目录为空';
 
   @override
   String get papersOpenDescription => '在浏览器查看或下载试卷，也可复制下载链接。';
@@ -1682,11 +1661,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get utilityPayment => '水电缴费';
 
   @override
-  String get utilityDescription => '选择校区后跳转建行 App 查询和缴纳宿舍水电费。';
+  String get utilityDescription => '选择校区，在建行 App 查询和缴纳宿舍水电费';
 
   @override
   String get utilityMobileRequired =>
-      '宿舍水电缴费需要手机上的中国建设银行 App，请在 Android 或 iPhone 上使用此功能。';
+      '请在 Android 手机或 iPhone 上使用中国建设银行 App 缴纳宿舍水电费';
 
   @override
   String get utilityCampusQishan => '旗山校区';
@@ -1701,10 +1680,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get utilityCampusYishan => '怡山校区';
 
   @override
-  String get utilityOpenFailed => '无法打开建设银行 App';
-
-  @override
-  String get utilityInstallDescription => '请安装建行 App，或复制缴费链接后重试。';
+  String get utilityOpenFailed => '无法打开建行 App';
 
   @override
   String get utilityClose => '关闭';
@@ -1719,7 +1695,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get utilityInstall => '下载建行 App';
 
   @override
-  String get utilityDownloadFailed => '无法打开下载页面，请前往应用商店搜索中国建设银行';
+  String get utilityDownloadFailed => '无法打开下载页，请在应用商店搜索“中国建设银行”';
 
   @override
   String get reminderXiaomiNotice => '小米系统可能拦截提醒';
@@ -1746,17 +1722,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gradesSummaryNoGpa => '无适用课程';
 
   @override
-  String get gradesSummaryIncompleteGpa => '部分课程的学分或绩点缺失，暂无法估算。';
+  String get gradesSummaryIncompleteGpa => '缺少学分或绩点，无法估算 GPA';
 
   @override
-  String get gradesSummaryIncompleteCredits => '部分课程学分缺失，总修学分仅统计已知值。';
+  String get gradesSummaryIncompleteCredits => '部分课程缺少学分，总修学分只计已知值';
 
   @override
-  String get gradesSummaryGpaNote => '按课程学分加权，仅供参考，以教务处为准。';
+  String get gradesSummaryGpaNote => '按学分加权，仅供参考，以教务处为准';
 
   @override
-  String get gradesSummaryRules =>
-      '已出分的补考替代原记录，同一课程不重复计学分；不计绩点类别、二专业和两级制课程不参与 GPA。';
+  String get gradesSummaryRules => '补考出分后替代原成绩，学分只计一次。GPA 不含二专业、两级制和其他不计绩点课程';
 
   @override
   String get gradesMissingGpa => '绩点缺失';
@@ -1777,175 +1752,175 @@ class AppLocalizationsZh extends AppLocalizations {
   String get campusServicesNetwork => '地图与校园网';
 
   @override
-  String get campusDormRepairDescription => '提交公寓设施报修，查看维修进度。';
+  String get campusDormRepairDescription => '提交报修，查看维修进度';
 
   @override
-  String get campusReservationsDescription => '进入学校综合预约平台办理预约。';
+  String get campusReservationsDescription => '通过校级平台预约';
 
   @override
-  String get campusLibraryReservationDescription => '查询并预约图书馆座位。';
+  String get campusLibraryReservationDescription => '查询和预约座位';
 
   @override
-  String get campusLostAndFoundDescription => '发布和查找校园失物招领信息。';
+  String get campusLostAndFoundDescription => '发布或查找失物信息';
 
   @override
-  String get campusAttendanceDescription => '进入晚点名平台完成签到。';
+  String get campusAttendanceDescription => '完成晚点名签到';
 
   @override
-  String get campusElectricBikeDescription => '办理校园电动车相关管理业务。';
+  String get campusElectricBikeDescription => '办理校内电动车业务';
 
   @override
-  String get campusYibanDescription => '进入校本化易班校园服务。';
+  String get campusYibanDescription => '使用易班校园服务';
 
   @override
   String get campusMailbox => '福大邮箱';
 
   @override
-  String get campusMailboxDescription => '开通和使用学校提供的电子邮箱。';
+  String get campusMailboxDescription => '开通和使用学校邮箱';
 
   @override
   String get campusQuickResponse => '马上就办';
 
   @override
-  String get campusQuickResponseDescription => '提交校园诉求和意见建议。';
+  String get campusQuickResponseDescription => '提交校园诉求和建议';
 
   @override
   String get campusTrustedDocuments => '可信电子文档';
 
   @override
-  String get campusTrustedDocumentsDescription => '进入学校可信电子文档系统办理业务。';
+  String get campusTrustedDocumentsDescription => '办理可信电子文档业务';
 
   @override
   String get campusOfficialNotices => '通知文件系统';
 
   @override
-  String get campusOfficialNoticesDescription => '浏览学校发布的通知和文件。';
+  String get campusOfficialNoticesDescription => '查阅学校通知和文件';
 
   @override
   String get campusYouthLeague => '团委管理服务';
 
   @override
-  String get campusYouthLeagueDescription => '进入团委管理服务平台办理团务。';
+  String get campusYouthLeagueDescription => '办理团务';
 
   @override
   String get campusStudentAffairs => '一站式智慧学工';
 
   @override
-  String get campusStudentAffairsDescription => '办理学生事务并查看学工服务。';
+  String get campusStudentAffairsDescription => '办理学生事务';
 
   @override
   String get campusLectureReports => '讲座报告';
 
   @override
-  String get campusLectureReportsDescription => '查看学校公开发布的讲座与报告。';
+  String get campusLectureReportsDescription => '查看公开讲座和报告';
 
   @override
   String get campusCertifications => '考证信息';
 
   @override
-  String get campusCertificationsDescription => '查询校园考证和资格考试信息。';
+  String get campusCertificationsDescription => '查询资格考试信息';
 
   @override
   String get campusElectricBikeRegistration => '电动车登记';
 
   @override
-  String get campusElectricBikeRegistrationDescription => '进入学校电动车登记系统。';
+  String get campusElectricBikeRegistrationDescription => '登记校内使用的电动车';
 
   @override
   String get campusUnifiedPayment => '统一支付';
 
   @override
-  String get campusUnifiedPaymentDescription => '进入学校统一支付平台办理缴费。';
+  String get campusUnifiedPaymentDescription => '缴纳学校费用';
 
   @override
   String get campusCardServices => '一卡通服务';
 
   @override
-  String get campusCardServicesDescription => '进入学校一卡通服务平台。';
+  String get campusCardServicesDescription => '办理校园卡业务';
 
   @override
   String get campusForms => '一表通';
 
   @override
-  String get campusFormsDescription => '进入学校一表通平台填报表单。';
+  String get campusFormsDescription => '填报学校表单';
 
   @override
   String get campusResume => '个人简历';
 
   @override
-  String get campusResumeDescription => '查看和维护校园服务中的个人简历。';
+  String get campusResumeDescription => '查看和编辑简历';
 
   @override
   String get campusVenueReservation => '场地预约';
 
   @override
-  String get campusVenueReservationDescription => '查询和预约学校开放的场地。';
+  String get campusVenueReservationDescription => '查找和预约开放场地';
 
   @override
   String get campusNewStudentServices => '迎新服务';
 
   @override
-  String get campusNewStudentServicesDescription => '查看新生报到及迎新办理事项。';
+  String get campusNewStudentServicesDescription => '查看新生报到事项';
 
   @override
   String get campusIdentityVerification => '实名身份核验';
 
   @override
-  String get campusIdentityVerificationDescription => '进入学校实名身份核验服务。';
+  String get campusIdentityVerificationDescription => '核验本人身份';
 
   @override
   String get campusMap => '校园地图';
 
   @override
-  String get campusMapDescription => '查看校园地图并查找校内地点。';
+  String get campusMapDescription => '查找校内地点';
 
   @override
   String get campusActivities => '校园活动';
 
   @override
-  String get campusActivitiesDescription => '浏览校园活动并查看活动详情。';
+  String get campusActivitiesDescription => '查看活动详情';
 
   @override
   String get campusSavedActivities => '校园活动收藏';
 
   @override
-  String get campusSavedActivitiesDescription => '查看已收藏的校园活动。';
+  String get campusSavedActivitiesDescription => '查看已收藏的活动';
 
   @override
   String get campusNetworkRepair => '校园网报修';
 
   @override
-  String get campusNetworkRepairDescription => '提交校园网络故障报修。';
+  String get campusNetworkRepairDescription => '报告网络故障';
 
   @override
   String get campusNetworkGuide => '校园网接入指南';
 
   @override
-  String get campusNetworkGuideDescription => '查看校园网络接入说明。';
+  String get campusNetworkGuideDescription => '查看联网步骤';
 
   @override
   String get campusReturnReservation => '集体返校预约';
 
   @override
-  String get campusReturnReservationDescription => '办理集体返校相关预约。';
+  String get campusReturnReservationDescription => '预约集体返校';
 
   @override
   String get campusPartyTraining => '党员培训';
 
   @override
-  String get campusPartyTrainingDescription => '进入学校党员培训平台学习。';
+  String get campusPartyTrainingDescription => '参加线上培训';
 
   @override
   String get campusAccommodation => '住宿服务申请';
 
   @override
-  String get campusAccommodationDescription => '提交住宿服务相关申请。';
+  String get campusAccommodationDescription => '提交住宿申请';
 
   @override
   String get jobFairTitle => '招聘会／宣讲会';
 
   @override
-  String get jobFairDescription => '查看学校发布的招聘活动，时间均为北京时间。';
+  String get jobFairDescription => '学校发布的招聘活动均按北京时间显示';
 
   @override
   String get jobFairPreviousMonth => '上个月';
@@ -1963,7 +1938,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get jobFairUpcoming => '未开始';
 
   @override
-  String get jobFairPast => '往期活动';
+  String get jobFairPast => '往期';
 
   @override
   String get jobFairRecruitment => '招聘会';
@@ -1972,31 +1947,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get jobFairKeynote => '宣讲会';
 
   @override
-  String get jobFairNoEvents => '本月暂无招聘会或宣讲会';
+  String get jobFairNoEvents => '该月暂无招聘活动';
 
   @override
-  String get jobFairUnknownTitle => '未公布活动名称';
+  String get jobFairUnknownTitle => '活动名称待公布';
 
   @override
   String get jobFairUnknownPlace => '地点待公布';
 
   @override
-  String get jobFairLoadFailed => '招聘活动加载失败，请重试。';
+  String get jobFairLoadFailed => '无法加载招聘活动';
 
   @override
-  String get jobFairRefreshFailed => '刷新失败，仍显示上次加载的活动。';
+  String get jobFairRefreshFailed => '刷新失败，仍显示上次的活动';
 
   @override
-  String get jobFairInvalidDetails => '该活动的官方详情地址无效。';
+  String get jobFairInvalidDetails => '活动详情链接无效';
 
   @override
-  String get jobFairShowingPreviousMonth => '月份加载失败，仍显示上次成功加载的月份。';
+  String get jobFairShowingPreviousMonth => '所选月份加载失败，仍显示上次查看的月份';
 
   @override
-  String get jobFairPartialData => '部分活动格式异常，已略过，请以官方公告为准。';
+  String get jobFairPartialData => '部分活动无法显示，请以学校公告为准';
 
   @override
-  String get lecturesDescription => '报名嘉锡讲坛，查看出勤情况和学分';
+  String get lecturesDescription => '报名讲座，查看出勤和学分';
 
   @override
   String get lectureListTab => '讲座列表';
@@ -2014,28 +1989,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lectureNoCreditRecords => '暂无讲座学分记录';
 
   @override
-  String get lectureCreditsUnavailable => '未能读取学分记录，可在教务原网页查看';
+  String get lectureCreditsUnavailable => '无法加载学分记录';
 
   @override
-  String get lecturesEmpty => '暂无已报名讲座';
+  String get lecturesEmpty => '暂无报名记录';
 
   @override
-  String get lecturesOpenOfficial => '打开教务原网页';
+  String get lecturesOpenOfficial => '打开教务系统';
 
   @override
   String get lecturesAvailable => '讲座报名';
 
   @override
-  String get lecturesAvailableEmpty => '暂无开放报名的讲座';
+  String get lecturesAvailableEmpty => '暂无可报名的讲座';
 
   @override
-  String get lecturesRegistered => '已报名讲座';
+  String get lecturesRegistered => '已报名';
 
   @override
   String get lectureRegister => '报名';
 
   @override
-  String get lectureRegisterConfirm => '确认报名这场讲座？';
+  String get lectureRegisterConfirm => '报名这场讲座？';
 
   @override
   String get lectureRegisterSuccess => '报名成功';
@@ -2044,13 +2019,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lectureCancel => '取消报名';
 
   @override
-  String get lectureCancelConfirm => '确认取消报名这场讲座？';
+  String get lectureCancelConfirm => '取消这场讲座的报名？';
 
   @override
   String get lectureCancelSuccess => '已取消报名';
 
   @override
-  String get lectureRegistrationUnavailable => '当前不可报名';
+  String get lectureRegistrationUnavailable => '暂不可报名';
 
   @override
   String get lectureRegistrationTime => '报名时间';
@@ -2068,7 +2043,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lectureSpeaker => '主讲人';
 
   @override
-  String get lectureDateTime => '时间（北京）';
+  String get lectureDateTime => '北京时间';
 
   @override
   String get lectureLocation => '地点';
@@ -2083,7 +2058,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lectureUntitled => '未命名讲座';
 
   @override
-  String get papersDownloadDescription => '下载到应用目录后，可打开或分享文件。';
+  String get papersDownloadDescription => '保存到“已下载试卷”';
 
   @override
   String get papersDownloadLocal => '下载到本地';
@@ -2125,10 +2100,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get papersCopyLocalPath => '复制本地路径';
 
   @override
-  String get papersLocalOpenFailed => '无法打开文件，可分享文件或在浏览器中打开';
+  String get papersLocalOpenFailed => '无法打开此文件';
 
   @override
-  String get papersShareFailed => '此设备无法分享该文件，可复制本地路径或在浏览器中打开';
+  String get papersShareFailed => '无法分享此文件';
 
   @override
   String get papersByteUnit => 'B';
@@ -2452,7 +2427,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get academicChangesSubtitle => '查看课表、成绩和考试变化';
 
   @override
-  String get academicChangesDescription => '显示首次查询后的最近 100 条变化，点击记录标为已读';
+  String get academicChangesDescription => '首次查询后保留最近 100 条动态。选择记录可标为已读';
 
   @override
   String get academicChangesEmpty => '暂无变化记录';
@@ -2689,17 +2664,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String academicChangeDetectedAt(String time) {
-    return '发现时间（北京时间）：$time';
+    return '发现于 $time（北京时间）';
   }
 
   @override
   String get classroomUsage => '教室全天占用';
 
   @override
-  String get classroomUsageSubtitle => '查看教室全天空闲与占用节次';
-
-  @override
-  String get usageFilters => '查询条件';
+  String get classroomUsageSubtitle => '按节次查看教室占用情况';
 
   @override
   String get usageCampus => '校区';
@@ -2708,7 +2680,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usageBuilding => '教学楼';
 
   @override
-  String get usageLegend => '数字为节次，带圆点表示占用；展开查看详情';
+  String get usageLegend => '数字为节次，圆点表示占用。展开查看详情';
 
   @override
   String get usagePeriod => '节次';
@@ -2720,7 +2692,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usageFree => '空闲';
 
   @override
-  String get usageAllFree => '当天暂无占用安排';
+  String get usageAllFree => '全天无占用安排';
 
   @override
   String get downloadLibrary => '已下载试卷';
@@ -2729,7 +2701,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downloadLibrarySubtitle => '管理本地试卷、离线打开与分享';
 
   @override
-  String get downloadSearch => '搜索已下载试卷';
+  String get downloadSearch => '搜索文件名';
 
   @override
   String get downloadEmpty => '暂无已下载试卷';
@@ -2738,7 +2710,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downloadDelete => '删除文件';
 
   @override
-  String get downloadDeletePrompt => '删除本机文件后，可从历年卷重新下载';
+  String get downloadDeletePrompt => '将删除本机文件，可从“历年卷”重新下载';
 
   @override
   String get downloadCopyPath => '复制文件路径';
@@ -2747,7 +2719,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downloadPathCopied => '已复制文件路径';
 
   @override
-  String get downloadActionFailed => '文件操作失败';
+  String get downloadActionFailed => '操作失败，请重试';
 
   @override
   String get courseLiveUpdates => '实况通知';

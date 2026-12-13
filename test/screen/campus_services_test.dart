@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/campus_service.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
@@ -41,6 +42,17 @@ void main() {
           final l10n = AppLocalizations.of(
             tester.element(find.byType(CampusServicesPage)),
           )!;
+          expect(find.byType(AppInfoCard), findsNothing);
+          expect(
+            find.text(l10n.campusServicesLife).hitTestable(),
+            findsOneWidget,
+          );
+          expect(
+            find.text(l10n.campusDormRepair).hitTestable(),
+            findsOneWidget,
+          );
+          expect(find.text(l10n.campusDormRepairDescription), findsOneWidget);
+          expect(find.text(l10n.campusAccommodationDescription), findsNothing);
           for (final entry in [
             (
               CampusService.dormRepair,
@@ -171,7 +183,11 @@ void main() {
             final tile = tester.widget<ListTile>(tileFinder);
             final title = (tile.title! as Text).data!;
             expect(title, isNotEmpty);
-            expect((tile.subtitle! as Text).data, isNotEmpty);
+            final subtitle = tile.subtitle as Text?;
+            if (subtitle != null) {
+              expect(subtitle.data, isNotEmpty);
+              expect(subtitle.data, isNot(title));
+            }
             final previousRouteCount = opened.length;
             await tester.tap(tileFinder);
             await tester.pumpAndSettle();

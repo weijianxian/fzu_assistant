@@ -232,7 +232,7 @@ void main() {
       expect(tester.widget<ListTile>(test).onTap, isNotNull);
       expect(
         find.text(
-          'Schedule an exact alarm to test background or lock-screen delivery.',
+          'Test an exact alarm in the background or on the lock screen',
         ),
         findsOneWidget,
       );

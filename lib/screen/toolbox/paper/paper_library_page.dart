@@ -23,7 +23,7 @@ class PaperLibraryPage extends HookWidget {
     final files = useState<List<LocalPaper>>([]);
     final loading = useState(true);
     final busy = useState(false);
-    final error = useState<Object?>(null);
+    final loadFailed = useState(false);
     final search = useTextEditingController();
     useListenable(search);
     Future<void> refresh() async {
@@ -32,9 +32,9 @@ class PaperLibraryPage extends HookWidget {
         final values = await library.list();
         if (!context.mounted) return;
         files.value = values;
-        error.value = null;
-      } catch (e) {
-        if (context.mounted) error.value = e;
+        loadFailed.value = false;
+      } catch (_) {
+        if (context.mounted) loadFailed.value = true;
       } finally {
         if (context.mounted) loading.value = false;
       }
@@ -44,12 +44,9 @@ class PaperLibraryPage extends HookWidget {
       refresh();
       return null;
     }, [library]);
+    final keyword = search.text.trim().toLowerCase();
     final filtered = files.value
-        .where(
-          (file) => file.name.toLowerCase().contains(
-            search.text.trim().toLowerCase(),
-          ),
-        )
+        .where((file) => file.name.toLowerCase().contains(keyword))
         .toList();
 
     Future<void> action(
@@ -86,8 +83,10 @@ class PaperLibraryPage extends HookWidget {
         final file = await library.validate(paper);
         if (!context.mounted) return;
         if (action == 'open') {
-          if (!await openPaperFile(file.path)) {
-            throw StateError(l10n.papersLocalOpenFailed);
+          if (!await openPaperFile(file.path) && context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(l10n.papersLocalOpenFailed)));
           }
         } else if (action == 'copy') {
           await Clipboard.setData(ClipboardData(text: file.path));
@@ -106,11 +105,13 @@ class PaperLibraryPage extends HookWidget {
             ShareParams(files: [XFile(file.path)], sharePositionOrigin: origin),
           );
         }
-      } catch (e) {
+      } catch (_) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('${l10n.downloadActionFailed}: $e')),
-          );
+          final message = action == 'share'
+              ? l10n.papersShareFailed
+              : l10n.downloadActionFailed;
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(message)));
         }
       } finally {
         if (context.mounted) busy.value = false;
@@ -137,80 +138,77 @@ class PaperLibraryPage extends HookWidget {
               decoration: InputDecoration(
                 labelText: l10n.downloadSearch,
                 prefixIcon: const Icon(Icons.search),
+                suffixIcon: search.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: MaterialLocalizations.of(context)
+                            .clearButtonTooltip,
+                        icon: const Icon(Icons.clear),
+                        onPressed: search.clear,
+                      ),
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              '${files.value.length} · ${_size(files.value.fold<int>(0, (sum, file) => sum + file.bytes))}',
+          if (filtered.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                '${filtered.length} · ${_size(filtered.fold<int>(0, (sum, file) => sum + file.bytes))}',
+              ),
             ),
-          ),
-          if (loading.value) const LinearProgressIndicator(),
-          if (error.value != null)
-            ListTile(
-              title: Text(l10n.loadingFailed('${error.value}')),
-              subtitle: Text('${error.value}'),
-            ),
+          if (loading.value && files.value.isNotEmpty)
+            const LinearProgressIndicator(),
           Expanded(
-            child: RefreshIndicator(
+            child: ToolPageWrapper(
+              key: ValueKey(keyword),
+              loading: loading.value && files.value.isEmpty,
+              error: loadFailed.value ? l10n.downloadActionFailed : null,
+              hasData: filtered.isNotEmpty,
+              emptyText: keyword.isEmpty
+                  ? l10n.downloadEmpty
+                  : WidgetsLocalizations.of(context).noResultsFound,
               onRefresh: refresh,
-              child: filtered.isEmpty
-                  ? AppListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      children: [
-                        ListTile(
-                          title: Text(
-                            loading.value
-                                ? l10n.downloadLibrary
-                                : l10n.downloadEmpty,
-                          ),
-                        ),
-                      ],
-                    )
-                  : AppListView.grouped(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) {
-                        final paper = filtered[index];
-                        return ListTile(
-                          leading: const Icon(Icons.description_outlined),
-                          title: Text(paper.name),
-                          subtitle: Text(
-                            '${_size(paper.bytes)} · ${DateFormat.yMd().add_Hm().format(paper.modified)}',
-                          ),
-                          onTap: busy.value
-                              ? null
-                              : () => action(paper, 'open', context),
-                          trailing: Builder(
-                            builder: (anchor) => PopupMenuButton<String>(
-                              enabled: !busy.value,
-                              onSelected: (value) =>
-                                  action(paper, value, anchor),
-                              itemBuilder: (_) => [
-                                PopupMenuItem(
-                                  value: 'open',
-                                  child: Text(l10n.papersOpenFile),
-                                ),
-                                if (!Platform.isLinux)
-                                  PopupMenuItem(
-                                    value: 'share',
-                                    child: Text(l10n.papersShareFile),
-                                  ),
-                                PopupMenuItem(
-                                  value: 'copy',
-                                  child: Text(l10n.downloadCopyPath),
-                                ),
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text(l10n.downloadDelete),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
+              child: AppListView.grouped(
+                itemCount: filtered.length,
+                itemBuilder: (context, index) {
+                  final paper = filtered[index];
+                  return ListTile(
+                    leading: const Icon(Icons.description_outlined),
+                    title: Text(paper.name),
+                    subtitle: Text(
+                      '${_size(paper.bytes)} · ${DateFormat.yMd().add_Hm().format(paper.modified)}',
                     ),
+                    onTap: busy.value
+                        ? null
+                        : () => action(paper, 'open', context),
+                    trailing: Builder(
+                      builder: (anchor) => PopupMenuButton<String>(
+                        enabled: !busy.value,
+                        onSelected: (value) => action(paper, value, anchor),
+                        itemBuilder: (_) => [
+                          PopupMenuItem(
+                            value: 'open',
+                            child: Text(l10n.papersOpenFile),
+                          ),
+                          if (!Platform.isLinux)
+                            PopupMenuItem(
+                              value: 'share',
+                              child: Text(l10n.papersShareFile),
+                            ),
+                          PopupMenuItem(
+                            value: 'copy',
+                            child: Text(l10n.downloadCopyPath),
+                          ),
+                          PopupMenuItem(
+                            value: 'delete',
+                            child: Text(l10n.downloadDelete),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ],

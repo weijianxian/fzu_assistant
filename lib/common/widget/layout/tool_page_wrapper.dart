@@ -37,7 +37,7 @@ class ToolPageWrapper extends StatelessWidget {
       final l10n = AppLocalizations.of(context)!;
       return AppRefreshPrompt(
         controller: scrollController,
-        message: l10n.loadingFailed(error!),
+        message: error!,
         actionLabel: l10n.retry,
         onRefresh: onRefresh,
       );
@@ -48,7 +48,7 @@ class ToolPageWrapper extends StatelessWidget {
     );
     if (error == null) return content;
     final l10n = AppLocalizations.of(context)!;
-    final message = l10n.loadingFailed(error!);
+    final message = error!;
     return Column(
       children: [
         ListTile(
@@ -103,11 +103,9 @@ class ToolPageWrapper extends StatelessWidget {
   }
 
   Widget _footer(BuildContext context) {
+    if (refreshTime == null) return const SizedBox.shrink();
     final text = Text(
-      refreshTime != null
-          ? AppLocalizations.of(context)!
-                .dataUpdatedAt(_formatTime(refreshTime!))
-          : '',
+      AppLocalizations.of(context)!.dataUpdatedAt(_formatTime(refreshTime!)),
       style: TextStyle(
         fontSize: 12,
         color: Theme.of(context).colorScheme.onSurfaceVariant,

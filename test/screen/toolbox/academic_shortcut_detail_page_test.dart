@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
@@ -148,6 +148,14 @@ void main() {
       },
     );
 
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(AcademicShortcutDetailPage)),
+    )!;
+    expect(
+      find.widgetWithText(TextButton, l10n.academicPageActionsHint),
+      findsOneWidget,
+    );
+    expect(find.byType(AppInfoCard), findsNothing);
     expect(find.textContaining('高等数学'), findsOneWidget);
     expect(find.textContaining('MATH101'), findsOneWidget);
     expect(find.text('备注'), findsNothing);
@@ -180,7 +188,7 @@ void main() {
     );
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('打开原网站'));
+    await tester.tap(find.text(l10n.academicPageActionsHint));
     await tester.pumpAndSettle();
     expect(original?.url, 'https://jwcjwxt2.fzu.edu.cn:81/student/$path');
     expect(original?.injectCookies, isTrue);
@@ -360,7 +368,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(loads, 2);
     expect(find.textContaining('高等数学'), findsOneWidget);
-    expect(find.text('暂时无法解析此页，请打开原网站查看'), findsOneWidget);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(AcademicShortcutDetailPage)),
+    )!;
+    expect(find.text(l10n.academicPageUnavailable), findsOneWidget);
     expect(find.text('重试'), findsOneWidget);
 
     await tester.tap(find.text('重试'));
@@ -536,7 +547,10 @@ void main() {
       loadPage: (_) async => throw Exception('private-id=SHOULD_NOT_RENDER'),
     );
     expect(find.textContaining('SHOULD_NOT_RENDER'), findsNothing);
-    expect(find.textContaining('暂时无法解析此页'), findsOneWidget);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(AcademicShortcutDetailPage)),
+    )!;
+    expect(find.textContaining(l10n.academicPageUnavailable), findsOneWidget);
     await tester.tap(find.text('打开原网站'));
     await tester.pumpAndSettle();
     expect(original?.injectCookies, isTrue);

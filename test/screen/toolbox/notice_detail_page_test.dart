@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/notice.dart';
@@ -57,6 +57,8 @@ void main() {
     await tester.pumpWidget(app(const NoticePage()));
     await tester.pumpAndSettle();
     expect(find.textContaining('503'), findsOneWidget);
+    expect(find.text('1 / 1'), findsNothing);
+    expect(find.byIcon(Icons.chevron_left), findsNothing);
     expect(find.byType(RefreshIndicator), findsOneWidget);
     fail = false;
     await tester.tap(find.text('重试'));
@@ -174,8 +176,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(notice.title), findsOneWidget);
-    expect(find.text('请打开原文查看完整内容'), findsOneWidget);
-    expect(find.text('暂无通知数据'), findsNothing);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(NoticeDetailPage)),
+    )!;
+    expect(find.text(l10n.noticeReadAtSource), findsOneWidget);
+    expect(find.text(l10n.noNoticeData), findsNothing);
     await tester.tap(find.text('查看原文'));
     await tester.pump();
     expect(find.text('无法打开链接'), findsOneWidget);

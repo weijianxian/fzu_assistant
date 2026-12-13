@@ -109,9 +109,11 @@ void main() {
   ) async {
     await open(tester);
     expect(service.resolved, 1);
+    expect(find.byType(AppInfoCard), findsOneWidget);
     await tester.tap(find.text('下载到本地'));
     await tester.pump();
     expect(service.started, 1);
+    expect(find.byType(AppInfoCard), findsNothing);
     expect(
       tester
           .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))

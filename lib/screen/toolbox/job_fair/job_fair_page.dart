@@ -215,10 +215,6 @@ class JobFairPage extends HookWidget {
                     ),
                   ),
                 if (result != null && result.events.isEmpty)
-                  SliverToBoxAdapter(
-                    child: AppInfoCard(title: Text(l10n.jobFairDescription)),
-                  ),
-                if (result != null && result.events.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(child: Text(l10n.jobFairNoEvents)),

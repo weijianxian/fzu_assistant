@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
@@ -66,13 +66,15 @@ List<_SearchEntry> _entries(AppLocalizations l10n, FeatureAccess papers) {
           ...?names[tool.route],
           switch (tool.route) {
             AppRoutes.academicChanges => '调课 课表变更 出分 schedule changes',
+            AppRoutes.notice => 'office notices',
             AppRoutes.unifiedExam => '四六级 四级 六级 CET4 CET6 CET-4 CET-6',
             AppRoutes.learningCenter => '预约座位 自习室 seat booking',
             AppRoutes.papers => '历年试卷 真题 past exams',
             AppRoutes.lectures => '讲座学分 嘉锡讲座 lecture credits',
             AppRoutes.utilityPayment =>
               '电费 水费 充电费 electricity water bill utility bills',
-            AppRoutes.evaluation => '评教 教师评议 教师评价 teacher evaluation',
+            AppRoutes.evaluation =>
+              '一键评议 评教 教师评议 教师评价 teacher evaluation one-key evaluation',
             _ => '',
           },
         ],
@@ -95,7 +97,10 @@ List<_SearchEntry> _entries(AppLocalizations l10n, FeatureAccess papers) {
           arguments: service.webViewArgs(l10n),
         ),
         aliases: [
-          for (final language in translations) service.title(language),
+          for (final language in translations) ...[
+            service.title(language),
+            service.description(language),
+          ],
           switch (service) {
             CampusService.dormRepair => '宿舍报修 宿舍维修 dorm repair',
             CampusService.networkRepair => '网络报修 网络维修 network repair',

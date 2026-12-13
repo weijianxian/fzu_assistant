@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/hooks/use_async_data.dart';
 import 'package:fzu_assistant/common/utils/context_ext.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/lecture.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
@@ -47,7 +48,9 @@ class LecturesPage extends HookWidget {
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
                 child: Text(
-                  MaterialLocalizations.of(context).cancelButtonLabel,
+                  cancel
+                      ? MaterialLocalizations.of(context).backButtonTooltip
+                      : MaterialLocalizations.of(context).cancelButtonLabel,
                 ),
               ),
               FilledButton(
@@ -76,7 +79,7 @@ class LecturesPage extends HookWidget {
       } catch (error) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.loadingFailed(error.toString()))),
+            SnackBar(content: Text(userErrorMessage(error, l10n))),
           );
           await refresh();
         }

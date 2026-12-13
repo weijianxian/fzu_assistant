@@ -295,13 +295,11 @@ void main() {
       await tester.tap(cancel.hitTestable());
       await tester.pumpAndSettle();
       final dialog = find.byType(AlertDialog);
-      expect(
-        find.descendant(of: dialog, matching: find.text('确认取消报名这场讲座？')),
-        findsOneWidget,
-      );
-      await tester.tap(
-        find.descendant(of: dialog, matching: find.byType(TextButton)),
-      );
+      final context = tester.element(dialog);
+      final l10n = AppLocalizations.of(context)!;
+      expect(find.text(l10n.lectureCancelConfirm), findsOneWidget);
+      final back = MaterialLocalizations.of(context).backButtonTooltip;
+      await tester.tap(find.widgetWithText(TextButton, back));
       await tester.pumpAndSettle();
       expect(adapter.lectureRequests.map((request) => request.method), ['GET']);
       await tester.tap(cancel.hitTestable());

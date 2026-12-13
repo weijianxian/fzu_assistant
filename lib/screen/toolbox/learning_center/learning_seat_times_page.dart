@@ -67,11 +67,6 @@ class LearningSeatTimesPage extends HookWidget {
                     Text(date, style: Theme.of(context).textTheme.bodyMedium),
                     const SizedBox(height: 12),
                     if (querying.value) const LinearProgressIndicator(),
-                    if (data.error != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(data.error!),
-                      ),
                     LayoutBuilder(
                       builder: (context, constraints) => Wrap(
                         children: [

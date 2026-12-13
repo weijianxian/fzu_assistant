@@ -23,19 +23,19 @@ const _liveUpdatePreviews = [
     CourseLiveUpdatePreview.inProgress,
     Icons.school_outlined,
     'Class in progress',
-    'Preview a full morning with course blocks and a break',
+    'Morning classes and a break',
   ),
   (
     CourseLiveUpdatePreview.ended,
     Icons.task_alt,
     'Class ended',
-    'Replace the Live Update with a completed-class notification',
+    'Replace the Live Update with a final notification',
   ),
   (
     CourseLiveUpdatePreview.nextClass,
     Icons.upcoming_outlined,
     'Next class',
-    'Preview a five-minute countdown with the next classroom',
+    'Five-minute countdown and classroom',
   ),
 ];
 
@@ -86,7 +86,7 @@ class DevToolPage extends HookWidget {
                   leading: const Icon(Icons.notification_add_outlined),
                   title: const Text('Notify in one minute'),
                   subtitle: const Text(
-                    'Schedule an exact alarm to test background or lock-screen delivery.',
+                    'Test an exact alarm in the background or on the lock screen',
                   ),
                   onTap: notificationBusy.value
                       ? null
@@ -114,7 +114,7 @@ class DevToolPage extends HookWidget {
                             }
                             return promoted
                                 ? 'Live Update requested'
-                                : 'Preview sent as a standard notification; Live Updates are unavailable or disabled';
+                                : 'Preview sent as a standard notification';
                           }),
                   ),
                 ListTile(
@@ -135,7 +135,7 @@ class DevToolPage extends HookWidget {
                   leading: const Icon(Icons.notifications_off_outlined),
                   title: const Text('Clear course preview'),
                   subtitle: const Text(
-                    'Stop the test sequence and remove its notification',
+                    'Stop the test and remove the notification',
                   ),
                   onTap: notificationBusy.value
                       ? null
@@ -154,7 +154,7 @@ class DevToolPage extends HookWidget {
                         ? 'Could not check availability'
                         : promotion.data == true
                         ? 'Allowed by Android'
-                        : 'Unavailable or disabled; previews use standard notifications',
+                        : 'Unavailable. Previews use standard notifications',
                   ),
                   trailing: const Icon(Icons.open_in_new),
                   onTap: notificationBusy.value
@@ -174,7 +174,7 @@ class DevToolPage extends HookWidget {
                   leading: const Icon(Icons.notification_add_outlined),
                   title: const Text('Send a toast now'),
                   subtitle: const Text(
-                    'Click the notification to restore the existing window',
+                    'Select the notification to restore the window',
                   ),
                   onTap: notificationBusy.value
                       ? null
@@ -188,7 +188,7 @@ class DevToolPage extends HookWidget {
                   leading: const Icon(Icons.schedule),
                   title: const Text('Notify in one minute'),
                   subtitle: const Text(
-                    'Keep the app running or close to tray to test background delivery',
+                    'Keep the app open or in the system tray',
                   ),
                   onTap: notificationBusy.value
                       ? null
@@ -206,11 +206,10 @@ class DevToolPage extends HookWidget {
                     title: Text(preview.$3),
                     subtitle: Text(switch (preview.$1) {
                       CourseLiveUpdatePreview.inProgress =>
-                        'Preview a Windows course progress toast',
+                        'Course progress bar',
                       CourseLiveUpdatePreview.nextClass =>
-                        'Preview the next course and classroom',
-                      CourseLiveUpdatePreview.ended =>
-                        'Preview a finished morning notification',
+                        'Upcoming course and classroom',
+                      CourseLiveUpdatePreview.ended => 'End of morning classes',
                     }),
                     onTap: notificationBusy.value
                         ? null
@@ -291,16 +290,14 @@ class DevToolPage extends HookWidget {
                 leading: const Icon(Icons.cookie_outlined),
                 title: const Text('Expire Cookies'),
                 subtitle: const Text(
-                  'Clear academic session cookies to test automatic re-login and request retry',
+                  'Clear academic cookies to test automatic sign-in and retry',
                 ),
                 onTap: () async {
                   try {
                     await ApiClient.instance.expireCookiesForDebug();
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Cookies have been expired'),
-                      ),
+                      const SnackBar(content: Text('Academic cookies cleared')),
                     );
                   } catch (error) {
                     if (!context.mounted) return;
@@ -316,7 +313,7 @@ class DevToolPage extends HookWidget {
                 leading: const Icon(Icons.login),
                 title: const Text('Re-login'),
                 subtitle: const Text(
-                  'Sign in again with the credentials stored on this device',
+                  'Use the saved credentials on this device',
                 ),
                 onTap: () async {
                   final success = await ApiClient.instance.refreshSession();

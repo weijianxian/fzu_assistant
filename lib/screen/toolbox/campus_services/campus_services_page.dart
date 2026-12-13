@@ -27,9 +27,6 @@ class CampusServicesPage extends HookWidget {
         emptyText: l10n.noData,
         onRefresh: () async {},
         slivers: [
-          SliverToBoxAdapter(
-            child: AppInfoCard(title: Text(l10n.campusServicesDescription)),
-          ),
           // Keep the small service groups in one masonry delegate. Multiple
           // short masonry slivers can repeatedly correct the viewport offset
           // when a completed group scrolls out of the cache area.
@@ -46,7 +43,9 @@ class CampusServicesPage extends HookWidget {
                       key: ValueKey(service),
                       leading: Icon(service.icon),
                       title: Text(service.title(l10n)),
-                      subtitle: Text(service.description(l10n)),
+                      subtitle: service.showDescription
+                          ? Text(service.description(l10n))
+                          : null,
                       trailing: const Icon(Icons.open_in_new),
                       onTap: () => context.pushNamed(
                         AppRoutes.webview,
@@ -74,6 +73,20 @@ extension on CampusServiceCategory {
 }
 
 extension CampusServicePresentation on CampusService {
+  // 仅在能补充办理范围或操作时显示说明，所有说明仍用于搜索。
+  bool get showDescription => switch (this) {
+    CampusService.dormRepair ||
+    CampusService.lostAndFound ||
+    CampusService.newStudentServices ||
+    CampusService.libraryReservation ||
+    CampusService.mailbox ||
+    CampusService.quickResponse ||
+    CampusService.forms ||
+    CampusService.studentAffairs ||
+    CampusService.resume => true,
+    _ => false,
+  };
+
   WebViewArgs webViewArgs(AppLocalizations l10n) => WebViewArgs(
     url: url,
     title: title(l10n),

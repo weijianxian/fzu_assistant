@@ -30,6 +30,13 @@ class UtilityPaymentPage extends HookWidget {
       }
     }
 
+    String name(UtilityCampus campus) => switch (campus) {
+      UtilityCampus.qishan => l10n.utilityCampusQishan,
+      UtilityCampus.tongpan => l10n.utilityCampusTongpan,
+      UtilityCampus.jinjiang => l10n.utilityCampusJinjiang,
+      UtilityCampus.yishan => l10n.utilityCampusYishan,
+    };
+
     Future<void> showMissingApp(UtilityCampus campus) async {
       final uri = campus.paymentUri;
       await showDialog<void>(
@@ -41,7 +48,7 @@ class UtilityPaymentPage extends HookWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.utilityInstallDescription),
+                Text(name(campus)),
                 const SizedBox(height: 12),
                 SelectableText(uri.toString()),
               ],
@@ -83,13 +90,6 @@ class UtilityPaymentPage extends HookWidget {
         ),
       );
     }
-
-    String name(UtilityCampus campus) => switch (campus) {
-      UtilityCampus.qishan => l10n.utilityCampusQishan,
-      UtilityCampus.tongpan => l10n.utilityCampusTongpan,
-      UtilityCampus.jinjiang => l10n.utilityCampusJinjiang,
-      UtilityCampus.yishan => l10n.utilityCampusYishan,
-    };
 
     return AppScaffold(
       appBar: AppBar(title: Text(l10n.utilityPayment)),

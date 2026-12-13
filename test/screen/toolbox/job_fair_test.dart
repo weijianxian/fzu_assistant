@@ -59,6 +59,8 @@ Widget _app(
 );
 
 void main() {
+  final zh = lookupAppLocalizations(const Locale('zh'));
+  final en = lookupAppLocalizations(const Locale('en'));
   late _Service service;
   setUp(() => service = _Service());
   tearDown(() => service.close());
@@ -80,7 +82,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('招聘会／宣讲会'), findsOneWidget);
       expect(find.text('14:30 · 宣讲会\n旗山校区'), findsOneWidget);
-      expect(find.text('未开始'), findsOneWidget);
+      expect(find.text(zh.jobFairUpcoming), findsOneWidget);
+      expect(find.text(zh.jobFairDescription), findsOneWidget);
       await tester.tap(find.text('活动 2026/11'));
       await tester.pumpAndSettle();
       expect(arguments, isNotNull);
@@ -106,10 +109,10 @@ void main() {
     pending.completeError(const JobFairException(JobFairFailure.network));
     await tester.pumpAndSettle();
     expect(find.text('活动 2026/11'), findsOneWidget);
-    expect(find.text('刷新失败，仍显示上次加载的活动。'), findsOneWidget);
+    expect(find.text(zh.jobFairRefreshFailed), findsOneWidget);
     await tester.tap(find.text('重试'));
     await tester.pumpAndSettle();
-    expect(find.text('刷新失败，仍显示上次加载的活动。'), findsNothing);
+    expect(find.text(zh.jobFairRefreshFailed), findsNothing);
     expect(service.requests, hasLength(3));
   });
 
@@ -121,8 +124,8 @@ void main() {
       );
       await tester.pumpWidget(_app(service));
       await tester.pumpAndSettle();
-      expect(find.text('招聘活动加载失败，请重试。'), findsOneWidget);
-      expect(find.text('本月暂无招聘会或宣讲会'), findsNothing);
+      expect(find.text(zh.jobFairLoadFailed), findsOneWidget);
+      expect(find.text(zh.jobFairNoEvents), findsNothing);
       await tester.tap(find.text('重试'));
       await tester.pumpAndSettle();
       expect(find.text('活动 2026/11'), findsOneWidget);
@@ -164,7 +167,7 @@ void main() {
     await tester.tap(find.byTooltip('下个月'));
     await tester.pumpAndSettle();
     expect(find.text('活动 2026/11'), findsOneWidget);
-    expect(find.text('月份加载失败，仍显示上次成功加载的月份。'), findsOneWidget);
+    expect(find.text(zh.jobFairShowingPreviousMonth), findsOneWidget);
     expect(find.text('2026年11月'), findsOneWidget);
     expect(find.text('2026年12月'), findsOneWidget);
   });
@@ -226,10 +229,8 @@ void main() {
       );
       await tester.pumpWidget(_app(service, locale: const Locale('en')));
       await tester.pumpAndSettle();
-      expect(
-        find.text('No job fairs or career talks this month'),
-        findsOneWidget,
-      );
+      expect(find.text(en.jobFairNoEvents), findsOneWidget);
+      expect(find.text(en.jobFairDescription), findsNothing);
       await tester.tap(find.text('November 2026'));
       await tester.pumpAndSettle();
       expect(find.text('Select month'), findsOneWidget);

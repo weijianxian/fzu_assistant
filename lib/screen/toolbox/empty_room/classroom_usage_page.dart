@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/classroom_usage.dart';
@@ -109,7 +110,6 @@ class ClassroomUsagePage extends HookWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SettingsSection.list(
-                  title: l10n.usageFilters,
                   children: [
                     ListTile(
                       leading: const Icon(Icons.calendar_today_outlined),
@@ -214,7 +214,7 @@ class ClassroomUsagePage extends HookWidget {
                   ListTile(
                     title: Text(
                       optionsError.value != null
-                          ? l10n.loadingFailed('${optionsError.value}')
+                          ? userErrorMessage(optionsError.value!, l10n)
                           : l10n.noData,
                     ),
                     trailing: IconButton(
@@ -226,11 +226,12 @@ class ClassroomUsagePage extends HookWidget {
                     ),
                   ),
                 if (error.value != null)
-                  ListTile(title: Text(l10n.loadingFailed('${error.value}'))),
-                if (rooms.value != null) ...[
-                  AppInfoCard(title: Text(l10n.usageLegend)),
-                  if (rooms.value!.isEmpty) ListTile(title: Text(l10n.noData)),
-                ],
+                  ListTile(title: Text(userErrorMessage(error.value!, l10n))),
+                if (rooms.value case final results?)
+                  if (results.isEmpty)
+                    ListTile(title: Text(l10n.noData))
+                  else
+                    AppInfoCard(title: Text(l10n.usageLegend)),
               ],
             );
           }

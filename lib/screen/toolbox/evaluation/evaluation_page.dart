@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/evaluation.dart';
 import 'package:fzu_assistant/screen/toolbox/evaluation/evaluation_captcha_dialog.dart';
@@ -50,7 +51,7 @@ class EvaluationPage extends HookWidget {
           bottom: TabBar(
             tabs: [
               Tab(text: l10n.evalTabXqxk),
-              Tab(text: l10n.evalTabScore),
+              Tab(text: l10n.marksQuery),
             ],
           ),
         ),
@@ -155,7 +156,7 @@ class _EvaluationTab extends HookWidget {
         error.value = null;
       } catch (e) {
         if (!current()) return;
-        error.value = e.toString();
+        error.value = userErrorMessage(e, l10n);
       }
       if (current()) {
         loading.value = false;

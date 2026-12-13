@@ -668,7 +668,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolboxSearchEmpty.
   ///
   /// In zh, this message translates to:
-  /// **'没有找到匹配的工具或服务'**
+  /// **'无匹配结果'**
   String get toolboxSearchEmpty;
 
   /// navMy
@@ -698,7 +698,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataUpdatedAt.
   ///
   /// In zh, this message translates to:
-  /// **'数据更新于 {time}'**
+  /// **'更新于 {time}'**
   String dataUpdatedAt(String time);
 
   /// studentId
@@ -850,6 +850,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'暂时无法完成请求，请稍后重试'**
   String get requestFailed;
+
+  /// No description provided for @openCultivatePlan.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看我的培养计划'**
+  String get openCultivatePlan;
 
   /// login
   ///
@@ -1100,7 +1106,7 @@ abstract class AppLocalizations {
   /// gpaInfoSubtitle
   ///
   /// In zh, this message translates to:
-  /// **'查看绩点排名数据'**
+  /// **'查看绩点和排名'**
   String get gpaInfoSubtitle;
 
   /// marksQuery
@@ -1112,7 +1118,7 @@ abstract class AppLocalizations {
   /// marksQuerySubtitle
   ///
   /// In zh, this message translates to:
-  /// **'查看全部课程成绩'**
+  /// **'按学期查看课程成绩'**
   String get marksQuerySubtitle;
 
   /// unifiedExam
@@ -1124,7 +1130,7 @@ abstract class AppLocalizations {
   /// unifiedExamSubtitle
   ///
   /// In zh, this message translates to:
-  /// **'CET / 省计算机等级考试'**
+  /// **'四六级和省计算机等级考试'**
   String get unifiedExamSubtitle;
 
   /// examRoom
@@ -1136,7 +1142,7 @@ abstract class AppLocalizations {
   /// examRoomSubtitle
   ///
   /// In zh, this message translates to:
-  /// **'查看考试时间与考场安排'**
+  /// **'查看考试时间和地点'**
   String get examRoomSubtitle;
 
   /// creditStats
@@ -1148,13 +1154,13 @@ abstract class AppLocalizations {
   /// creditStatsSubtitle
   ///
   /// In zh, this message translates to:
-  /// **'查看各类学分完成进度'**
+  /// **'查看各类学分进度'**
   String get creditStatsSubtitle;
 
   /// noGpaData
   ///
   /// In zh, this message translates to:
-  /// **'暂无绩点数据'**
+  /// **'暂无绩点记录'**
   String get noGpaData;
 
   /// dataParseError
@@ -1166,7 +1172,7 @@ abstract class AppLocalizations {
   /// noMarksData
   ///
   /// In zh, this message translates to:
-  /// **'暂无成绩数据'**
+  /// **'暂无成绩'**
   String get noMarksData;
 
   /// unknownSemester
@@ -1202,25 +1208,25 @@ abstract class AppLocalizations {
   /// cetScores
   ///
   /// In zh, this message translates to:
-  /// **'CET 成绩'**
+  /// **'四六级成绩'**
   String get cetScores;
 
   /// provincialComputerScores
   ///
   /// In zh, this message translates to:
-  /// **'省计算机成绩'**
+  /// **'省计算机等级考试成绩'**
   String get provincialComputerScores;
 
   /// noExamRoomInfo
   ///
   /// In zh, this message translates to:
-  /// **'暂无考场信息'**
+  /// **'该学期暂无考试安排'**
   String get noExamRoomInfo;
 
   /// examTaken
   ///
   /// In zh, this message translates to:
-  /// **'已考'**
+  /// **'已结束'**
   String get examTaken;
 
   /// No description provided for @creditSuffix.
@@ -1232,7 +1238,7 @@ abstract class AppLocalizations {
   /// noCreditData
   ///
   /// In zh, this message translates to:
-  /// **'暂无学分数据'**
+  /// **'暂无学分记录'**
   String get noCreditData;
 
   /// appearance
@@ -1418,13 +1424,13 @@ abstract class AppLocalizations {
   /// emptyClassroomSubtitle
   ///
   /// In zh, this message translates to:
-  /// **'查找空闲教室'**
+  /// **'按校区和节次查找空教室'**
   String get emptyClassroomSubtitle;
 
   /// noEmptyRoomData
   ///
   /// In zh, this message translates to:
-  /// **'暂无空教室数据'**
+  /// **'所选时段未找到空教室'**
   String get noEmptyRoomData;
 
   /// selectDate
@@ -1432,12 +1438,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'选择日期'**
   String get selectDate;
-
-  /// selectCampus
-  ///
-  /// In zh, this message translates to:
-  /// **'选择校区'**
-  String get selectCampus;
 
   /// startPeriod
   ///
@@ -1466,13 +1466,13 @@ abstract class AppLocalizations {
   /// officeNoticeSubtitle
   ///
   /// In zh, this message translates to:
-  /// **'查看教务处通知公告'**
+  /// **'查看教务处公告和附件'**
   String get officeNoticeSubtitle;
 
   /// noNoticeData
   ///
   /// In zh, this message translates to:
-  /// **'暂无通知数据'**
+  /// **'暂无通知'**
   String get noNoticeData;
 
   /// No description provided for @noticeOpenOriginal.
@@ -1484,7 +1484,7 @@ abstract class AppLocalizations {
   /// No description provided for @noticeReadAtSource.
   ///
   /// In zh, this message translates to:
-  /// **'请打开原文查看完整内容'**
+  /// **'完整内容见原文'**
   String get noticeReadAtSource;
 
   /// No description provided for @noticeLinkFailed.
@@ -1694,19 +1694,19 @@ abstract class AppLocalizations {
   /// evaluation
   ///
   /// In zh, this message translates to:
-  /// **'一键评议'**
+  /// **'教学评议'**
   String get evaluation;
 
   /// evaluationSubtitle
   ///
   /// In zh, this message translates to:
-  /// **'填写教师与教材评议'**
+  /// **'评议教师和教材'**
   String get evaluationSubtitle;
 
   /// noEvaluationData
   ///
   /// In zh, this message translates to:
-  /// **'暂无待评议的课程'**
+  /// **'暂无待评议项目'**
   String get noEvaluationData;
 
   /// evalTabXqxk
@@ -1724,7 +1724,7 @@ abstract class AppLocalizations {
   /// No description provided for @fillTeacherEvaluations.
   ///
   /// In zh, this message translates to:
-  /// **'一键填写教师评议'**
+  /// **'为所有教师填入 100 分和随机评语'**
   String get fillTeacherEvaluations;
 
   /// No description provided for @textbookDimension.
@@ -1742,7 +1742,7 @@ abstract class AppLocalizations {
   /// No description provided for @textbookSuggestion.
   ///
   /// In zh, this message translates to:
-  /// **'意见与建议（选填）'**
+  /// **'建议（选填）'**
   String get textbookSuggestion;
 
   /// No description provided for @evaluationCount.
@@ -1750,12 +1750,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'共 {count} 项评议'**
   String evaluationCount(int count);
-
-  /// evalTabScore
-  ///
-  /// In zh, this message translates to:
-  /// **'成绩查询'**
-  String get evalTabScore;
 
   /// evalScoreHint
   ///
@@ -1772,13 +1766,13 @@ abstract class AppLocalizations {
   /// evalCustomComment
   ///
   /// In zh, this message translates to:
-  /// **'自己评价'**
+  /// **'自行填写'**
   String get evalCustomComment;
 
   /// evalCustomHint
   ///
   /// In zh, this message translates to:
-  /// **'来评价一下老师吧'**
+  /// **'评语'**
   String get evalCustomHint;
 
   /// evalSubmit
@@ -1790,31 +1784,25 @@ abstract class AppLocalizations {
   /// evalSubmitAll
   ///
   /// In zh, this message translates to:
-  /// **'提交已填写项'**
+  /// **'提交已完成的评议'**
   String get evalSubmitAll;
-
-  /// evalFillCaptcha
-  ///
-  /// In zh, this message translates to:
-  /// **'填写验证码'**
-  String get evalFillCaptcha;
 
   /// evalCaptchaRequired
   ///
   /// In zh, this message translates to:
-  /// **'验证码不能为空'**
+  /// **'请输入验证码'**
   String get evalCaptchaRequired;
 
   /// evalCaptchaError
   ///
   /// In zh, this message translates to:
-  /// **'验证码错误'**
+  /// **'验证码有误，请重新输入'**
   String get evalCaptchaError;
 
   /// evalSuccess
   ///
   /// In zh, this message translates to:
-  /// **'评议成功！'**
+  /// **'评议已提交'**
   String get evalSuccess;
 
   /// No description provided for @evalScoreRequired.
@@ -1832,7 +1820,7 @@ abstract class AppLocalizations {
   /// evalRefreshCaptcha
   ///
   /// In zh, this message translates to:
-  /// **'看不清，换一张'**
+  /// **'更换验证码'**
   String get evalRefreshCaptcha;
 
   /// evalNotAvailable
@@ -1850,7 +1838,7 @@ abstract class AppLocalizations {
   /// No description provided for @evalSubmitFailed.
   ///
   /// In zh, this message translates to:
-  /// **'评议提交失败: {error}'**
+  /// **'提交失败（{error}）'**
   String evalSubmitFailed(String error);
 
   /// No description provided for @classPeriod.
@@ -1976,19 +1964,19 @@ abstract class AppLocalizations {
   /// No description provided for @academicPageUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'暂时无法解析此页，请打开原网站查看'**
+  /// **'暂时无法获取最新内容'**
   String get academicPageUnavailable;
 
   /// No description provided for @academicPageActionsHint.
   ///
   /// In zh, this message translates to:
-  /// **'此页的办理操作请在原网站完成'**
+  /// **'前往原网站办理'**
   String get academicPageActionsHint;
 
   /// No description provided for @academicPageNoContent.
   ///
   /// In zh, this message translates to:
-  /// **'未找到可展示的内容，请打开原网站查看'**
+  /// **'暂无可显示的内容'**
   String get academicPageNoContent;
 
   /// No description provided for @courseSelection.
@@ -2240,7 +2228,7 @@ abstract class AppLocalizations {
   /// No description provided for @learningInstructions.
   ///
   /// In zh, this message translates to:
-  /// **'预约晋江楼 4–5 层的学习座位，到场扫码签到并在离开时签退。'**
+  /// **'晋江楼 4–5 层。到场扫码签到，离开时签退'**
   String get learningInstructions;
 
   /// No description provided for @learningCancel.
@@ -2258,7 +2246,7 @@ abstract class AppLocalizations {
   /// No description provided for @learningSelectPeriod.
   ///
   /// In zh, this message translates to:
-  /// **'选择日期、时段和楼层（08:00–22:30，最多 4 小时）'**
+  /// **'选择起止时间（北京时间 08:00–22:30，最长 4 小时）'**
   String get learningSelectPeriod;
 
   /// No description provided for @learningBegin.
@@ -2282,7 +2270,7 @@ abstract class AppLocalizations {
   /// No description provided for @learningSeatLabel.
   ///
   /// In zh, this message translates to:
-  /// **'{floor} 层 · 座位 {seat}'**
+  /// **'{floor} 层 · {seat} 号座'**
   String learningSeatLabel(String floor, String seat);
 
   /// No description provided for @learningAvailable.
@@ -2300,13 +2288,13 @@ abstract class AppLocalizations {
   /// No description provided for @learningSeatTimes.
   ///
   /// In zh, this message translates to:
-  /// **'座位当日可用时段'**
+  /// **'当日时段'**
   String get learningSeatTimes;
 
   /// No description provided for @learningReserved.
   ///
   /// In zh, this message translates to:
-  /// **'预约成功，请在「我的预约」查看并按时签到。'**
+  /// **'预约成功。请在“我的预约”中按时扫码签到'**
   String get learningReserved;
 
   /// No description provided for @learningSeatList.
@@ -2330,7 +2318,7 @@ abstract class AppLocalizations {
   /// No description provided for @learningSeatGuide.
   ///
   /// In zh, this message translates to:
-  /// **'座位导览图'**
+  /// **'座位图'**
   String get learningSeatGuide;
 
   /// No description provided for @learningSingleSeat.
@@ -2366,13 +2354,13 @@ abstract class AppLocalizations {
   /// No description provided for @learningNoSeats.
   ///
   /// In zh, this message translates to:
-  /// **'未查询到座位，请更换时段或稍后重试。'**
+  /// **'未找到座位，请换个时段或楼层'**
   String get learningNoSeats;
 
   /// No description provided for @learningSeatLegend.
   ///
   /// In zh, this message translates to:
-  /// **'浅色座位可预约；点击占用座位查看当日可用时段。'**
+  /// **'空闲座位可预约，选择已占用的座位可查看当日时段'**
   String get learningSeatLegend;
 
   /// No description provided for @learningSignOut.
@@ -2386,12 +2374,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'取消预约'**
   String get learningCancelAppointment;
-
-  /// No description provided for @learningActionSucceeded.
-  ///
-  /// In zh, this message translates to:
-  /// **'操作成功'**
-  String get learningActionSucceeded;
 
   /// No description provided for @learningUpcoming.
   ///
@@ -2414,19 +2396,19 @@ abstract class AppLocalizations {
   /// No description provided for @learningMissed.
   ///
   /// In zh, this message translates to:
-  /// **'未签到'**
+  /// **'未按时签到'**
   String get learningMissed;
 
   /// No description provided for @learningCancelled.
   ///
   /// In zh, this message translates to:
-  /// **'已取消'**
+  /// **'预约已取消'**
   String get learningCancelled;
 
   /// No description provided for @learningCompleted.
   ///
   /// In zh, this message translates to:
-  /// **'已完成'**
+  /// **'预约已结束'**
   String get learningCompleted;
 
   /// No description provided for @learningUnknown.
@@ -2435,16 +2417,10 @@ abstract class AppLocalizations {
   /// **'未知状态'**
   String get learningUnknown;
 
-  /// No description provided for @learningAppointmentTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'{floor} 层 {seat}'**
-  String learningAppointmentTitle(String floor, String seat);
-
   /// No description provided for @learningNoAppointments.
   ///
   /// In zh, this message translates to:
-  /// **'暂无预约记录'**
+  /// **'暂无预约'**
   String get learningNoAppointments;
 
   /// No description provided for @learningLoadMore.
@@ -2462,25 +2438,25 @@ abstract class AppLocalizations {
   /// No description provided for @learningScannerUnsupported.
   ///
   /// In zh, this message translates to:
-  /// **'此平台暂不支持相机扫码，请使用 Android、iOS 或 macOS 设备扫描现场二维码签到。'**
+  /// **'现场扫码签到需使用 Android、iOS 或 macOS 设备'**
   String get learningScannerUnsupported;
 
   /// No description provided for @learningCameraError.
   ///
   /// In zh, this message translates to:
-  /// **'无法使用相机，请检查系统相机权限后重新打开扫码页面。'**
+  /// **'无法使用相机。请检查相机权限后重新打开扫码页'**
   String get learningCameraError;
 
   /// No description provided for @learningInvalidQr.
   ///
   /// In zh, this message translates to:
-  /// **'二维码无效或已过期，请扫描现场最新二维码。'**
+  /// **'二维码无效或已过期，请扫描现场最新的签到码'**
   String get learningInvalidQr;
 
   /// No description provided for @learningScanHint.
   ///
   /// In zh, this message translates to:
-  /// **'请扫描学习中心现场签到二维码'**
+  /// **'现场二维码约 1 分钟有效，扫码后自动签到'**
   String get learningScanHint;
 
   /// No description provided for @courseReminderTitle.
@@ -2822,7 +2798,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusServicesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'按需打开学校官方服务；需要登录的服务复用统一身份认证。'**
+  /// **'查找学校服务、场馆预约和办事入口'**
   String get campusServicesDescription;
 
   /// No description provided for @campusDormRepair.
@@ -3194,13 +3170,13 @@ abstract class AppLocalizations {
   /// No description provided for @cultivatePlanDescription.
   ///
   /// In zh, this message translates to:
-  /// **'按年级、学院和专业查找教务处培养方案'**
+  /// **'按年级和专业查看培养方案'**
   String get cultivatePlanDescription;
 
   /// No description provided for @selectPlanManually.
   ///
   /// In zh, this message translates to:
-  /// **'在教务处手动选择培养计划'**
+  /// **'手动选择培养计划'**
   String get selectPlanManually;
 
   /// No description provided for @studentCardServices.
@@ -3245,22 +3221,10 @@ abstract class AppLocalizations {
   /// **'搜索当前目录'**
   String get papersSearch;
 
-  /// No description provided for @papersRoot.
-  ///
-  /// In zh, this message translates to:
-  /// **'试卷根目录'**
-  String get papersRoot;
-
-  /// No description provided for @papersParent.
-  ///
-  /// In zh, this message translates to:
-  /// **'返回上一级目录'**
-  String get papersParent;
-
   /// No description provided for @papersEmpty.
   ///
   /// In zh, this message translates to:
-  /// **'当前目录没有匹配的试卷或文件夹'**
+  /// **'此目录为空'**
   String get papersEmpty;
 
   /// No description provided for @papersOpenDescription.
@@ -3284,13 +3248,13 @@ abstract class AppLocalizations {
   /// No description provided for @utilityDescription.
   ///
   /// In zh, this message translates to:
-  /// **'选择校区后跳转建行 App 查询和缴纳宿舍水电费。'**
+  /// **'选择校区，在建行 App 查询和缴纳宿舍水电费'**
   String get utilityDescription;
 
   /// No description provided for @utilityMobileRequired.
   ///
   /// In zh, this message translates to:
-  /// **'宿舍水电缴费需要手机上的中国建设银行 App，请在 Android 或 iPhone 上使用此功能。'**
+  /// **'请在 Android 手机或 iPhone 上使用中国建设银行 App 缴纳宿舍水电费'**
   String get utilityMobileRequired;
 
   /// No description provided for @utilityCampusQishan.
@@ -3320,14 +3284,8 @@ abstract class AppLocalizations {
   /// No description provided for @utilityOpenFailed.
   ///
   /// In zh, this message translates to:
-  /// **'无法打开建设银行 App'**
+  /// **'无法打开建行 App'**
   String get utilityOpenFailed;
-
-  /// No description provided for @utilityInstallDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'请安装建行 App，或复制缴费链接后重试。'**
-  String get utilityInstallDescription;
 
   /// No description provided for @utilityClose.
   ///
@@ -3356,7 +3314,7 @@ abstract class AppLocalizations {
   /// No description provided for @utilityDownloadFailed.
   ///
   /// In zh, this message translates to:
-  /// **'无法打开下载页面，请前往应用商店搜索中国建设银行'**
+  /// **'无法打开下载页，请在应用商店搜索“中国建设银行”'**
   String get utilityDownloadFailed;
 
   /// No description provided for @reminderXiaomiNotice.
@@ -3410,25 +3368,25 @@ abstract class AppLocalizations {
   /// No description provided for @gradesSummaryIncompleteGpa.
   ///
   /// In zh, this message translates to:
-  /// **'部分课程的学分或绩点缺失，暂无法估算。'**
+  /// **'缺少学分或绩点，无法估算 GPA'**
   String get gradesSummaryIncompleteGpa;
 
   /// No description provided for @gradesSummaryIncompleteCredits.
   ///
   /// In zh, this message translates to:
-  /// **'部分课程学分缺失，总修学分仅统计已知值。'**
+  /// **'部分课程缺少学分，总修学分只计已知值'**
   String get gradesSummaryIncompleteCredits;
 
   /// No description provided for @gradesSummaryGpaNote.
   ///
   /// In zh, this message translates to:
-  /// **'按课程学分加权，仅供参考，以教务处为准。'**
+  /// **'按学分加权，仅供参考，以教务处为准'**
   String get gradesSummaryGpaNote;
 
   /// No description provided for @gradesSummaryRules.
   ///
   /// In zh, this message translates to:
-  /// **'已出分的补考替代原记录，同一课程不重复计学分；不计绩点类别、二专业和两级制课程不参与 GPA。'**
+  /// **'补考出分后替代原成绩，学分只计一次。GPA 不含二专业、两级制和其他不计绩点课程'**
   String get gradesSummaryRules;
 
   /// No description provided for @gradesMissingGpa.
@@ -3470,43 +3428,43 @@ abstract class AppLocalizations {
   /// No description provided for @campusDormRepairDescription.
   ///
   /// In zh, this message translates to:
-  /// **'提交公寓设施报修，查看维修进度。'**
+  /// **'提交报修，查看维修进度'**
   String get campusDormRepairDescription;
 
   /// No description provided for @campusReservationsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入学校综合预约平台办理预约。'**
+  /// **'通过校级平台预约'**
   String get campusReservationsDescription;
 
   /// No description provided for @campusLibraryReservationDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查询并预约图书馆座位。'**
+  /// **'查询和预约座位'**
   String get campusLibraryReservationDescription;
 
   /// No description provided for @campusLostAndFoundDescription.
   ///
   /// In zh, this message translates to:
-  /// **'发布和查找校园失物招领信息。'**
+  /// **'发布或查找失物信息'**
   String get campusLostAndFoundDescription;
 
   /// No description provided for @campusAttendanceDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入晚点名平台完成签到。'**
+  /// **'完成晚点名签到'**
   String get campusAttendanceDescription;
 
   /// No description provided for @campusElectricBikeDescription.
   ///
   /// In zh, this message translates to:
-  /// **'办理校园电动车相关管理业务。'**
+  /// **'办理校内电动车业务'**
   String get campusElectricBikeDescription;
 
   /// No description provided for @campusYibanDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入校本化易班校园服务。'**
+  /// **'使用易班校园服务'**
   String get campusYibanDescription;
 
   /// No description provided for @campusMailbox.
@@ -3518,7 +3476,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusMailboxDescription.
   ///
   /// In zh, this message translates to:
-  /// **'开通和使用学校提供的电子邮箱。'**
+  /// **'开通和使用学校邮箱'**
   String get campusMailboxDescription;
 
   /// No description provided for @campusQuickResponse.
@@ -3530,7 +3488,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusQuickResponseDescription.
   ///
   /// In zh, this message translates to:
-  /// **'提交校园诉求和意见建议。'**
+  /// **'提交校园诉求和建议'**
   String get campusQuickResponseDescription;
 
   /// No description provided for @campusTrustedDocuments.
@@ -3542,7 +3500,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusTrustedDocumentsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入学校可信电子文档系统办理业务。'**
+  /// **'办理可信电子文档业务'**
   String get campusTrustedDocumentsDescription;
 
   /// No description provided for @campusOfficialNotices.
@@ -3554,7 +3512,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusOfficialNoticesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'浏览学校发布的通知和文件。'**
+  /// **'查阅学校通知和文件'**
   String get campusOfficialNoticesDescription;
 
   /// No description provided for @campusYouthLeague.
@@ -3566,7 +3524,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusYouthLeagueDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入团委管理服务平台办理团务。'**
+  /// **'办理团务'**
   String get campusYouthLeagueDescription;
 
   /// No description provided for @campusStudentAffairs.
@@ -3578,7 +3536,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusStudentAffairsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'办理学生事务并查看学工服务。'**
+  /// **'办理学生事务'**
   String get campusStudentAffairsDescription;
 
   /// No description provided for @campusLectureReports.
@@ -3590,7 +3548,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusLectureReportsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查看学校公开发布的讲座与报告。'**
+  /// **'查看公开讲座和报告'**
   String get campusLectureReportsDescription;
 
   /// No description provided for @campusCertifications.
@@ -3602,7 +3560,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusCertificationsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查询校园考证和资格考试信息。'**
+  /// **'查询资格考试信息'**
   String get campusCertificationsDescription;
 
   /// No description provided for @campusElectricBikeRegistration.
@@ -3614,7 +3572,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusElectricBikeRegistrationDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入学校电动车登记系统。'**
+  /// **'登记校内使用的电动车'**
   String get campusElectricBikeRegistrationDescription;
 
   /// No description provided for @campusUnifiedPayment.
@@ -3626,7 +3584,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusUnifiedPaymentDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入学校统一支付平台办理缴费。'**
+  /// **'缴纳学校费用'**
   String get campusUnifiedPaymentDescription;
 
   /// No description provided for @campusCardServices.
@@ -3638,7 +3596,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusCardServicesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入学校一卡通服务平台。'**
+  /// **'办理校园卡业务'**
   String get campusCardServicesDescription;
 
   /// No description provided for @campusForms.
@@ -3650,7 +3608,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusFormsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入学校一表通平台填报表单。'**
+  /// **'填报学校表单'**
   String get campusFormsDescription;
 
   /// No description provided for @campusResume.
@@ -3662,7 +3620,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusResumeDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查看和维护校园服务中的个人简历。'**
+  /// **'查看和编辑简历'**
   String get campusResumeDescription;
 
   /// No description provided for @campusVenueReservation.
@@ -3674,7 +3632,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusVenueReservationDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查询和预约学校开放的场地。'**
+  /// **'查找和预约开放场地'**
   String get campusVenueReservationDescription;
 
   /// No description provided for @campusNewStudentServices.
@@ -3686,7 +3644,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusNewStudentServicesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查看新生报到及迎新办理事项。'**
+  /// **'查看新生报到事项'**
   String get campusNewStudentServicesDescription;
 
   /// No description provided for @campusIdentityVerification.
@@ -3698,7 +3656,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusIdentityVerificationDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入学校实名身份核验服务。'**
+  /// **'核验本人身份'**
   String get campusIdentityVerificationDescription;
 
   /// No description provided for @campusMap.
@@ -3710,7 +3668,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusMapDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查看校园地图并查找校内地点。'**
+  /// **'查找校内地点'**
   String get campusMapDescription;
 
   /// No description provided for @campusActivities.
@@ -3722,7 +3680,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusActivitiesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'浏览校园活动并查看活动详情。'**
+  /// **'查看活动详情'**
   String get campusActivitiesDescription;
 
   /// No description provided for @campusSavedActivities.
@@ -3734,7 +3692,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusSavedActivitiesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查看已收藏的校园活动。'**
+  /// **'查看已收藏的活动'**
   String get campusSavedActivitiesDescription;
 
   /// No description provided for @campusNetworkRepair.
@@ -3746,7 +3704,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusNetworkRepairDescription.
   ///
   /// In zh, this message translates to:
-  /// **'提交校园网络故障报修。'**
+  /// **'报告网络故障'**
   String get campusNetworkRepairDescription;
 
   /// No description provided for @campusNetworkGuide.
@@ -3758,7 +3716,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusNetworkGuideDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查看校园网络接入说明。'**
+  /// **'查看联网步骤'**
   String get campusNetworkGuideDescription;
 
   /// No description provided for @campusReturnReservation.
@@ -3770,7 +3728,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusReturnReservationDescription.
   ///
   /// In zh, this message translates to:
-  /// **'办理集体返校相关预约。'**
+  /// **'预约集体返校'**
   String get campusReturnReservationDescription;
 
   /// No description provided for @campusPartyTraining.
@@ -3782,7 +3740,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusPartyTrainingDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入学校党员培训平台学习。'**
+  /// **'参加线上培训'**
   String get campusPartyTrainingDescription;
 
   /// No description provided for @campusAccommodation.
@@ -3794,7 +3752,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusAccommodationDescription.
   ///
   /// In zh, this message translates to:
-  /// **'提交住宿服务相关申请。'**
+  /// **'提交住宿申请'**
   String get campusAccommodationDescription;
 
   /// No description provided for @jobFairTitle.
@@ -3806,7 +3764,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobFairDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查看学校发布的招聘活动，时间均为北京时间。'**
+  /// **'学校发布的招聘活动均按北京时间显示'**
   String get jobFairDescription;
 
   /// No description provided for @jobFairPreviousMonth.
@@ -3842,7 +3800,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobFairPast.
   ///
   /// In zh, this message translates to:
-  /// **'往期活动'**
+  /// **'往期'**
   String get jobFairPast;
 
   /// No description provided for @jobFairRecruitment.
@@ -3860,13 +3818,13 @@ abstract class AppLocalizations {
   /// No description provided for @jobFairNoEvents.
   ///
   /// In zh, this message translates to:
-  /// **'本月暂无招聘会或宣讲会'**
+  /// **'该月暂无招聘活动'**
   String get jobFairNoEvents;
 
   /// No description provided for @jobFairUnknownTitle.
   ///
   /// In zh, this message translates to:
-  /// **'未公布活动名称'**
+  /// **'活动名称待公布'**
   String get jobFairUnknownTitle;
 
   /// No description provided for @jobFairUnknownPlace.
@@ -3878,37 +3836,37 @@ abstract class AppLocalizations {
   /// No description provided for @jobFairLoadFailed.
   ///
   /// In zh, this message translates to:
-  /// **'招聘活动加载失败，请重试。'**
+  /// **'无法加载招聘活动'**
   String get jobFairLoadFailed;
 
   /// No description provided for @jobFairRefreshFailed.
   ///
   /// In zh, this message translates to:
-  /// **'刷新失败，仍显示上次加载的活动。'**
+  /// **'刷新失败，仍显示上次的活动'**
   String get jobFairRefreshFailed;
 
   /// No description provided for @jobFairInvalidDetails.
   ///
   /// In zh, this message translates to:
-  /// **'该活动的官方详情地址无效。'**
+  /// **'活动详情链接无效'**
   String get jobFairInvalidDetails;
 
   /// No description provided for @jobFairShowingPreviousMonth.
   ///
   /// In zh, this message translates to:
-  /// **'月份加载失败，仍显示上次成功加载的月份。'**
+  /// **'所选月份加载失败，仍显示上次查看的月份'**
   String get jobFairShowingPreviousMonth;
 
   /// No description provided for @jobFairPartialData.
   ///
   /// In zh, this message translates to:
-  /// **'部分活动格式异常，已略过，请以官方公告为准。'**
+  /// **'部分活动无法显示，请以学校公告为准'**
   String get jobFairPartialData;
 
   /// No description provided for @lecturesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'报名嘉锡讲坛，查看出勤情况和学分'**
+  /// **'报名讲座，查看出勤和学分'**
   String get lecturesDescription;
 
   /// No description provided for @lectureListTab.
@@ -3944,19 +3902,19 @@ abstract class AppLocalizations {
   /// No description provided for @lectureCreditsUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'未能读取学分记录，可在教务原网页查看'**
+  /// **'无法加载学分记录'**
   String get lectureCreditsUnavailable;
 
   /// No description provided for @lecturesEmpty.
   ///
   /// In zh, this message translates to:
-  /// **'暂无已报名讲座'**
+  /// **'暂无报名记录'**
   String get lecturesEmpty;
 
   /// No description provided for @lecturesOpenOfficial.
   ///
   /// In zh, this message translates to:
-  /// **'打开教务原网页'**
+  /// **'打开教务系统'**
   String get lecturesOpenOfficial;
 
   /// No description provided for @lecturesAvailable.
@@ -3968,13 +3926,13 @@ abstract class AppLocalizations {
   /// No description provided for @lecturesAvailableEmpty.
   ///
   /// In zh, this message translates to:
-  /// **'暂无开放报名的讲座'**
+  /// **'暂无可报名的讲座'**
   String get lecturesAvailableEmpty;
 
   /// No description provided for @lecturesRegistered.
   ///
   /// In zh, this message translates to:
-  /// **'已报名讲座'**
+  /// **'已报名'**
   String get lecturesRegistered;
 
   /// No description provided for @lectureRegister.
@@ -3986,7 +3944,7 @@ abstract class AppLocalizations {
   /// No description provided for @lectureRegisterConfirm.
   ///
   /// In zh, this message translates to:
-  /// **'确认报名这场讲座？'**
+  /// **'报名这场讲座？'**
   String get lectureRegisterConfirm;
 
   /// No description provided for @lectureRegisterSuccess.
@@ -4004,7 +3962,7 @@ abstract class AppLocalizations {
   /// No description provided for @lectureCancelConfirm.
   ///
   /// In zh, this message translates to:
-  /// **'确认取消报名这场讲座？'**
+  /// **'取消这场讲座的报名？'**
   String get lectureCancelConfirm;
 
   /// No description provided for @lectureCancelSuccess.
@@ -4016,7 +3974,7 @@ abstract class AppLocalizations {
   /// No description provided for @lectureRegistrationUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'当前不可报名'**
+  /// **'暂不可报名'**
   String get lectureRegistrationUnavailable;
 
   /// No description provided for @lectureRegistrationTime.
@@ -4052,7 +4010,7 @@ abstract class AppLocalizations {
   /// No description provided for @lectureDateTime.
   ///
   /// In zh, this message translates to:
-  /// **'时间（北京）'**
+  /// **'北京时间'**
   String get lectureDateTime;
 
   /// No description provided for @lectureLocation.
@@ -4082,7 +4040,7 @@ abstract class AppLocalizations {
   /// No description provided for @papersDownloadDescription.
   ///
   /// In zh, this message translates to:
-  /// **'下载到应用目录后，可打开或分享文件。'**
+  /// **'保存到“已下载试卷”'**
   String get papersDownloadDescription;
 
   /// No description provided for @papersDownloadLocal.
@@ -4166,13 +4124,13 @@ abstract class AppLocalizations {
   /// No description provided for @papersLocalOpenFailed.
   ///
   /// In zh, this message translates to:
-  /// **'无法打开文件，可分享文件或在浏览器中打开'**
+  /// **'无法打开此文件'**
   String get papersLocalOpenFailed;
 
   /// No description provided for @papersShareFailed.
   ///
   /// In zh, this message translates to:
-  /// **'此设备无法分享该文件，可复制本地路径或在浏览器中打开'**
+  /// **'无法分享此文件'**
   String get papersShareFailed;
 
   /// No description provided for @papersByteUnit.
@@ -4784,7 +4742,7 @@ abstract class AppLocalizations {
   /// No description provided for @academicChangesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'显示首次查询后的最近 100 条变化，点击记录标为已读'**
+  /// **'首次查询后保留最近 100 条动态。选择记录可标为已读'**
   String get academicChangesDescription;
 
   /// No description provided for @academicChangesEmpty.
@@ -5228,7 +5186,7 @@ abstract class AppLocalizations {
   /// No description provided for @academicChangeDetectedAt.
   ///
   /// In zh, this message translates to:
-  /// **'发现时间（北京时间）：{time}'**
+  /// **'发现于 {time}（北京时间）'**
   String academicChangeDetectedAt(String time);
 
   /// No description provided for @classroomUsage.
@@ -5240,14 +5198,8 @@ abstract class AppLocalizations {
   /// No description provided for @classroomUsageSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'查看教室全天空闲与占用节次'**
+  /// **'按节次查看教室占用情况'**
   String get classroomUsageSubtitle;
-
-  /// No description provided for @usageFilters.
-  ///
-  /// In zh, this message translates to:
-  /// **'查询条件'**
-  String get usageFilters;
 
   /// No description provided for @usageCampus.
   ///
@@ -5264,7 +5216,7 @@ abstract class AppLocalizations {
   /// No description provided for @usageLegend.
   ///
   /// In zh, this message translates to:
-  /// **'数字为节次，带圆点表示占用；展开查看详情'**
+  /// **'数字为节次，圆点表示占用。展开查看详情'**
   String get usageLegend;
 
   /// No description provided for @usagePeriod.
@@ -5288,7 +5240,7 @@ abstract class AppLocalizations {
   /// No description provided for @usageAllFree.
   ///
   /// In zh, this message translates to:
-  /// **'当天暂无占用安排'**
+  /// **'全天无占用安排'**
   String get usageAllFree;
 
   /// No description provided for @downloadLibrary.
@@ -5306,7 +5258,7 @@ abstract class AppLocalizations {
   /// No description provided for @downloadSearch.
   ///
   /// In zh, this message translates to:
-  /// **'搜索已下载试卷'**
+  /// **'搜索文件名'**
   String get downloadSearch;
 
   /// No description provided for @downloadEmpty.
@@ -5324,7 +5276,7 @@ abstract class AppLocalizations {
   /// No description provided for @downloadDeletePrompt.
   ///
   /// In zh, this message translates to:
-  /// **'删除本机文件后，可从历年卷重新下载'**
+  /// **'将删除本机文件，可从“历年卷”重新下载'**
   String get downloadDeletePrompt;
 
   /// No description provided for @downloadCopyPath.
@@ -5342,7 +5294,7 @@ abstract class AppLocalizations {
   /// No description provided for @downloadActionFailed.
   ///
   /// In zh, this message translates to:
-  /// **'文件操作失败'**
+  /// **'操作失败，请重试'**
   String get downloadActionFailed;
 
   /// No description provided for @courseLiveUpdates.

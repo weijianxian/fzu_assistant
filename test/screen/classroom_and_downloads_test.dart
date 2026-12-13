@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -51,7 +52,12 @@ class _Classrooms extends ClassroomUsageService {
   Completer<List<ClassroomUsage>>? pending;
   @override
   Future<List<ClassroomChoice>> campuses(String date) async {
-    if (failOptions) throw const FormatException('invalid options');
+    if (failOptions) {
+      throw DioException(
+        requestOptions: RequestOptions(path: '/classroom?id=private'),
+        type: DioExceptionType.receiveTimeout,
+      );
+    }
     return [
       const ClassroomChoice('01', '旗山校区'),
       const ClassroomChoice('02', '铜盘校区'),
@@ -234,14 +240,21 @@ void main() {
         app(PaperLibraryPage(service: library), settings, 1.4),
       );
       await tester.pumpAndSettle();
+      final context = tester.element(find.byType(PaperLibraryPage));
+      final l10n = AppLocalizations.of(context)!;
+      final noResults = WidgetsLocalizations.of(context).noResultsFound;
+      final clear = MaterialLocalizations.of(context).clearButtonTooltip;
+      expect(find.text('2 · 122.6 KB'), findsOneWidget);
       await tester.enterText(find.byType(TextField), '数学');
       await tester.pumpAndSettle();
+      expect(find.text('1 · 120.6 KB'), findsOneWidget);
       expect(find.text('2025物理.pdf'), findsNothing);
       await screenshot(tester, 'downloads-${size.width.toInt()}');
       await tester.tap(find.byType(PopupMenuButton<String>).first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('删除文件'));
       await tester.pumpAndSettle();
+      expect(find.textContaining(l10n.downloadDeletePrompt), findsOneWidget);
       await tester.tap(find.text('取消'));
       await tester.pumpAndSettle();
       expect(library.deletions, 0);
@@ -253,6 +266,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(library.deletions, 1);
       expect(find.text('2026高等数学期末试卷.pdf'), findsNothing);
+      expect(find.text(noResults), findsOneWidget);
+      expect(find.text(l10n.downloadEmpty), findsNothing);
+      await tester.tap(find.byTooltip(clear));
+      await tester.pumpAndSettle();
+      expect(find.text('2025物理.pdf'), findsOneWidget);
+      expect(find.text('1 · 2.0 KB'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -270,7 +289,7 @@ void main() {
     await tester.tap(query);
     await tester.pumpAndSettle();
     expect(find.text('铜盘校区101'), findsOneWidget);
-    expect(find.textContaining('数据更新于'), findsOneWidget);
+    expect(find.textContaining('更新于'), findsOneWidget);
 
     final fields = find.byType(DropdownButtonFormField<String>);
     await tester.tap(fields.last);
@@ -278,7 +297,7 @@ void main() {
     await tester.tap(find.text('旗山校区').last);
     await tester.pumpAndSettle();
     expect(find.text('铜盘校区101'), findsNothing);
-    expect(find.textContaining('数据更新于'), findsNothing);
+    expect(find.textContaining('更新于'), findsNothing);
     expect(api.queries, hasLength(1));
 
     final pending = api.pending = Completer<List<EmptyRoom>>();
@@ -315,7 +334,7 @@ void main() {
     expect(api.requests, 0);
     await tester.tap(find.widgetWithText(FilledButton, '查询'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('invalid table'), findsOneWidget);
+    expect(find.text('invalid table'), findsOneWidget);
     expect(find.text('东1-101'), findsNothing);
     api.fail = false;
     await tester.tap(find.widgetWithText(FilledButton, '查询'));
@@ -323,6 +342,28 @@ void main() {
     expect(api.requests, 2);
     expect(find.text('东1-101'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('教室占用仅在有教室时显示节次图例', (tester) async {
+    final settings = AppSettings();
+    addTearDown(settings.dispose);
+    final api = _Classrooms()..pending = Completer<List<ClassroomUsage>>();
+    await tester.pumpWidget(app(ClassroomUsagePage(service: api), settings, 1));
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ClassroomUsagePage)),
+    )!;
+    final query = find.widgetWithText(FilledButton, l10n.query);
+    expect(find.text(l10n.usageLegend), findsNothing);
+    await tester.tap(query);
+    api.pending!.complete([]);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.noData), findsOneWidget);
+    expect(find.text(l10n.usageLegend), findsNothing);
+    api.pending = null;
+    await tester.tap(query);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.noData), findsNothing);
+    expect(find.text(l10n.usageLegend), findsOneWidget);
   });
   testWidgets('日期校区教学楼改变后仅点击查询才请求占用', (tester) async {
     final settings = AppSettings();
@@ -384,6 +425,12 @@ void main() {
     final api = _Classrooms()..failOptions = true;
     await tester.pumpWidget(app(ClassroomUsagePage(service: api), settings, 1));
     await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ClassroomUsagePage)),
+    )!;
+    expect(find.text(l10n.requestTimedOut), findsOneWidget);
+    expect(find.textContaining('private'), findsNothing);
+    expect(find.textContaining('DioException'), findsNothing);
     final query = find.widgetWithText(FilledButton, '查询');
     expect(tester.widget<FilledButton>(query).onPressed, isNull);
     expect(api.requests, 0);

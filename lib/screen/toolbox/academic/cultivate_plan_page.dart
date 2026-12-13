@@ -43,8 +43,7 @@ class CultivatePlanPage extends HookWidget {
                   AppSection.list(
                     children: [
                       ListTile(
-                        title: Text(l10n.cultivatePlan),
-                        subtitle: Text(l10n.cultivatePlanDescription),
+                        title: Text(l10n.openCultivatePlan),
                         trailing: const Icon(Icons.open_in_new),
                         onTap: () => open(data.data!),
                       ),

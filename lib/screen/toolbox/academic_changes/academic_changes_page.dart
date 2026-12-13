@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/hooks/use_async_data.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/academic_change.dart';
 import 'package:fzu_assistant/model/course.dart';
@@ -32,7 +33,7 @@ class AcademicChangesPage extends HookWidget {
       try {
         await service.markRead(id: id);
       } catch (error) {
-        if (context.mounted) failure.value = error.toString();
+        if (context.mounted) failure.value = userErrorMessage(error, l10n);
       } finally {
         if (context.mounted) busy.value = false;
       }

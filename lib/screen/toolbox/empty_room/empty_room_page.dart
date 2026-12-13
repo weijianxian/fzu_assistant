@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/empty_room.dart';
 import 'package:fzu_assistant/service/api/academic_service.dart';
@@ -61,7 +62,7 @@ class EmptyRoomPage extends HookWidget {
         }
       } catch (e) {
         if (!context.mounted) return;
-        campusesError.value = e.toString();
+        campusesError.value = userErrorMessage(e, l10n);
       }
       if (context.mounted) campusesLoading.value = false;
     }
@@ -94,7 +95,7 @@ class EmptyRoomPage extends HookWidget {
         error.value = null;
       } catch (e) {
         if (!isLatest()) return;
-        error.value = e.toString();
+        error.value = userErrorMessage(e, l10n);
       } finally {
         if (isLatest()) loading.value = false;
       }
@@ -212,9 +213,7 @@ class EmptyRoomPage extends HookWidget {
                           ListTile(
                             contentPadding: EdgeInsets.zero,
                             leading: const Icon(Icons.error_outline),
-                            title: Text(
-                              l10n.loadingFailed(campusesError.value!),
-                            ),
+                            title: Text(campusesError.value!),
                             trailing: IconButton(
                               icon: const Icon(Icons.refresh),
                               tooltip: l10n.retry,
@@ -240,7 +239,7 @@ class EmptyRoomPage extends HookWidget {
                                 ? selectedCampus.value
                                 : null,
                             decoration: InputDecoration(
-                              labelText: l10n.selectCampus,
+                              labelText: l10n.usageCampus,
                             ),
                             items: campuses.value
                                 .map(
@@ -284,7 +283,7 @@ class EmptyRoomPage extends HookWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Center(child: Text(l10n.loadingFailed(error.value!))),
+                child: Center(child: Text(error.value!)),
               ),
             )
           else if (hasSearched.value && !loading.value && rooms.value.isEmpty)

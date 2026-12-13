@@ -29,8 +29,10 @@ void main() {
       final l10n = AppLocalizations.of(
         tester.element(find.byType(AcademicShortcutsPage)),
       )!;
-      await tester.scrollUntilVisible(find.text(l10n.jiaxiLectures), 250);
-      await tester.tap(find.text(l10n.jiaxiLectures));
+      final shortcut = find.text(l10n.jiaxiLectures);
+      await tester.scrollUntilVisible(shortcut, 250);
+      await tester.pumpAndSettle();
+      await tester.tap(shortcut.hitTestable());
       await tester.pumpAndSettle();
       expect(opened!.name, AppRoutes.lectures);
       expect(opened!.arguments, isNull);

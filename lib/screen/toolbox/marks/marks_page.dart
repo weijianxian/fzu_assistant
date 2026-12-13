@@ -316,13 +316,15 @@ class SemesterSummaryCard extends HookWidget {
                 style: theme.textTheme.bodySmall?.copyWith(color: colors.error),
               ),
             ),
-          Text(
-            l10n.gradesSummaryGpaNote,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
+          if (summary.estimatedGpa != null) ...[
+            Text(
+              l10n.gradesSummaryGpaNote,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
+            const SizedBox(height: 4),
+          ],
           Text(
             l10n.gradesSummaryRules,
             style: theme.textTheme.bodySmall?.copyWith(

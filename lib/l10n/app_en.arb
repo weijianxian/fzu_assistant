@@ -108,7 +108,7 @@
   "toolboxClassroomUsageTitle": "Room usage",
   "toolboxAcademicShortcutsTitle": "Academics",
   "toolboxSearch": "Search tools and services",
-  "toolboxSearchEmpty": "No matching tools or services",
+  "toolboxSearchEmpty": "No results",
   "navMy": "Profile",
   "@navMy": {
     "description": "navMy"
@@ -129,7 +129,7 @@
   "@noData": {
     "description": "noData"
   },
-  "dataUpdatedAt": "Updated at {time}",
+  "dataUpdatedAt": "Updated {time}",
   "@dataUpdatedAt": {
     "placeholders": {
       "time": {
@@ -174,6 +174,7 @@
   "connectionFailed": "Can’t reach the server. Check your connection and try again.",
   "requestTimedOut": "The request timed out. Try again.",
   "requestFailed": "Can’t complete the request. Try again later.",
+  "openCultivatePlan": "View my study plan",
   "login": "Sign in",
   "@login": {
     "description": "login"
@@ -320,15 +321,15 @@
   "@english": {
     "description": "english"
   },
-  "gradesAndCredits": "Grades & Credits",
+  "gradesAndCredits": "Grades & credits",
   "@gradesAndCredits": {
     "description": "gradesAndCredits"
   },
-  "examsAndRooms": "Exams & Rooms",
+  "examsAndRooms": "Exams & rooms",
   "@examsAndRooms": {
     "description": "examsAndRooms"
   },
-  "campusInfo": "Campus Info",
+  "campusInfo": "Campus info",
   "@campusInfo": {
     "description": "campusInfo"
   },
@@ -336,7 +337,7 @@
   "@gpaInfo": {
     "description": "gpaInfo"
   },
-  "gpaInfoSubtitle": "View GPA ranking data",
+  "gpaInfoSubtitle": "Check your GPA and rank",
   "@gpaInfoSubtitle": {
     "description": "gpaInfoSubtitle"
   },
@@ -344,23 +345,23 @@
   "@marksQuery": {
     "description": "marksQuery"
   },
-  "marksQuerySubtitle": "View all course grades",
+  "marksQuerySubtitle": "View grades by semester",
   "@marksQuerySubtitle": {
     "description": "marksQuerySubtitle"
   },
-  "unifiedExam": "Exam Scores",
+  "unifiedExam": "Exam scores",
   "@unifiedExam": {
     "description": "unifiedExam"
   },
-  "unifiedExamSubtitle": "CET / Provincial Computer Exam",
+  "unifiedExamSubtitle": "CET and provincial computer exams",
   "@unifiedExamSubtitle": {
     "description": "unifiedExamSubtitle"
   },
-  "examRoom": "Exam Rooms",
+  "examRoom": "Exam rooms",
   "@examRoom": {
     "description": "examRoom"
   },
-  "examRoomSubtitle": "View exam schedule and room info",
+  "examRoomSubtitle": "Check exam times and locations",
   "@examRoomSubtitle": {
     "description": "examRoomSubtitle"
   },
@@ -368,11 +369,11 @@
   "@creditStats": {
     "description": "creditStats"
   },
-  "creditStatsSubtitle": "View credit completion progress",
+  "creditStatsSubtitle": "Track credits by category",
   "@creditStatsSubtitle": {
     "description": "creditStatsSubtitle"
   },
-  "noGpaData": "No GPA data",
+  "noGpaData": "No GPA records",
   "@noGpaData": {
     "description": "noGpaData"
   },
@@ -380,7 +381,7 @@
   "@dataParseError": {
     "description": "dataParseError"
   },
-  "noMarksData": "No grade data",
+  "noMarksData": "No grades yet",
   "@noMarksData": {
     "description": "noMarksData"
   },
@@ -416,19 +417,19 @@
   "@noUnifiedExamData": {
     "description": "noUnifiedExamData"
   },
-  "cetScores": "CET Scores",
+  "cetScores": "CET scores",
   "@cetScores": {
     "description": "cetScores"
   },
-  "provincialComputerScores": "Provincial Computer Exam",
+  "provincialComputerScores": "Provincial computer exam scores",
   "@provincialComputerScores": {
     "description": "provincialComputerScores"
   },
-  "noExamRoomInfo": "No exam room info",
+  "noExamRoomInfo": "No exams scheduled this term",
   "@noExamRoomInfo": {
     "description": "noExamRoomInfo"
   },
-  "examTaken": "Taken",
+  "examTaken": "Ended",
   "@examTaken": {
     "description": "examTaken"
   },
@@ -440,7 +441,7 @@
       }
     }
   },
-  "noCreditData": "No credit data",
+  "noCreditData": "No credit records",
   "@noCreditData": {
     "description": "noCreditData"
   },
@@ -553,25 +554,21 @@
       }
     }
   },
-  "emptyClassroom": "Empty Rooms",
+  "emptyClassroom": "Empty rooms",
   "@emptyClassroom": {
     "description": "emptyClassroom"
   },
-  "emptyClassroomSubtitle": "Find available classrooms",
+  "emptyClassroomSubtitle": "Search by campus and period",
   "@emptyClassroomSubtitle": {
     "description": "emptyClassroomSubtitle"
   },
-  "noEmptyRoomData": "No available rooms",
+  "noEmptyRoomData": "No rooms free at this time",
   "@noEmptyRoomData": {
     "description": "noEmptyRoomData"
   },
   "selectDate": "Select date",
   "@selectDate": {
     "description": "selectDate"
-  },
-  "selectCampus": "Select campus",
-  "@selectCampus": {
-    "description": "selectCampus"
   },
   "startPeriod": "Start period",
   "@startPeriod": {
@@ -585,17 +582,17 @@
   "@query": {
     "description": "query"
   },
-  "officeNotice": "Office Notices",
+  "officeNotice": "Academic notices",
   "@officeNotice": {
     "description": "officeNotice"
   },
-  "officeNoticeSubtitle": "View academic office notices",
+  "officeNoticeSubtitle": "Read notices and open attachments",
   "@officeNoticeSubtitle": {
     "description": "officeNoticeSubtitle"
   },
   "noNoticeData": "No notices",
   "noticeOpenOriginal": "View original",
-  "noticeReadAtSource": "Open the original notice to read the full content",
+  "noticeReadAtSource": "See the original for full details",
   "noticeLinkFailed": "Could not open link",
   "@noNoticeData": {
     "description": "noNoticeData"
@@ -734,32 +731,28 @@
   "@autoAdjustCourseDescription": {
     "description": "autoAdjustCourseDescription"
   },
-  "evaluation": "One-Key Evaluation",
+  "evaluation": "Evaluations",
   "@evaluation": {
     "description": "evaluation"
   },
-  "evaluationSubtitle": "Evaluate your teachers and textbooks",
+  "evaluationSubtitle": "Evaluate teachers and textbooks",
   "@evaluationSubtitle": {
     "description": "evaluationSubtitle"
   },
-  "noEvaluationData": "No courses to evaluate",
+  "noEvaluationData": "No pending evaluations",
   "@noEvaluationData": {
     "description": "noEvaluationData"
   },
-  "evalTabXqxk": "Course Selection",
+  "evalTabXqxk": "Course selection",
   "@evalTabXqxk": {
     "description": "evalTabXqxk"
   },
   "textbookEvaluation": "Textbook evaluation",
-  "fillTeacherEvaluations": "Fill teacher evaluations",
+  "fillTeacherEvaluations": "Give all teachers 100 and add random comments",
   "textbookDimension": "{dimension, select, alignment{Alignment with the course} suitability{Suitability of content} editing{Editing and printing quality} price{Value for money} other{Overall satisfaction}}",
   "textbookRating": "{rating, select, verySatisfied{Very satisfied} satisfied{Satisfied} mostlySatisfied{Mostly satisfied} other{Dissatisfied}}",
   "textbookSuggestion": "Suggestions (optional)",
   "evaluationCount": "{count} evaluations",
-  "evalTabScore": "Grade Query",
-  "@evalTabScore": {
-    "description": "evalTabScore"
-  },
   "evalScoreHint": "Score (0-100)",
   "@evalScoreHint": {
     "description": "evalScoreHint"
@@ -768,11 +761,11 @@
   "@evalSelectComment": {
     "description": "evalSelectComment"
   },
-  "evalCustomComment": "Custom",
+  "evalCustomComment": "Write my own",
   "@evalCustomComment": {
     "description": "evalCustomComment"
   },
-  "evalCustomHint": "Write your own comment",
+  "evalCustomHint": "Comment",
   "@evalCustomHint": {
     "description": "evalCustomHint"
   },
@@ -784,19 +777,15 @@
   "@evalSubmitAll": {
     "description": "evalSubmitAll"
   },
-  "evalFillCaptcha": "Enter Captcha",
-  "@evalFillCaptcha": {
-    "description": "evalFillCaptcha"
-  },
-  "evalCaptchaRequired": "Captcha cannot be empty",
+  "evalCaptchaRequired": "Enter the captcha",
   "@evalCaptchaRequired": {
     "description": "evalCaptchaRequired"
   },
-  "evalCaptchaError": "Incorrect captcha",
+  "evalCaptchaError": "Incorrect captcha. Try again",
   "@evalCaptchaError": {
     "description": "evalCaptchaError"
   },
-  "evalSuccess": "Evaluation submitted!",
+  "evalSuccess": "Submitted",
   "@evalSuccess": {
     "description": "evalSuccess"
   },
@@ -828,7 +817,7 @@
   "@evalNoFilled": {
     "description": "evalNoFilled"
   },
-  "evalSubmitFailed": "Evaluation failed: {error}",
+  "evalSubmitFailed": "Submission failed ({error})",
   "@evalSubmitFailed": {
     "placeholders": {
       "error": {
@@ -872,11 +861,11 @@
   "nonCurrentWeekMark": "[Other week] ",
   "academicShortcuts": "Academic shortcuts",
   "academicShortcutsSubtitle": "Course selection, applications, student cards and graduation projects",
-  "openOriginalAcademicPage": "Open original website",
-  "academicPageUnavailable": "This page could not be parsed. Open the original website to view it.",
-  "academicPageActionsHint": "Complete actions on the original website.",
-  "academicPageNoContent": "No readable content was found. Open the original website to view it.",
-  "courseSelection": "Course selection",
+  "openOriginalAcademicPage": "Open original site",
+  "academicPageUnavailable": "Latest content unavailable",
+  "academicPageActionsHint": "Continue on the original site",
+  "academicPageNoContent": "No content to display",
+  "courseSelection": "Enrollment",
   "campusElectiveSelection": "University electives",
   "retakeSelection": "Retake courses",
   "minorSelection": "Minor courses",
@@ -932,50 +921,47 @@
   "learningReserve": "Reserve a seat",
   "learningReserveSubtitle": "Find available seats and reserve study time",
   "learningAppointments": "My reservations",
-  "learningInstructions": "Reserve a seat on floors 4–5 of Jinjiang Building, scan to check in and check out before leaving.",
+  "learningInstructions": "Jinjiang Building, floors 4–5. Scan to check in on arrival. Check out before leaving.",
   "learningCancel": "Cancel",
   "learningConfirm": "Confirm",
-  "learningSelectPeriod": "Choose date, time and floor (08:00–22:30, up to 4 hours)",
+  "learningSelectPeriod": "Choose start and end times (08:00–22:30 Beijing time, up to 4 hours)",
   "learningBegin": "Start time",
   "learningEnd": "End time",
   "learningFloor": "Floor {floor}",
   "learningSeatLabel": "Floor {floor} · Seat {seat}",
   "learningAvailable": "Available",
   "learningOccupied": "Occupied",
-  "learningSeatTimes": "Daily seat availability",
-  "learningReserved": "View your reservation and check in on time.",
+  "learningSeatTimes": "Daily availability",
+  "learningReserved": "Seat reserved. In My reservations, scan to check in on time.",
   "learningSeatList": "Seats",
   "learningSeatArea": "Area {area}",
   "@learningSeatArea": {"placeholders": {"area": {"type": "String"}}},
   "learningOtherArea": "Other",
-  "learningSeatGuide": "Seat guide",
+  "learningSeatGuide": "Seat map",
   "learningSingleSeat": "Single seats",
   "learningSharedSeat": "Shared seats",
   "learningSofaSeat": "Sofa seats",
   "learningSharedAndSofaSeat": "Shared and sofa seats",
-  "learningAreaSummary": "Available {available} · Occupied {occupied}",
+  "learningAreaSummary": "{available} available · {occupied} occupied",
   "@learningAreaSummary": {"placeholders": {"available": {"type": "int"}, "occupied": {"type": "int"}}},
-  "learningNoSeats": "Try another time to find available seats.",
-  "learningSeatLegend": "Select an available seat or tap an occupied one for its daily availability.",
+  "learningNoSeats": "No seats found. Try a different time or floor.",
+  "learningSeatLegend": "Reserve an available seat or select an occupied one to see other times that day",
   "learningSignOut": "Check out",
   "learningCancelAppointment": "Cancel reservation",
-  "learningActionSucceeded": "Operation succeeded",
   "learningUpcoming": "Upcoming",
-  "learningPending": "Awaiting check-in",
+  "learningPending": "Ready to check in",
   "learningSignedIn": "Checked in",
   "learningMissed": "Missed check-in",
-  "learningCancelled": "Cancelled",
-  "learningCompleted": "Completed",
+  "learningCancelled": "Reservation canceled",
+  "learningCompleted": "Reservation ended",
   "learningUnknown": "Unknown",
-  "learningAppointmentTitle": "Floor {floor} · {seat}",
-  "@learningAppointmentTitle": {"placeholders": {"floor": {"type": "String"}, "seat": {"type": "String"}}},
-  "learningNoAppointments": "No reservations",
+  "learningNoAppointments": "No reservations yet",
   "learningLoadMore": "Load more",
   "learningScanSignIn": "Scan to check in",
-  "learningScannerUnsupported": "On-site scanning requires Android, iOS or macOS.",
-  "learningCameraError": "Check camera access and reopen the scanner.",
-  "learningInvalidQr": "Scan a valid on-site check-in code.",
-  "learningScanHint": "Scan the on-site check-in code",
+  "learningScannerUnsupported": "Scan the QR code on site with an Android, iOS, or macOS device.",
+  "learningCameraError": "Camera unavailable. Check camera access and reopen the scanner.",
+  "learningInvalidQr": "Invalid or expired QR code. Scan the latest check-in code on site.",
+  "learningScanHint": "Scan the on-site QR code to check in. It’s valid for about a minute.",
   "courseReminderTitle": "Tomorrow’s classes",
   "courseReminderDescription": "Find out when tomorrow’s classes start or if you have the day off",
   "courseReminderUnknown": "Refresh the timetable and academic calendar to view tomorrow’s classes.",
@@ -1036,7 +1022,7 @@
   "pastPapers": "Past papers",
   "pastPapersDescription": "Get past-paper listings and download links from west2 online",
   "campusServices": "Campus services",
-  "campusServicesDescription": "Open official university services when needed; services requiring sign-in reuse university SSO.",
+  "campusServicesDescription": "Find campus services, reservations, and forms",
   "campusDormRepair": "Dorm repairs",
   "campusReservations": "Campus reservations",
   "campusLibraryReservation": "Library reservations",
@@ -1098,8 +1084,8 @@
   "webdavCancel": "Cancel",
   "webdavConfirm": "Replace remote backup",
   "cultivatePlan": "Curriculum plan",
-  "cultivatePlanDescription": "Find the official plan for your cohort, college and major",
-  "selectPlanManually": "Select a plan on the academic website",
+  "cultivatePlanDescription": "View your program requirements by entry year and major",
+  "selectPlanManually": "Select a plan manually",
   "studentCardServices": "Student card services",
   "replaceStudentCard": "Replace student card",
   "replaceSupplementaryCard": "Replace supplementary card",
@@ -1107,25 +1093,22 @@
   "graduationProject": "Graduation project / thesis",
   "papersHidden": "Past papers are hidden",
   "papersSearch": "Search this folder",
-  "papersRoot": "Paper library",
-  "papersParent": "Go to parent folder",
-  "papersEmpty": "No matching papers or folders",
+  "papersEmpty": "This folder is empty",
   "papersOpenDescription": "View or download the paper in your browser, or copy its link.",
   "papersOpenFailed": "Copy the link and open it manually in your browser.",
   "utilityPayment": "Utility payments",
-  "utilityDescription": "Choose a campus to view and pay dormitory utility bills in the CCB app.",
-  "utilityMobileRequired": "Dormitory utility payments require the China Construction Bank app on an Android phone or iPhone.",
+  "utilityDescription": "Choose a campus to view and pay dorm utility bills in the CCB app",
+  "utilityMobileRequired": "Use the China Construction Bank app on an Android phone or iPhone to pay dorm utility bills",
   "utilityCampusQishan": "Qishan campus",
   "utilityCampusTongpan": "Tongpan campus",
   "utilityCampusJinjiang": "Jinjiang campus",
   "utilityCampusYishan": "Yishan campus",
-  "utilityOpenFailed": "Cannot open the CCB app",
-  "utilityInstallDescription": "Install the CCB app or copy the payment link to try again.",
+  "utilityOpenFailed": "Couldn’t open the CCB app",
   "utilityClose": "Close",
   "utilityCopyLink": "Copy payment link",
   "utilityCopied": "Payment link copied",
   "utilityInstall": "Get the CCB app",
-  "utilityDownloadFailed": "Search your app store for China Construction Bank.",
+  "utilityDownloadFailed": "Couldn’t open the download page. Search the app store for China Construction Bank.",
   "reminderXiaomiNotice": "Xiaomi may block reminders",
   "reminderXiaomiDescription": "MIUI and HyperOS may block class reminders in the background",
   "gradesSummaryTitle": "Semester summary",
@@ -1134,101 +1117,101 @@
   "gradesSummaryEstimatedGpa": "Estimated GPA",
   "gradesSummaryMissingValue": "Missing",
   "gradesSummaryNoGpa": "No eligible courses",
-  "gradesSummaryIncompleteGpa": "Some course credits or GPAs are missing. An estimate is unavailable.",
-  "gradesSummaryIncompleteCredits": "Some course credits are missing. Total credits includes known values only.",
-  "gradesSummaryGpaNote": "Credit-weighted estimate for reference. Official academic records take precedence.",
-  "gradesSummaryRules": "Graded make-up exams replace original records; each course counts once. Excluded categories, second majors and pass/fail courses do not contribute to GPA.",
+  "gradesSummaryIncompleteGpa": "Can’t estimate GPA without all credits and grade points",
+  "gradesSummaryIncompleteCredits": "Some credits are missing. The total includes only known credits",
+  "gradesSummaryGpaNote": "GPA is weighted by credits. Official records take precedence",
+  "gradesSummaryRules": "Makeup grades replace original grades. Credits count once. GPA excludes second-major, pass/fail and other ineligible courses",
   "gradesMissingGpa": "GPA missing",
   "campusServicesLife": "Living and housing",
   "campusServicesBookings": "Spaces and reservations",
   "campusServicesGrowth": "Learning and activities",
   "campusServicesOffice": "Information and services",
   "campusServicesNetwork": "Maps and campus network",
-  "campusDormRepairDescription": "Report dorm facility problems and check repair progress.",
-  "campusReservationsDescription": "Make reservations through the university booking platform.",
-  "campusLibraryReservationDescription": "Find and reserve library seats.",
-  "campusLostAndFoundDescription": "Post and browse lost and found items on campus.",
-  "campusAttendanceDescription": "Check in through the evening attendance service.",
-  "campusElectricBikeDescription": "Access campus electric bike management services.",
-  "campusYibanDescription": "Open university services on Yiban.",
+  "campusDormRepairDescription": "Report a problem and track repairs",
+  "campusReservationsDescription": "Book through the university reservation system",
+  "campusLibraryReservationDescription": "Find and reserve a seat",
+  "campusLostAndFoundDescription": "Post or search for lost items",
+  "campusAttendanceDescription": "Check in for evening attendance",
+  "campusElectricBikeDescription": "Manage your electric bike on campus",
+  "campusYibanDescription": "Access campus services on Yiban",
   "campusMailbox": "FZU email",
-  "campusMailboxDescription": "Activate and access your university email account.",
+  "campusMailboxDescription": "Activate or access your university email",
   "campusQuickResponse": "Campus feedback",
-  "campusQuickResponseDescription": "Submit campus requests, feedback and suggestions.",
+  "campusQuickResponseDescription": "Submit requests and suggestions",
   "campusTrustedDocuments": "Trusted electronic documents",
-  "campusTrustedDocumentsDescription": "Access the university trusted document service.",
+  "campusTrustedDocumentsDescription": "Access the university’s trusted document service",
   "campusOfficialNotices": "University notices and documents",
-  "campusOfficialNoticesDescription": "Browse official university notices and documents.",
+  "campusOfficialNoticesDescription": "Read university notices and documents",
   "campusYouthLeague": "Youth League services",
-  "campusYouthLeagueDescription": "Access the university Youth League service platform.",
+  "campusYouthLeagueDescription": "Manage Youth League affairs",
   "campusStudentAffairs": "One-stop student affairs",
-  "campusStudentAffairsDescription": "Access student affairs and support services.",
+  "campusStudentAffairsDescription": "Access student services",
   "campusLectureReports": "Lectures and talks",
-  "campusLectureReportsDescription": "Browse public university lectures and talks.",
+  "campusLectureReportsDescription": "Browse public lectures and talks",
   "campusCertifications": "Certification information",
-  "campusCertificationsDescription": "Find information on certification and qualification exams.",
+  "campusCertificationsDescription": "Find qualification exams",
   "campusElectricBikeRegistration": "Electric bike registration",
-  "campusElectricBikeRegistrationDescription": "Open the university electric bike registration service.",
+  "campusElectricBikeRegistrationDescription": "Register an electric bike for campus use",
   "campusUnifiedPayment": "University payments",
-  "campusUnifiedPaymentDescription": "Make payments through the university payment platform.",
+  "campusUnifiedPaymentDescription": "Pay university fees",
   "campusCardServices": "Campus card services",
-  "campusCardServicesDescription": "Access the official university campus card platform.",
+  "campusCardServicesDescription": "Manage your campus card",
   "campusForms": "University forms",
-  "campusFormsDescription": "Complete forms through the university form platform.",
+  "campusFormsDescription": "Fill out university forms",
   "campusResume": "Personal resume",
-  "campusResumeDescription": "View and maintain your resume in campus services.",
+  "campusResumeDescription": "View and edit your resume",
   "campusVenueReservation": "Venue reservations",
-  "campusVenueReservationDescription": "Find and reserve available university venues.",
+  "campusVenueReservationDescription": "Find and book available venues",
   "campusNewStudentServices": "New student services",
-  "campusNewStudentServicesDescription": "Access arrival and registration services for new students.",
+  "campusNewStudentServicesDescription": "Check registration details for new students",
   "campusIdentityVerification": "Identity verification",
-  "campusIdentityVerificationDescription": "Open the university identity verification service.",
+  "campusIdentityVerificationDescription": "Verify your identity",
   "campusMap": "Campus map",
-  "campusMapDescription": "Explore the campus map and find university locations.",
+  "campusMapDescription": "Find places on campus",
   "campusActivities": "Campus activities",
-  "campusActivitiesDescription": "Browse campus activities and their details.",
+  "campusActivitiesDescription": "Browse event details",
   "campusSavedActivities": "Saved campus activities",
-  "campusSavedActivitiesDescription": "View your saved campus activities.",
+  "campusSavedActivitiesDescription": "View your saved events",
   "campusNetworkRepair": "Campus network repairs",
-  "campusNetworkRepairDescription": "Report campus network problems.",
+  "campusNetworkRepairDescription": "Report a network problem",
   "campusNetworkGuide": "Campus network access guide",
-  "campusNetworkGuideDescription": "Read instructions for connecting to the campus network.",
+  "campusNetworkGuideDescription": "Learn how to connect to the campus network",
   "campusReturnReservation": "Group return reservations",
-  "campusReturnReservationDescription": "Arrange reservations for a group return to campus.",
+  "campusReturnReservationDescription": "Book a group return to campus",
   "campusPartyTraining": "Party member training",
-  "campusPartyTrainingDescription": "Access the university party member training platform.",
+  "campusPartyTrainingDescription": "Take online training courses",
   "campusAccommodation": "Accommodation applications",
-  "campusAccommodationDescription": "Submit applications for accommodation services.",
+  "campusAccommodationDescription": "Apply for housing",
   "jobFairTitle": "Job fairs & career talks",
-  "jobFairDescription": "Recruiting events published by FZU, with all times in Beijing time.",
+  "jobFairDescription": "FZU lists recruiting events in Beijing time",
   "jobFairPreviousMonth": "Previous month",
   "jobFairNextMonth": "Next month",
   "jobFairCurrentMonth": "This month",
   "jobFairSelectMonth": "Select month",
   "jobFairUpcoming": "Upcoming",
-  "jobFairPast": "Past events",
+  "jobFairPast": "Past",
   "jobFairRecruitment": "Job fair",
   "jobFairKeynote": "Career talk",
-  "jobFairNoEvents": "No job fairs or career talks this month",
-  "jobFairUnknownTitle": "Event title not announced",
+  "jobFairNoEvents": "No events this month",
+  "jobFairUnknownTitle": "Title to be announced",
   "jobFairUnknownPlace": "Venue to be announced",
-  "jobFairLoadFailed": "Could not load recruiting events. Please retry.",
-  "jobFairRefreshFailed": "Could not refresh. Previously loaded events are still shown.",
-  "jobFairInvalidDetails": "This event has an invalid official details address.",
-  "jobFairShowingPreviousMonth": "Could not load the selected month. The last successfully loaded month is still shown.",
-  "jobFairPartialData": "Some events could not be read and were skipped. Please check official announcements.",
-  "lecturesDescription": "Register for Jiaxi lectures and check attendance and credits",
+  "jobFairLoadFailed": "Couldn’t load recruiting events",
+  "jobFairRefreshFailed": "Couldn’t refresh. Showing earlier results",
+  "jobFairInvalidDetails": "The event link is invalid",
+  "jobFairShowingPreviousMonth": "Couldn’t load the selected month. Showing the last month viewed",
+  "jobFairPartialData": "Some events are missing. Check the university’s announcements",
+  "lecturesDescription": "Register for lectures and check attendance and credits",
   "lectureListTab": "Lectures",
   "lectureCreditsTab": "Credits",
   "lectureEarnedCredits": "Credits earned",
   "lectureCreditRules": "Credit requirements",
   "lectureNoCreditRecords": "No lecture credit records",
-  "lectureCreditsUnavailable": "Could not load credit records. View them on the academic website.",
-  "lecturesEmpty": "No registered lectures",
+  "lectureCreditsUnavailable": "Could not load credit records",
+  "lecturesEmpty": "No registrations yet",
   "lecturesOpenOfficial": "Open academic website",
   "lecturesAvailable": "Lecture registration",
   "lecturesAvailableEmpty": "No lectures open for registration",
-  "lecturesRegistered": "Registered lectures",
+  "lecturesRegistered": "Registered",
   "lectureRegister": "Register",
   "lectureRegisterConfirm": "Register for this lecture?",
   "lectureRegisterSuccess": "Registration confirmed",
@@ -1239,14 +1222,14 @@
   "lectureRegistrationTime": "Registration time",
   "lectureRemainingSeats": "Seats remaining",
   "lectureCategory": "Category",
-  "lectureIssueNumber": "Issue",
+  "lectureIssueNumber": "Lecture number",
   "lectureSpeaker": "Speaker",
-  "lectureDateTime": "Time (Beijing)",
+  "lectureDateTime": "Beijing time",
   "lectureLocation": "Location",
   "lectureAttendance": "Attendance",
   "lectureUnknown": "To be announced",
   "lectureUntitled": "Untitled lecture",
-  "papersDownloadDescription": "Download to the app folder, then open or share the file.",
+  "papersDownloadDescription": "Saves to Downloaded papers",
   "papersDownloadLocal": "Download file",
   "papersDownloadPreparing": "Getting download link",
   "papersDownloading": "Downloading",
@@ -1260,8 +1243,8 @@
   "papersShareFile": "Share file",
   "papersOpenFolder": "Open containing folder",
   "papersCopyLocalPath": "Copy local path",
-  "papersLocalOpenFailed": "Unable to open the file. Share it or open it in your browser.",
-  "papersShareFailed": "File sharing is unavailable. Copy the local path or open it in your browser.",
+  "papersLocalOpenFailed": "Couldn’t open this file",
+  "papersShareFailed": "Couldn’t share this file",
   "papersByteUnit": "B",
   "papersKibibyteUnit": "KiB",
   "papersMebibyteUnit": "MiB",
@@ -1388,8 +1371,8 @@
   "calendarExportBusy": "Exporting…",
   "calendarExportSaved": "Calendar file exported",
   "academicChanges": "Academic updates",
-  "academicChangesSubtitle": "View changes to your schedule, grades and exams",
-  "academicChangesDescription": "The latest 100 changes since your first query appear here. Tap an entry to mark it as read",
+  "academicChangesSubtitle": "Track schedule, grade and exam changes",
+  "academicChangesDescription": "The latest 100 changes since your first check appear here. Select an entry to mark it as read",
   "academicChangesEmpty": "No changes yet",
   "academicChangeCourseAdded": "Course added",
   "academicChangeCourseChanged": "Course schedule changed",
@@ -1401,8 +1384,8 @@
   "academicChangeGradeAdded": "New grade",
   "academicChangeGradeChanged": "Grade changed",
   "academicChangeExamAdded": "Exam scheduled",
-  "academicChangeExamChanged": "Exam arrangement changed",
-  "academicChangeExamRemoved": "Exam arrangement withdrawn",
+  "academicChangeExamChanged": "Exam details changed",
+  "academicChangeExamRemoved": "Exam schedule withdrawn",
   "academicChangeCount": "{count} unread academic updates",
   "@academicChangeCount": {"placeholders": {"count": {"type": "int"}}},
   "academicChangeFromTo": "{before} → {after}",
@@ -1470,27 +1453,26 @@
   "themeNameRequired": "Enter a theme name of 1 to 80 characters",
   "themeColorInvalid": "Enter 6 or 8 hex digits",
   "themeImageHelp": "Set separate background images for light and dark modes",
-  "academicChangeDetectedAt": "Detected at (Beijing time): {time}",
+  "academicChangeDetectedAt": "Detected {time} (Beijing time)",
   "@academicChangeDetectedAt": {"placeholders": {"time": {"type": "String"}}},
   "classroomUsage": "Classroom availability",
-  "classroomUsageSubtitle": "View classroom availability throughout the day",
-  "usageFilters": "Filters",
+  "classroomUsageSubtitle": "Check which periods each room is free",
   "usageCampus": "Campus",
   "usageBuilding": "Building",
-  "usageLegend": "Numbers are periods; a dot means occupied. Expand for details",
+  "usageLegend": "Numbers are periods. Dots mark occupied periods. Expand for details",
   "usagePeriod": "Period",
   "usageOccupied": "Occupied",
   "usageFree": "Available",
-  "usageAllFree": "No scheduled occupancy on this day",
+  "usageAllFree": "No classes or events scheduled",
   "downloadLibrary": "Downloaded papers",
   "downloadLibrarySubtitle": "Manage, open and share downloaded papers",
-  "downloadSearch": "Search downloaded papers",
+  "downloadSearch": "Search by name",
   "downloadEmpty": "No downloaded papers",
   "downloadDelete": "Delete file",
-  "downloadDeletePrompt": "You can download this paper again after deleting the local file",
+  "downloadDeletePrompt": "This removes the file from this device. You can download it again from Past papers.",
   "downloadCopyPath": "Copy file path",
   "downloadPathCopied": "File path copied",
-  "downloadActionFailed": "File action failed",
+  "downloadActionFailed": "Couldn’t complete this action. Try again.",
   "courseLiveUpdates": "Live Updates",
   "courseLiveUpdatesSubtitle": "Course progress, next class and end-of-session reminders",
   "courseLiveUpdatesDescription": "Track class progress and see what’s next during breaks",

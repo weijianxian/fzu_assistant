@@ -323,7 +323,7 @@ void main() {
       await tester.tap(fill);
       await tester.pumpAndSettle();
       expect(find.text('100'), findsOneWidget);
-      await tester.tap(find.text(l10n.evalTabScore));
+      await tester.tap(find.text(l10n.marksQuery));
       await tester.pumpAndSettle();
       expect(tester.widget<IconButton>(fill).onPressed, isNull);
       await tester.tap(find.text('Materials'));
@@ -342,7 +342,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.evalTabXqxk));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.evalTabScore));
+      await tester.tap(find.text(l10n.marksQuery));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Materials'));
       await tester.pumpAndSettle();

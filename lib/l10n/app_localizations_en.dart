@@ -322,7 +322,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolboxSearch => 'Search tools and services';
 
   @override
-  String get toolboxSearchEmpty => 'No matching tools or services';
+  String get toolboxSearchEmpty => 'No results';
 
   @override
   String get navMy => 'Profile';
@@ -340,7 +340,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dataUpdatedAt(String time) {
-    return 'Updated at $time';
+    return 'Updated $time';
   }
 
   @override
@@ -419,6 +419,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requestFailed => 'Can’t complete the request. Try again later.';
+
+  @override
+  String get openCultivatePlan => 'View my study plan';
 
   @override
   String get login => 'Sign in';
@@ -538,52 +541,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get english => 'English';
 
   @override
-  String get gradesAndCredits => 'Grades & Credits';
+  String get gradesAndCredits => 'Grades & credits';
 
   @override
-  String get examsAndRooms => 'Exams & Rooms';
+  String get examsAndRooms => 'Exams & rooms';
 
   @override
-  String get campusInfo => 'Campus Info';
+  String get campusInfo => 'Campus info';
 
   @override
   String get gpaInfo => 'GPA';
 
   @override
-  String get gpaInfoSubtitle => 'View GPA ranking data';
+  String get gpaInfoSubtitle => 'Check your GPA and rank';
 
   @override
   String get marksQuery => 'Grades';
 
   @override
-  String get marksQuerySubtitle => 'View all course grades';
+  String get marksQuerySubtitle => 'View grades by semester';
 
   @override
-  String get unifiedExam => 'Exam Scores';
+  String get unifiedExam => 'Exam scores';
 
   @override
-  String get unifiedExamSubtitle => 'CET / Provincial Computer Exam';
+  String get unifiedExamSubtitle => 'CET and provincial computer exams';
 
   @override
-  String get examRoom => 'Exam Rooms';
+  String get examRoom => 'Exam rooms';
 
   @override
-  String get examRoomSubtitle => 'View exam schedule and room info';
+  String get examRoomSubtitle => 'Check exam times and locations';
 
   @override
   String get creditStats => 'Credits';
 
   @override
-  String get creditStatsSubtitle => 'View credit completion progress';
+  String get creditStatsSubtitle => 'Track credits by category';
 
   @override
-  String get noGpaData => 'No GPA data';
+  String get noGpaData => 'No GPA records';
 
   @override
   String get dataParseError => 'Data parse error';
 
   @override
-  String get noMarksData => 'No grade data';
+  String get noMarksData => 'No grades yet';
 
   @override
   String get unknownSemester => 'Unknown semester';
@@ -607,16 +610,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noUnifiedExamData => 'No exam scores';
 
   @override
-  String get cetScores => 'CET Scores';
+  String get cetScores => 'CET scores';
 
   @override
-  String get provincialComputerScores => 'Provincial Computer Exam';
+  String get provincialComputerScores => 'Provincial computer exam scores';
 
   @override
-  String get noExamRoomInfo => 'No exam room info';
+  String get noExamRoomInfo => 'No exams scheduled this term';
 
   @override
-  String get examTaken => 'Taken';
+  String get examTaken => 'Ended';
 
   @override
   String creditSuffix(String credit) {
@@ -624,7 +627,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noCreditData => 'No credit data';
+  String get noCreditData => 'No credit records';
 
   @override
   String get appearance => 'Appearance';
@@ -720,19 +723,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get emptyClassroom => 'Empty Rooms';
+  String get emptyClassroom => 'Empty rooms';
 
   @override
-  String get emptyClassroomSubtitle => 'Find available classrooms';
+  String get emptyClassroomSubtitle => 'Search by campus and period';
 
   @override
-  String get noEmptyRoomData => 'No available rooms';
+  String get noEmptyRoomData => 'No rooms free at this time';
 
   @override
   String get selectDate => 'Select date';
-
-  @override
-  String get selectCampus => 'Select campus';
 
   @override
   String get startPeriod => 'Start period';
@@ -744,10 +744,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query => 'Search';
 
   @override
-  String get officeNotice => 'Office Notices';
+  String get officeNotice => 'Academic notices';
 
   @override
-  String get officeNoticeSubtitle => 'View academic office notices';
+  String get officeNoticeSubtitle => 'Read notices and open attachments';
 
   @override
   String get noNoticeData => 'No notices';
@@ -756,8 +756,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noticeOpenOriginal => 'View original';
 
   @override
-  String get noticeReadAtSource =>
-      'Open the original notice to read the full content';
+  String get noticeReadAtSource => 'See the original for full details';
 
   @override
   String get noticeLinkFailed => 'Could not open link';
@@ -873,22 +872,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adjust the timetable using official course change records';
 
   @override
-  String get evaluation => 'One-Key Evaluation';
+  String get evaluation => 'Evaluations';
 
   @override
-  String get evaluationSubtitle => 'Evaluate your teachers and textbooks';
+  String get evaluationSubtitle => 'Evaluate teachers and textbooks';
 
   @override
-  String get noEvaluationData => 'No courses to evaluate';
+  String get noEvaluationData => 'No pending evaluations';
 
   @override
-  String get evalTabXqxk => 'Course Selection';
+  String get evalTabXqxk => 'Course selection';
 
   @override
   String get textbookEvaluation => 'Textbook evaluation';
 
   @override
-  String get fillTeacherEvaluations => 'Fill teacher evaluations';
+  String get fillTeacherEvaluations =>
+      'Give all teachers 100 and add random comments';
 
   @override
   String textbookDimension(String dimension) {
@@ -922,19 +922,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get evalTabScore => 'Grade Query';
-
-  @override
   String get evalScoreHint => 'Score (0-100)';
 
   @override
   String get evalSelectComment => 'Select comment';
 
   @override
-  String get evalCustomComment => 'Custom';
+  String get evalCustomComment => 'Write my own';
 
   @override
-  String get evalCustomHint => 'Write your own comment';
+  String get evalCustomHint => 'Comment';
 
   @override
   String get evalSubmit => 'Submit';
@@ -943,16 +940,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evalSubmitAll => 'Submit completed evaluations';
 
   @override
-  String get evalFillCaptcha => 'Enter Captcha';
+  String get evalCaptchaRequired => 'Enter the captcha';
 
   @override
-  String get evalCaptchaRequired => 'Captcha cannot be empty';
+  String get evalCaptchaError => 'Incorrect captcha. Try again';
 
   @override
-  String get evalCaptchaError => 'Incorrect captcha';
-
-  @override
-  String get evalSuccess => 'Evaluation submitted!';
+  String get evalSuccess => 'Submitted';
 
   @override
   String evalScoreRequired(String course) {
@@ -975,7 +969,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String evalSubmitFailed(String error) {
-    return 'Evaluation failed: $error';
+    return 'Submission failed ($error)';
   }
 
   @override
@@ -1042,22 +1036,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Course selection, applications, student cards and graduation projects';
 
   @override
-  String get openOriginalAcademicPage => 'Open original website';
+  String get openOriginalAcademicPage => 'Open original site';
 
   @override
-  String get academicPageUnavailable =>
-      'This page could not be parsed. Open the original website to view it.';
+  String get academicPageUnavailable => 'Latest content unavailable';
 
   @override
-  String get academicPageActionsHint =>
-      'Complete actions on the original website.';
+  String get academicPageActionsHint => 'Continue on the original site';
 
   @override
-  String get academicPageNoContent =>
-      'No readable content was found. Open the original website to view it.';
+  String get academicPageNoContent => 'No content to display';
 
   @override
-  String get courseSelection => 'Course selection';
+  String get courseSelection => 'Enrollment';
 
   @override
   String get campusElectiveSelection => 'University electives';
@@ -1195,7 +1186,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learningInstructions =>
-      'Reserve a seat on floors 4–5 of Jinjiang Building, scan to check in and check out before leaving.';
+      'Jinjiang Building, floors 4–5. Scan to check in on arrival. Check out before leaving.';
 
   @override
   String get learningCancel => 'Cancel';
@@ -1205,7 +1196,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learningSelectPeriod =>
-      'Choose date, time and floor (08:00–22:30, up to 4 hours)';
+      'Choose start and end times (08:00–22:30 Beijing time, up to 4 hours)';
 
   @override
   String get learningBegin => 'Start time';
@@ -1230,10 +1221,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learningOccupied => 'Occupied';
 
   @override
-  String get learningSeatTimes => 'Daily seat availability';
+  String get learningSeatTimes => 'Daily availability';
 
   @override
-  String get learningReserved => 'View your reservation and check in on time.';
+  String get learningReserved =>
+      'Seat reserved. In My reservations, scan to check in on time.';
 
   @override
   String get learningSeatList => 'Seats';
@@ -1247,7 +1239,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learningOtherArea => 'Other';
 
   @override
-  String get learningSeatGuide => 'Seat guide';
+  String get learningSeatGuide => 'Seat map';
 
   @override
   String get learningSingleSeat => 'Single seats';
@@ -1263,15 +1255,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String learningAreaSummary(int available, int occupied) {
-    return 'Available $available · Occupied $occupied';
+    return '$available available · $occupied occupied';
   }
 
   @override
-  String get learningNoSeats => 'Try another time to find available seats.';
+  String get learningNoSeats =>
+      'No seats found. Try a different time or floor.';
 
   @override
   String get learningSeatLegend =>
-      'Select an available seat or tap an occupied one for its daily availability.';
+      'Reserve an available seat or select an occupied one to see other times that day';
 
   @override
   String get learningSignOut => 'Check out';
@@ -1280,13 +1273,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learningCancelAppointment => 'Cancel reservation';
 
   @override
-  String get learningActionSucceeded => 'Operation succeeded';
-
-  @override
   String get learningUpcoming => 'Upcoming';
 
   @override
-  String get learningPending => 'Awaiting check-in';
+  String get learningPending => 'Ready to check in';
 
   @override
   String get learningSignedIn => 'Checked in';
@@ -1295,21 +1285,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learningMissed => 'Missed check-in';
 
   @override
-  String get learningCancelled => 'Cancelled';
+  String get learningCancelled => 'Reservation canceled';
 
   @override
-  String get learningCompleted => 'Completed';
+  String get learningCompleted => 'Reservation ended';
 
   @override
   String get learningUnknown => 'Unknown';
 
   @override
-  String learningAppointmentTitle(String floor, String seat) {
-    return 'Floor $floor · $seat';
-  }
-
-  @override
-  String get learningNoAppointments => 'No reservations';
+  String get learningNoAppointments => 'No reservations yet';
 
   @override
   String get learningLoadMore => 'Load more';
@@ -1319,17 +1304,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learningScannerUnsupported =>
-      'On-site scanning requires Android, iOS or macOS.';
+      'Scan the QR code on site with an Android, iOS, or macOS device.';
 
   @override
   String get learningCameraError =>
-      'Check camera access and reopen the scanner.';
+      'Camera unavailable. Check camera access and reopen the scanner.';
 
   @override
-  String get learningInvalidQr => 'Scan a valid on-site check-in code.';
+  String get learningInvalidQr =>
+      'Invalid or expired QR code. Scan the latest check-in code on site.';
 
   @override
-  String get learningScanHint => 'Scan the on-site check-in code';
+  String get learningScanHint =>
+      'Scan the on-site QR code to check in. It’s valid for about a minute.';
 
   @override
   String get courseReminderTitle => 'Tomorrow’s classes';
@@ -1523,7 +1510,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get campusServicesDescription =>
-      'Open official university services when needed; services requiring sign-in reuse university SSO.';
+      'Find campus services, reservations, and forms';
 
   @override
   String get campusDormRepair => 'Dorm repairs';
@@ -1723,10 +1710,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cultivatePlanDescription =>
-      'Find the official plan for your cohort, college and major';
+      'View your program requirements by entry year and major';
 
   @override
-  String get selectPlanManually => 'Select a plan on the academic website';
+  String get selectPlanManually => 'Select a plan manually';
 
   @override
   String get studentCardServices => 'Student card services';
@@ -1750,13 +1737,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get papersSearch => 'Search this folder';
 
   @override
-  String get papersRoot => 'Paper library';
-
-  @override
-  String get papersParent => 'Go to parent folder';
-
-  @override
-  String get papersEmpty => 'No matching papers or folders';
+  String get papersEmpty => 'This folder is empty';
 
   @override
   String get papersOpenDescription =>
@@ -1771,11 +1752,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get utilityDescription =>
-      'Choose a campus to view and pay dormitory utility bills in the CCB app.';
+      'Choose a campus to view and pay dorm utility bills in the CCB app';
 
   @override
   String get utilityMobileRequired =>
-      'Dormitory utility payments require the China Construction Bank app on an Android phone or iPhone.';
+      'Use the China Construction Bank app on an Android phone or iPhone to pay dorm utility bills';
 
   @override
   String get utilityCampusQishan => 'Qishan campus';
@@ -1790,11 +1771,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get utilityCampusYishan => 'Yishan campus';
 
   @override
-  String get utilityOpenFailed => 'Cannot open the CCB app';
-
-  @override
-  String get utilityInstallDescription =>
-      'Install the CCB app or copy the payment link to try again.';
+  String get utilityOpenFailed => 'Couldn’t open the CCB app';
 
   @override
   String get utilityClose => 'Close';
@@ -1810,7 +1787,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get utilityDownloadFailed =>
-      'Search your app store for China Construction Bank.';
+      'Couldn’t open the download page. Search the app store for China Construction Bank.';
 
   @override
   String get reminderXiaomiNotice => 'Xiaomi may block reminders';
@@ -1839,19 +1816,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gradesSummaryIncompleteGpa =>
-      'Some course credits or GPAs are missing. An estimate is unavailable.';
+      'Can’t estimate GPA without all credits and grade points';
 
   @override
   String get gradesSummaryIncompleteCredits =>
-      'Some course credits are missing. Total credits includes known values only.';
+      'Some credits are missing. The total includes only known credits';
 
   @override
   String get gradesSummaryGpaNote =>
-      'Credit-weighted estimate for reference. Official academic records take precedence.';
+      'GPA is weighted by credits. Official records take precedence';
 
   @override
   String get gradesSummaryRules =>
-      'Graded make-up exams replace original records; each course counts once. Excluded categories, second majors and pass/fail courses do not contribute to GPA.';
+      'Makeup grades replace original grades. Credits count once. GPA excludes second-major, pass/fail and other ineligible courses';
 
   @override
   String get gradesMissingGpa => 'GPA missing';
@@ -1873,205 +1850,188 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get campusDormRepairDescription =>
-      'Report dorm facility problems and check repair progress.';
+      'Report a problem and track repairs';
 
   @override
   String get campusReservationsDescription =>
-      'Make reservations through the university booking platform.';
+      'Book through the university reservation system';
 
   @override
-  String get campusLibraryReservationDescription =>
-      'Find and reserve library seats.';
+  String get campusLibraryReservationDescription => 'Find and reserve a seat';
 
   @override
-  String get campusLostAndFoundDescription =>
-      'Post and browse lost and found items on campus.';
+  String get campusLostAndFoundDescription => 'Post or search for lost items';
 
   @override
-  String get campusAttendanceDescription =>
-      'Check in through the evening attendance service.';
+  String get campusAttendanceDescription => 'Check in for evening attendance';
 
   @override
   String get campusElectricBikeDescription =>
-      'Access campus electric bike management services.';
+      'Manage your electric bike on campus';
 
   @override
-  String get campusYibanDescription => 'Open university services on Yiban.';
+  String get campusYibanDescription => 'Access campus services on Yiban';
 
   @override
   String get campusMailbox => 'FZU email';
 
   @override
   String get campusMailboxDescription =>
-      'Activate and access your university email account.';
+      'Activate or access your university email';
 
   @override
   String get campusQuickResponse => 'Campus feedback';
 
   @override
   String get campusQuickResponseDescription =>
-      'Submit campus requests, feedback and suggestions.';
+      'Submit requests and suggestions';
 
   @override
   String get campusTrustedDocuments => 'Trusted electronic documents';
 
   @override
   String get campusTrustedDocumentsDescription =>
-      'Access the university trusted document service.';
+      'Access the university’s trusted document service';
 
   @override
   String get campusOfficialNotices => 'University notices and documents';
 
   @override
   String get campusOfficialNoticesDescription =>
-      'Browse official university notices and documents.';
+      'Read university notices and documents';
 
   @override
   String get campusYouthLeague => 'Youth League services';
 
   @override
-  String get campusYouthLeagueDescription =>
-      'Access the university Youth League service platform.';
+  String get campusYouthLeagueDescription => 'Manage Youth League affairs';
 
   @override
   String get campusStudentAffairs => 'One-stop student affairs';
 
   @override
-  String get campusStudentAffairsDescription =>
-      'Access student affairs and support services.';
+  String get campusStudentAffairsDescription => 'Access student services';
 
   @override
   String get campusLectureReports => 'Lectures and talks';
 
   @override
   String get campusLectureReportsDescription =>
-      'Browse public university lectures and talks.';
+      'Browse public lectures and talks';
 
   @override
   String get campusCertifications => 'Certification information';
 
   @override
-  String get campusCertificationsDescription =>
-      'Find information on certification and qualification exams.';
+  String get campusCertificationsDescription => 'Find qualification exams';
 
   @override
   String get campusElectricBikeRegistration => 'Electric bike registration';
 
   @override
   String get campusElectricBikeRegistrationDescription =>
-      'Open the university electric bike registration service.';
+      'Register an electric bike for campus use';
 
   @override
   String get campusUnifiedPayment => 'University payments';
 
   @override
-  String get campusUnifiedPaymentDescription =>
-      'Make payments through the university payment platform.';
+  String get campusUnifiedPaymentDescription => 'Pay university fees';
 
   @override
   String get campusCardServices => 'Campus card services';
 
   @override
-  String get campusCardServicesDescription =>
-      'Access the official university campus card platform.';
+  String get campusCardServicesDescription => 'Manage your campus card';
 
   @override
   String get campusForms => 'University forms';
 
   @override
-  String get campusFormsDescription =>
-      'Complete forms through the university form platform.';
+  String get campusFormsDescription => 'Fill out university forms';
 
   @override
   String get campusResume => 'Personal resume';
 
   @override
-  String get campusResumeDescription =>
-      'View and maintain your resume in campus services.';
+  String get campusResumeDescription => 'View and edit your resume';
 
   @override
   String get campusVenueReservation => 'Venue reservations';
 
   @override
   String get campusVenueReservationDescription =>
-      'Find and reserve available university venues.';
+      'Find and book available venues';
 
   @override
   String get campusNewStudentServices => 'New student services';
 
   @override
   String get campusNewStudentServicesDescription =>
-      'Access arrival and registration services for new students.';
+      'Check registration details for new students';
 
   @override
   String get campusIdentityVerification => 'Identity verification';
 
   @override
-  String get campusIdentityVerificationDescription =>
-      'Open the university identity verification service.';
+  String get campusIdentityVerificationDescription => 'Verify your identity';
 
   @override
   String get campusMap => 'Campus map';
 
   @override
-  String get campusMapDescription =>
-      'Explore the campus map and find university locations.';
+  String get campusMapDescription => 'Find places on campus';
 
   @override
   String get campusActivities => 'Campus activities';
 
   @override
-  String get campusActivitiesDescription =>
-      'Browse campus activities and their details.';
+  String get campusActivitiesDescription => 'Browse event details';
 
   @override
   String get campusSavedActivities => 'Saved campus activities';
 
   @override
-  String get campusSavedActivitiesDescription =>
-      'View your saved campus activities.';
+  String get campusSavedActivitiesDescription => 'View your saved events';
 
   @override
   String get campusNetworkRepair => 'Campus network repairs';
 
   @override
-  String get campusNetworkRepairDescription =>
-      'Report campus network problems.';
+  String get campusNetworkRepairDescription => 'Report a network problem';
 
   @override
   String get campusNetworkGuide => 'Campus network access guide';
 
   @override
   String get campusNetworkGuideDescription =>
-      'Read instructions for connecting to the campus network.';
+      'Learn how to connect to the campus network';
 
   @override
   String get campusReturnReservation => 'Group return reservations';
 
   @override
   String get campusReturnReservationDescription =>
-      'Arrange reservations for a group return to campus.';
+      'Book a group return to campus';
 
   @override
   String get campusPartyTraining => 'Party member training';
 
   @override
-  String get campusPartyTrainingDescription =>
-      'Access the university party member training platform.';
+  String get campusPartyTrainingDescription => 'Take online training courses';
 
   @override
   String get campusAccommodation => 'Accommodation applications';
 
   @override
-  String get campusAccommodationDescription =>
-      'Submit applications for accommodation services.';
+  String get campusAccommodationDescription => 'Apply for housing';
 
   @override
   String get jobFairTitle => 'Job fairs & career talks';
 
   @override
   String get jobFairDescription =>
-      'Recruiting events published by FZU, with all times in Beijing time.';
+      'FZU lists recruiting events in Beijing time';
 
   @override
   String get jobFairPreviousMonth => 'Previous month';
@@ -2089,7 +2049,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jobFairUpcoming => 'Upcoming';
 
   @override
-  String get jobFairPast => 'Past events';
+  String get jobFairPast => 'Past';
 
   @override
   String get jobFairRecruitment => 'Job fair';
@@ -2098,37 +2058,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jobFairKeynote => 'Career talk';
 
   @override
-  String get jobFairNoEvents => 'No job fairs or career talks this month';
+  String get jobFairNoEvents => 'No events this month';
 
   @override
-  String get jobFairUnknownTitle => 'Event title not announced';
+  String get jobFairUnknownTitle => 'Title to be announced';
 
   @override
   String get jobFairUnknownPlace => 'Venue to be announced';
 
   @override
-  String get jobFairLoadFailed =>
-      'Could not load recruiting events. Please retry.';
+  String get jobFairLoadFailed => 'Couldn’t load recruiting events';
 
   @override
   String get jobFairRefreshFailed =>
-      'Could not refresh. Previously loaded events are still shown.';
+      'Couldn’t refresh. Showing earlier results';
 
   @override
-  String get jobFairInvalidDetails =>
-      'This event has an invalid official details address.';
+  String get jobFairInvalidDetails => 'The event link is invalid';
 
   @override
   String get jobFairShowingPreviousMonth =>
-      'Could not load the selected month. The last successfully loaded month is still shown.';
+      'Couldn’t load the selected month. Showing the last month viewed';
 
   @override
   String get jobFairPartialData =>
-      'Some events could not be read and were skipped. Please check official announcements.';
+      'Some events are missing. Check the university’s announcements';
 
   @override
   String get lecturesDescription =>
-      'Register for Jiaxi lectures and check attendance and credits';
+      'Register for lectures and check attendance and credits';
 
   @override
   String get lectureListTab => 'Lectures';
@@ -2146,11 +2104,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lectureNoCreditRecords => 'No lecture credit records';
 
   @override
-  String get lectureCreditsUnavailable =>
-      'Could not load credit records. View them on the academic website.';
+  String get lectureCreditsUnavailable => 'Could not load credit records';
 
   @override
-  String get lecturesEmpty => 'No registered lectures';
+  String get lecturesEmpty => 'No registrations yet';
 
   @override
   String get lecturesOpenOfficial => 'Open academic website';
@@ -2162,7 +2119,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lecturesAvailableEmpty => 'No lectures open for registration';
 
   @override
-  String get lecturesRegistered => 'Registered lectures';
+  String get lecturesRegistered => 'Registered';
 
   @override
   String get lectureRegister => 'Register';
@@ -2195,13 +2152,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lectureCategory => 'Category';
 
   @override
-  String get lectureIssueNumber => 'Issue';
+  String get lectureIssueNumber => 'Lecture number';
 
   @override
   String get lectureSpeaker => 'Speaker';
 
   @override
-  String get lectureDateTime => 'Time (Beijing)';
+  String get lectureDateTime => 'Beijing time';
 
   @override
   String get lectureLocation => 'Location';
@@ -2216,8 +2173,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lectureUntitled => 'Untitled lecture';
 
   @override
-  String get papersDownloadDescription =>
-      'Download to the app folder, then open or share the file.';
+  String get papersDownloadDescription => 'Saves to Downloaded papers';
 
   @override
   String get papersDownloadLocal => 'Download file';
@@ -2262,12 +2218,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get papersCopyLocalPath => 'Copy local path';
 
   @override
-  String get papersLocalOpenFailed =>
-      'Unable to open the file. Share it or open it in your browser.';
+  String get papersLocalOpenFailed => 'Couldn’t open this file';
 
   @override
-  String get papersShareFailed =>
-      'File sharing is unavailable. Copy the local path or open it in your browser.';
+  String get papersShareFailed => 'Couldn’t share this file';
 
   @override
   String get papersByteUnit => 'B';
@@ -2620,11 +2574,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get academicChangesSubtitle =>
-      'View changes to your schedule, grades and exams';
+      'Track schedule, grade and exam changes';
 
   @override
   String get academicChangesDescription =>
-      'The latest 100 changes since your first query appear here. Tap an entry to mark it as read';
+      'The latest 100 changes since your first check appear here. Select an entry to mark it as read';
 
   @override
   String get academicChangesEmpty => 'No changes yet';
@@ -2659,10 +2613,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get academicChangeExamAdded => 'Exam scheduled';
 
   @override
-  String get academicChangeExamChanged => 'Exam arrangement changed';
+  String get academicChangeExamChanged => 'Exam details changed';
 
   @override
-  String get academicChangeExamRemoved => 'Exam arrangement withdrawn';
+  String get academicChangeExamRemoved => 'Exam schedule withdrawn';
 
   @override
   String academicChangeCount(int count) {
@@ -2865,18 +2819,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String academicChangeDetectedAt(String time) {
-    return 'Detected at (Beijing time): $time';
+    return 'Detected $time (Beijing time)';
   }
 
   @override
   String get classroomUsage => 'Classroom availability';
 
   @override
-  String get classroomUsageSubtitle =>
-      'View classroom availability throughout the day';
-
-  @override
-  String get usageFilters => 'Filters';
+  String get classroomUsageSubtitle => 'Check which periods each room is free';
 
   @override
   String get usageCampus => 'Campus';
@@ -2886,7 +2836,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usageLegend =>
-      'Numbers are periods; a dot means occupied. Expand for details';
+      'Numbers are periods. Dots mark occupied periods. Expand for details';
 
   @override
   String get usagePeriod => 'Period';
@@ -2898,7 +2848,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usageFree => 'Available';
 
   @override
-  String get usageAllFree => 'No scheduled occupancy on this day';
+  String get usageAllFree => 'No classes or events scheduled';
 
   @override
   String get downloadLibrary => 'Downloaded papers';
@@ -2908,7 +2858,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Manage, open and share downloaded papers';
 
   @override
-  String get downloadSearch => 'Search downloaded papers';
+  String get downloadSearch => 'Search by name';
 
   @override
   String get downloadEmpty => 'No downloaded papers';
@@ -2918,7 +2868,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloadDeletePrompt =>
-      'You can download this paper again after deleting the local file';
+      'This removes the file from this device. You can download it again from Past papers.';
 
   @override
   String get downloadCopyPath => 'Copy file path';
@@ -2927,7 +2877,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadPathCopied => 'File path copied';
 
   @override
-  String get downloadActionFailed => 'File action failed';
+  String get downloadActionFailed =>
+      'Couldn’t complete this action. Try again.';
 
   @override
   String get courseLiveUpdates => 'Live Updates';

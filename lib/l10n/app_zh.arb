@@ -108,7 +108,7 @@
   "toolboxClassroomUsageTitle": "教室占用",
   "toolboxAcademicShortcutsTitle": "教务入口",
   "toolboxSearch": "搜索工具和服务",
-  "toolboxSearchEmpty": "没有找到匹配的工具或服务",
+  "toolboxSearchEmpty": "无匹配结果",
   "navMy": "我的",
   "@navMy": {
     "description": "navMy"
@@ -129,7 +129,7 @@
   "@noData": {
     "description": "noData"
   },
-  "dataUpdatedAt": "数据更新于 {time}",
+  "dataUpdatedAt": "更新于 {time}",
   "@dataUpdatedAt": {
     "placeholders": {
       "time": {
@@ -174,6 +174,7 @@
   "connectionFailed": "无法连接服务器，请检查网络后重试",
   "requestTimedOut": "请求超时，请重试",
   "requestFailed": "暂时无法完成请求，请稍后重试",
+  "openCultivatePlan": "查看我的培养计划",
   "login": "登录",
   "@login": {
     "description": "login"
@@ -336,7 +337,7 @@
   "@gpaInfo": {
     "description": "gpaInfo"
   },
-  "gpaInfoSubtitle": "查看绩点排名数据",
+  "gpaInfoSubtitle": "查看绩点和排名",
   "@gpaInfoSubtitle": {
     "description": "gpaInfoSubtitle"
   },
@@ -344,7 +345,7 @@
   "@marksQuery": {
     "description": "marksQuery"
   },
-  "marksQuerySubtitle": "查看全部课程成绩",
+  "marksQuerySubtitle": "按学期查看课程成绩",
   "@marksQuerySubtitle": {
     "description": "marksQuerySubtitle"
   },
@@ -352,7 +353,7 @@
   "@unifiedExam": {
     "description": "unifiedExam"
   },
-  "unifiedExamSubtitle": "CET / 省计算机等级考试",
+  "unifiedExamSubtitle": "四六级和省计算机等级考试",
   "@unifiedExamSubtitle": {
     "description": "unifiedExamSubtitle"
   },
@@ -360,7 +361,7 @@
   "@examRoom": {
     "description": "examRoom"
   },
-  "examRoomSubtitle": "查看考试时间与考场安排",
+  "examRoomSubtitle": "查看考试时间和地点",
   "@examRoomSubtitle": {
     "description": "examRoomSubtitle"
   },
@@ -368,11 +369,11 @@
   "@creditStats": {
     "description": "creditStats"
   },
-  "creditStatsSubtitle": "查看各类学分完成进度",
+  "creditStatsSubtitle": "查看各类学分进度",
   "@creditStatsSubtitle": {
     "description": "creditStatsSubtitle"
   },
-  "noGpaData": "暂无绩点数据",
+  "noGpaData": "暂无绩点记录",
   "@noGpaData": {
     "description": "noGpaData"
   },
@@ -380,7 +381,7 @@
   "@dataParseError": {
     "description": "dataParseError"
   },
-  "noMarksData": "暂无成绩数据",
+  "noMarksData": "暂无成绩",
   "@noMarksData": {
     "description": "noMarksData"
   },
@@ -416,19 +417,19 @@
   "@noUnifiedExamData": {
     "description": "noUnifiedExamData"
   },
-  "cetScores": "CET 成绩",
+  "cetScores": "四六级成绩",
   "@cetScores": {
     "description": "cetScores"
   },
-  "provincialComputerScores": "省计算机成绩",
+  "provincialComputerScores": "省计算机等级考试成绩",
   "@provincialComputerScores": {
     "description": "provincialComputerScores"
   },
-  "noExamRoomInfo": "暂无考场信息",
+  "noExamRoomInfo": "该学期暂无考试安排",
   "@noExamRoomInfo": {
     "description": "noExamRoomInfo"
   },
-  "examTaken": "已考",
+  "examTaken": "已结束",
   "@examTaken": {
     "description": "examTaken"
   },
@@ -440,7 +441,7 @@
       }
     }
   },
-  "noCreditData": "暂无学分数据",
+  "noCreditData": "暂无学分记录",
   "@noCreditData": {
     "description": "noCreditData"
   },
@@ -557,21 +558,17 @@
   "@emptyClassroom": {
     "description": "emptyClassroom"
   },
-  "emptyClassroomSubtitle": "查找空闲教室",
+  "emptyClassroomSubtitle": "按校区和节次查找空教室",
   "@emptyClassroomSubtitle": {
     "description": "emptyClassroomSubtitle"
   },
-  "noEmptyRoomData": "暂无空教室数据",
+  "noEmptyRoomData": "所选时段未找到空教室",
   "@noEmptyRoomData": {
     "description": "noEmptyRoomData"
   },
   "selectDate": "选择日期",
   "@selectDate": {
     "description": "selectDate"
-  },
-  "selectCampus": "选择校区",
-  "@selectCampus": {
-    "description": "selectCampus"
   },
   "startPeriod": "开始节次",
   "@startPeriod": {
@@ -589,13 +586,13 @@
   "@officeNotice": {
     "description": "officeNotice"
   },
-  "officeNoticeSubtitle": "查看教务处通知公告",
+  "officeNoticeSubtitle": "查看教务处公告和附件",
   "@officeNoticeSubtitle": {
     "description": "officeNoticeSubtitle"
   },
-  "noNoticeData": "暂无通知数据",
+  "noNoticeData": "暂无通知",
   "noticeOpenOriginal": "查看原文",
-  "noticeReadAtSource": "请打开原文查看完整内容",
+  "noticeReadAtSource": "完整内容见原文",
   "noticeLinkFailed": "无法打开链接",
   "@noNoticeData": {
     "description": "noNoticeData"
@@ -734,15 +731,15 @@
   "@autoAdjustCourseDescription": {
     "description": "autoAdjustCourseDescription"
   },
-  "evaluation": "一键评议",
+  "evaluation": "教学评议",
   "@evaluation": {
     "description": "evaluation"
   },
-  "evaluationSubtitle": "填写教师与教材评议",
+  "evaluationSubtitle": "评议教师和教材",
   "@evaluationSubtitle": {
     "description": "evaluationSubtitle"
   },
-  "noEvaluationData": "暂无待评议的课程",
+  "noEvaluationData": "暂无待评议项目",
   "@noEvaluationData": {
     "description": "noEvaluationData"
   },
@@ -751,18 +748,14 @@
     "description": "evalTabXqxk"
   },
   "textbookEvaluation": "教材评议",
-  "fillTeacherEvaluations": "一键填写教师评议",
+  "fillTeacherEvaluations": "为所有教师填入 100 分和随机评语",
   "textbookDimension": "{dimension, select, alignment{内容适配性} suitability{内容适用性} editing{编校质量} price{价格合理性} other{整体满意度}}",
   "@textbookDimension": {"placeholders":{"dimension":{"type":"String"}}},
   "textbookRating": "{rating, select, verySatisfied{非常满意} satisfied{满意} mostlySatisfied{基本满意} other{不满意}}",
   "@textbookRating": {"placeholders":{"rating":{"type":"String"}}},
-  "textbookSuggestion": "意见与建议（选填）",
+  "textbookSuggestion": "建议（选填）",
   "evaluationCount": "共 {count} 项评议",
   "@evaluationCount": {"placeholders":{"count":{"type":"int"}}},
-  "evalTabScore": "成绩查询",
-  "@evalTabScore": {
-    "description": "evalTabScore"
-  },
   "evalScoreHint": "百分制评分",
   "@evalScoreHint": {
     "description": "evalScoreHint"
@@ -771,11 +764,11 @@
   "@evalSelectComment": {
     "description": "evalSelectComment"
   },
-  "evalCustomComment": "自己评价",
+  "evalCustomComment": "自行填写",
   "@evalCustomComment": {
     "description": "evalCustomComment"
   },
-  "evalCustomHint": "来评价一下老师吧",
+  "evalCustomHint": "评语",
   "@evalCustomHint": {
     "description": "evalCustomHint"
   },
@@ -783,23 +776,19 @@
   "@evalSubmit": {
     "description": "evalSubmit"
   },
-  "evalSubmitAll": "提交已填写项",
+  "evalSubmitAll": "提交已完成的评议",
   "@evalSubmitAll": {
     "description": "evalSubmitAll"
   },
-  "evalFillCaptcha": "填写验证码",
-  "@evalFillCaptcha": {
-    "description": "evalFillCaptcha"
-  },
-  "evalCaptchaRequired": "验证码不能为空",
+  "evalCaptchaRequired": "请输入验证码",
   "@evalCaptchaRequired": {
     "description": "evalCaptchaRequired"
   },
-  "evalCaptchaError": "验证码错误",
+  "evalCaptchaError": "验证码有误，请重新输入",
   "@evalCaptchaError": {
     "description": "evalCaptchaError"
   },
-  "evalSuccess": "评议成功！",
+  "evalSuccess": "评议已提交",
   "@evalSuccess": {
     "description": "evalSuccess"
   },
@@ -819,7 +808,7 @@
       }
     }
   },
-  "evalRefreshCaptcha": "看不清，换一张",
+  "evalRefreshCaptcha": "更换验证码",
   "@evalRefreshCaptcha": {
     "description": "evalRefreshCaptcha"
   },
@@ -831,7 +820,7 @@
   "@evalNoFilled": {
     "description": "evalNoFilled"
   },
-  "evalSubmitFailed": "评议提交失败: {error}",
+  "evalSubmitFailed": "提交失败（{error}）",
   "@evalSubmitFailed": {
     "placeholders": {
       "error": {
@@ -876,9 +865,9 @@
   "academicShortcuts": "教务快捷入口",
   "academicShortcutsSubtitle": "选课、教务申请、学生证与毕业设计",
   "openOriginalAcademicPage": "打开原网站",
-  "academicPageUnavailable": "暂时无法解析此页，请打开原网站查看",
-  "academicPageActionsHint": "此页的办理操作请在原网站完成",
-  "academicPageNoContent": "未找到可展示的内容，请打开原网站查看",
+  "academicPageUnavailable": "暂时无法获取最新内容",
+  "academicPageActionsHint": "前往原网站办理",
+  "academicPageNoContent": "暂无可显示的内容",
   "courseSelection": "选课",
   "campusElectiveSelection": "校选课",
   "retakeSelection": "重修选课",
@@ -935,50 +924,47 @@
   "learningReserve": "预约座位",
   "learningReserveSubtitle": "查询空闲座位，预约学习时段",
   "learningAppointments": "我的预约",
-  "learningInstructions": "预约晋江楼 4–5 层的学习座位，到场扫码签到并在离开时签退。",
+  "learningInstructions": "晋江楼 4–5 层。到场扫码签到，离开时签退",
   "learningCancel": "取消",
   "learningConfirm": "确定",
-  "learningSelectPeriod": "选择日期、时段和楼层（08:00–22:30，最多 4 小时）",
+  "learningSelectPeriod": "选择起止时间（北京时间 08:00–22:30，最长 4 小时）",
   "learningBegin": "开始时间",
   "learningEnd": "结束时间",
   "learningFloor": "{floor} 层",
-  "learningSeatLabel": "{floor} 层 · 座位 {seat}",
+  "learningSeatLabel": "{floor} 层 · {seat} 号座",
   "learningAvailable": "空闲",
   "learningOccupied": "已占用",
-  "learningSeatTimes": "座位当日可用时段",
-  "learningReserved": "预约成功，请在「我的预约」查看并按时签到。",
+  "learningSeatTimes": "当日时段",
+  "learningReserved": "预约成功。请在“我的预约”中按时扫码签到",
   "learningSeatList": "座位列表",
   "learningSeatArea": "{area}区",
   "@learningSeatArea": {"placeholders": {"area": {"type": "String"}}},
   "learningOtherArea": "其他",
-  "learningSeatGuide": "座位导览图",
+  "learningSeatGuide": "座位图",
   "learningSingleSeat": "单人座",
   "learningSharedSeat": "多人座",
   "learningSofaSeat": "沙发座",
   "learningSharedAndSofaSeat": "多人座、沙发座",
   "learningAreaSummary": "空闲 {available} · 已占用 {occupied}",
   "@learningAreaSummary": {"placeholders": {"available": {"type": "int"}, "occupied": {"type": "int"}}},
-  "learningNoSeats": "未查询到座位，请更换时段或稍后重试。",
-  "learningSeatLegend": "浅色座位可预约；点击占用座位查看当日可用时段。",
+  "learningNoSeats": "未找到座位，请换个时段或楼层",
+  "learningSeatLegend": "空闲座位可预约，选择已占用的座位可查看当日时段",
   "learningSignOut": "签退",
   "learningCancelAppointment": "取消预约",
-  "learningActionSucceeded": "操作成功",
   "learningUpcoming": "未开始",
   "learningPending": "待签到",
   "learningSignedIn": "已签到",
-  "learningMissed": "未签到",
-  "learningCancelled": "已取消",
-  "learningCompleted": "已完成",
+  "learningMissed": "未按时签到",
+  "learningCancelled": "预约已取消",
+  "learningCompleted": "预约已结束",
   "learningUnknown": "未知状态",
-  "learningAppointmentTitle": "{floor} 层 {seat}",
-  "@learningAppointmentTitle": {"placeholders": {"floor": {"type": "String"}, "seat": {"type": "String"}}},
-  "learningNoAppointments": "暂无预约记录",
+  "learningNoAppointments": "暂无预约",
   "learningLoadMore": "加载更多",
   "learningScanSignIn": "扫码签到",
-  "learningScannerUnsupported": "此平台暂不支持相机扫码，请使用 Android、iOS 或 macOS 设备扫描现场二维码签到。",
-  "learningCameraError": "无法使用相机，请检查系统相机权限后重新打开扫码页面。",
-  "learningInvalidQr": "二维码无效或已过期，请扫描现场最新二维码。",
-  "learningScanHint": "请扫描学习中心现场签到二维码",
+  "learningScannerUnsupported": "现场扫码签到需使用 Android、iOS 或 macOS 设备",
+  "learningCameraError": "无法使用相机。请检查相机权限后重新打开扫码页",
+  "learningInvalidQr": "二维码无效或已过期，请扫描现场最新的签到码",
+  "learningScanHint": "现场二维码约 1 分钟有效，扫码后自动签到",
   "courseReminderTitle": "明日课程提醒",
   "courseReminderDescription": "提醒明天的第一节课，无课时也会通知",
   "courseReminderUnknown": "暂时无法确认明天的课程，请打开应用刷新课表和校历。",
@@ -1039,7 +1025,7 @@
   "pastPapers": "历年卷",
   "pastPapersDescription": "从西二在线获取历年试卷目录与下载链接",
   "campusServices": "校园服务",
-  "campusServicesDescription": "按需打开学校官方服务；需要登录的服务复用统一身份认证。",
+  "campusServicesDescription": "查找学校服务、场馆预约和办事入口",
   "campusDormRepair": "公寓报修",
   "campusReservations": "综合预约",
   "campusLibraryReservation": "图书馆预约",
@@ -1101,8 +1087,8 @@
   "webdavCancel": "取消",
   "webdavConfirm": "覆盖远端备份",
   "cultivatePlan": "培养计划",
-  "cultivatePlanDescription": "按年级、学院和专业查找教务处培养方案",
-  "selectPlanManually": "在教务处手动选择培养计划",
+  "cultivatePlanDescription": "按年级和专业查看培养方案",
+  "selectPlanManually": "手动选择培养计划",
   "studentCardServices": "学生证与附卡",
   "replaceStudentCard": "补办学生证",
   "replaceSupplementaryCard": "补办附卡",
@@ -1110,25 +1096,22 @@
   "graduationProject": "毕业设计（论文）",
   "papersHidden": "历年卷入口已隐藏",
   "papersSearch": "搜索当前目录",
-  "papersRoot": "试卷根目录",
-  "papersParent": "返回上一级目录",
-  "papersEmpty": "当前目录没有匹配的试卷或文件夹",
+  "papersEmpty": "此目录为空",
   "papersOpenDescription": "在浏览器查看或下载试卷，也可复制下载链接。",
   "papersOpenFailed": "无法打开浏览器，请复制链接后手动打开",
   "utilityPayment": "水电缴费",
-  "utilityDescription": "选择校区后跳转建行 App 查询和缴纳宿舍水电费。",
-  "utilityMobileRequired": "宿舍水电缴费需要手机上的中国建设银行 App，请在 Android 或 iPhone 上使用此功能。",
+  "utilityDescription": "选择校区，在建行 App 查询和缴纳宿舍水电费",
+  "utilityMobileRequired": "请在 Android 手机或 iPhone 上使用中国建设银行 App 缴纳宿舍水电费",
   "utilityCampusQishan": "旗山校区",
   "utilityCampusTongpan": "铜盘校区",
   "utilityCampusJinjiang": "晋江校区",
   "utilityCampusYishan": "怡山校区",
-  "utilityOpenFailed": "无法打开建设银行 App",
-  "utilityInstallDescription": "请安装建行 App，或复制缴费链接后重试。",
+  "utilityOpenFailed": "无法打开建行 App",
   "utilityClose": "关闭",
   "utilityCopyLink": "复制缴费链接",
   "utilityCopied": "缴费链接已复制",
   "utilityInstall": "下载建行 App",
-  "utilityDownloadFailed": "无法打开下载页面，请前往应用商店搜索中国建设银行",
+  "utilityDownloadFailed": "无法打开下载页，请在应用商店搜索“中国建设银行”",
   "reminderXiaomiNotice": "小米系统可能拦截提醒",
   "reminderXiaomiDescription": "MIUI 和 HyperOS 可能限制后台通知，导致早课提醒无法送达",
   "gradesSummaryTitle": "学期汇总",
@@ -1137,119 +1120,119 @@
   "gradesSummaryEstimatedGpa": "估算 GPA",
   "gradesSummaryMissingValue": "缺失",
   "gradesSummaryNoGpa": "无适用课程",
-  "gradesSummaryIncompleteGpa": "部分课程的学分或绩点缺失，暂无法估算。",
-  "gradesSummaryIncompleteCredits": "部分课程学分缺失，总修学分仅统计已知值。",
-  "gradesSummaryGpaNote": "按课程学分加权，仅供参考，以教务处为准。",
-  "gradesSummaryRules": "已出分的补考替代原记录，同一课程不重复计学分；不计绩点类别、二专业和两级制课程不参与 GPA。",
+  "gradesSummaryIncompleteGpa": "缺少学分或绩点，无法估算 GPA",
+  "gradesSummaryIncompleteCredits": "部分课程缺少学分，总修学分只计已知值",
+  "gradesSummaryGpaNote": "按学分加权，仅供参考，以教务处为准",
+  "gradesSummaryRules": "补考出分后替代原成绩，学分只计一次。GPA 不含二专业、两级制和其他不计绩点课程",
   "gradesMissingGpa": "绩点缺失",
   "campusServicesLife": "生活与住宿",
   "campusServicesBookings": "空间与预约",
   "campusServicesGrowth": "学习与活动",
   "campusServicesOffice": "信息与办事",
   "campusServicesNetwork": "地图与校园网",
-  "campusDormRepairDescription": "提交公寓设施报修，查看维修进度。",
-  "campusReservationsDescription": "进入学校综合预约平台办理预约。",
-  "campusLibraryReservationDescription": "查询并预约图书馆座位。",
-  "campusLostAndFoundDescription": "发布和查找校园失物招领信息。",
-  "campusAttendanceDescription": "进入晚点名平台完成签到。",
-  "campusElectricBikeDescription": "办理校园电动车相关管理业务。",
-  "campusYibanDescription": "进入校本化易班校园服务。",
+  "campusDormRepairDescription": "提交报修，查看维修进度",
+  "campusReservationsDescription": "通过校级平台预约",
+  "campusLibraryReservationDescription": "查询和预约座位",
+  "campusLostAndFoundDescription": "发布或查找失物信息",
+  "campusAttendanceDescription": "完成晚点名签到",
+  "campusElectricBikeDescription": "办理校内电动车业务",
+  "campusYibanDescription": "使用易班校园服务",
   "campusMailbox": "福大邮箱",
-  "campusMailboxDescription": "开通和使用学校提供的电子邮箱。",
+  "campusMailboxDescription": "开通和使用学校邮箱",
   "campusQuickResponse": "马上就办",
-  "campusQuickResponseDescription": "提交校园诉求和意见建议。",
+  "campusQuickResponseDescription": "提交校园诉求和建议",
   "campusTrustedDocuments": "可信电子文档",
-  "campusTrustedDocumentsDescription": "进入学校可信电子文档系统办理业务。",
+  "campusTrustedDocumentsDescription": "办理可信电子文档业务",
   "campusOfficialNotices": "通知文件系统",
-  "campusOfficialNoticesDescription": "浏览学校发布的通知和文件。",
+  "campusOfficialNoticesDescription": "查阅学校通知和文件",
   "campusYouthLeague": "团委管理服务",
-  "campusYouthLeagueDescription": "进入团委管理服务平台办理团务。",
+  "campusYouthLeagueDescription": "办理团务",
   "campusStudentAffairs": "一站式智慧学工",
-  "campusStudentAffairsDescription": "办理学生事务并查看学工服务。",
+  "campusStudentAffairsDescription": "办理学生事务",
   "campusLectureReports": "讲座报告",
-  "campusLectureReportsDescription": "查看学校公开发布的讲座与报告。",
+  "campusLectureReportsDescription": "查看公开讲座和报告",
   "campusCertifications": "考证信息",
-  "campusCertificationsDescription": "查询校园考证和资格考试信息。",
+  "campusCertificationsDescription": "查询资格考试信息",
   "campusElectricBikeRegistration": "电动车登记",
-  "campusElectricBikeRegistrationDescription": "进入学校电动车登记系统。",
+  "campusElectricBikeRegistrationDescription": "登记校内使用的电动车",
   "campusUnifiedPayment": "统一支付",
-  "campusUnifiedPaymentDescription": "进入学校统一支付平台办理缴费。",
+  "campusUnifiedPaymentDescription": "缴纳学校费用",
   "campusCardServices": "一卡通服务",
-  "campusCardServicesDescription": "进入学校一卡通服务平台。",
+  "campusCardServicesDescription": "办理校园卡业务",
   "campusForms": "一表通",
-  "campusFormsDescription": "进入学校一表通平台填报表单。",
+  "campusFormsDescription": "填报学校表单",
   "campusResume": "个人简历",
-  "campusResumeDescription": "查看和维护校园服务中的个人简历。",
+  "campusResumeDescription": "查看和编辑简历",
   "campusVenueReservation": "场地预约",
-  "campusVenueReservationDescription": "查询和预约学校开放的场地。",
+  "campusVenueReservationDescription": "查找和预约开放场地",
   "campusNewStudentServices": "迎新服务",
-  "campusNewStudentServicesDescription": "查看新生报到及迎新办理事项。",
+  "campusNewStudentServicesDescription": "查看新生报到事项",
   "campusIdentityVerification": "实名身份核验",
-  "campusIdentityVerificationDescription": "进入学校实名身份核验服务。",
+  "campusIdentityVerificationDescription": "核验本人身份",
   "campusMap": "校园地图",
-  "campusMapDescription": "查看校园地图并查找校内地点。",
+  "campusMapDescription": "查找校内地点",
   "campusActivities": "校园活动",
-  "campusActivitiesDescription": "浏览校园活动并查看活动详情。",
+  "campusActivitiesDescription": "查看活动详情",
   "campusSavedActivities": "校园活动收藏",
-  "campusSavedActivitiesDescription": "查看已收藏的校园活动。",
+  "campusSavedActivitiesDescription": "查看已收藏的活动",
   "campusNetworkRepair": "校园网报修",
-  "campusNetworkRepairDescription": "提交校园网络故障报修。",
+  "campusNetworkRepairDescription": "报告网络故障",
   "campusNetworkGuide": "校园网接入指南",
-  "campusNetworkGuideDescription": "查看校园网络接入说明。",
+  "campusNetworkGuideDescription": "查看联网步骤",
   "campusReturnReservation": "集体返校预约",
-  "campusReturnReservationDescription": "办理集体返校相关预约。",
+  "campusReturnReservationDescription": "预约集体返校",
   "campusPartyTraining": "党员培训",
-  "campusPartyTrainingDescription": "进入学校党员培训平台学习。",
+  "campusPartyTrainingDescription": "参加线上培训",
   "campusAccommodation": "住宿服务申请",
-  "campusAccommodationDescription": "提交住宿服务相关申请。",
+  "campusAccommodationDescription": "提交住宿申请",
   "jobFairTitle": "招聘会／宣讲会",
-  "jobFairDescription": "查看学校发布的招聘活动，时间均为北京时间。",
+  "jobFairDescription": "学校发布的招聘活动均按北京时间显示",
   "jobFairPreviousMonth": "上个月",
   "jobFairNextMonth": "下个月",
   "jobFairCurrentMonth": "回到本月",
   "jobFairSelectMonth": "选择月份",
   "jobFairUpcoming": "未开始",
-  "jobFairPast": "往期活动",
+  "jobFairPast": "往期",
   "jobFairRecruitment": "招聘会",
   "jobFairKeynote": "宣讲会",
-  "jobFairNoEvents": "本月暂无招聘会或宣讲会",
-  "jobFairUnknownTitle": "未公布活动名称",
+  "jobFairNoEvents": "该月暂无招聘活动",
+  "jobFairUnknownTitle": "活动名称待公布",
   "jobFairUnknownPlace": "地点待公布",
-  "jobFairLoadFailed": "招聘活动加载失败，请重试。",
-  "jobFairRefreshFailed": "刷新失败，仍显示上次加载的活动。",
-  "jobFairInvalidDetails": "该活动的官方详情地址无效。",
-  "jobFairShowingPreviousMonth": "月份加载失败，仍显示上次成功加载的月份。",
-  "jobFairPartialData": "部分活动格式异常，已略过，请以官方公告为准。",
-  "lecturesDescription": "报名嘉锡讲坛，查看出勤情况和学分",
+  "jobFairLoadFailed": "无法加载招聘活动",
+  "jobFairRefreshFailed": "刷新失败，仍显示上次的活动",
+  "jobFairInvalidDetails": "活动详情链接无效",
+  "jobFairShowingPreviousMonth": "所选月份加载失败，仍显示上次查看的月份",
+  "jobFairPartialData": "部分活动无法显示，请以学校公告为准",
+  "lecturesDescription": "报名讲座，查看出勤和学分",
   "lectureListTab": "讲座列表",
   "lectureCreditsTab": "讲座学分",
   "lectureEarnedCredits": "已获学分",
   "lectureCreditRules": "学分认定方式",
   "lectureNoCreditRecords": "暂无讲座学分记录",
-  "lectureCreditsUnavailable": "未能读取学分记录，可在教务原网页查看",
-  "lecturesEmpty": "暂无已报名讲座",
-  "lecturesOpenOfficial": "打开教务原网页",
+  "lectureCreditsUnavailable": "无法加载学分记录",
+  "lecturesEmpty": "暂无报名记录",
+  "lecturesOpenOfficial": "打开教务系统",
   "lecturesAvailable": "讲座报名",
-  "lecturesAvailableEmpty": "暂无开放报名的讲座",
-  "lecturesRegistered": "已报名讲座",
+  "lecturesAvailableEmpty": "暂无可报名的讲座",
+  "lecturesRegistered": "已报名",
   "lectureRegister": "报名",
-  "lectureRegisterConfirm": "确认报名这场讲座？",
+  "lectureRegisterConfirm": "报名这场讲座？",
   "lectureRegisterSuccess": "报名成功",
   "lectureCancel": "取消报名",
-  "lectureCancelConfirm": "确认取消报名这场讲座？",
+  "lectureCancelConfirm": "取消这场讲座的报名？",
   "lectureCancelSuccess": "已取消报名",
-  "lectureRegistrationUnavailable": "当前不可报名",
+  "lectureRegistrationUnavailable": "暂不可报名",
   "lectureRegistrationTime": "报名时间",
   "lectureRemainingSeats": "剩余名额",
   "lectureCategory": "类别",
   "lectureIssueNumber": "期数",
   "lectureSpeaker": "主讲人",
-  "lectureDateTime": "时间（北京）",
+  "lectureDateTime": "北京时间",
   "lectureLocation": "地点",
   "lectureAttendance": "出勤情况",
   "lectureUnknown": "待公布",
   "lectureUntitled": "未命名讲座",
-  "papersDownloadDescription": "下载到应用目录后，可打开或分享文件。",
+  "papersDownloadDescription": "保存到“已下载试卷”",
   "papersDownloadLocal": "下载到本地",
   "papersDownloadPreparing": "正在获取下载地址",
   "papersDownloading": "正在下载",
@@ -1263,8 +1246,8 @@
   "papersShareFile": "分享文件",
   "papersOpenFolder": "打开所在文件夹",
   "papersCopyLocalPath": "复制本地路径",
-  "papersLocalOpenFailed": "无法打开文件，可分享文件或在浏览器中打开",
-  "papersShareFailed": "此设备无法分享该文件，可复制本地路径或在浏览器中打开",
+  "papersLocalOpenFailed": "无法打开此文件",
+  "papersShareFailed": "无法分享此文件",
   "papersByteUnit": "B",
   "papersKibibyteUnit": "KiB",
   "papersMebibyteUnit": "MiB",
@@ -1392,7 +1375,7 @@
   "calendarExportSaved": "日历文件已导出",
   "academicChanges": "学业动态",
   "academicChangesSubtitle": "查看课表、成绩和考试变化",
-  "academicChangesDescription": "显示首次查询后的最近 100 条变化，点击记录标为已读",
+  "academicChangesDescription": "首次查询后保留最近 100 条动态。选择记录可标为已读",
   "academicChangesEmpty": "暂无变化记录",
   "academicChangeCourseAdded": "新增课程",
   "academicChangeCourseChanged": "课程安排变更",
@@ -1473,27 +1456,26 @@
   "themeNameRequired": "主题名称需为 1 至 80 个字符",
   "themeColorInvalid": "输入 6 位或 8 位十六进制数",
   "themeImageHelp": "分别设置浅色和深色背景图片",
-  "academicChangeDetectedAt": "发现时间（北京时间）：{time}",
+  "academicChangeDetectedAt": "发现于 {time}（北京时间）",
   "@academicChangeDetectedAt": {"placeholders": {"time": {"type": "String"}}},
   "classroomUsage": "教室全天占用",
-  "classroomUsageSubtitle": "查看教室全天空闲与占用节次",
-  "usageFilters": "查询条件",
+  "classroomUsageSubtitle": "按节次查看教室占用情况",
   "usageCampus": "校区",
   "usageBuilding": "教学楼",
-  "usageLegend": "数字为节次，带圆点表示占用；展开查看详情",
+  "usageLegend": "数字为节次，圆点表示占用。展开查看详情",
   "usagePeriod": "节次",
   "usageOccupied": "占用",
   "usageFree": "空闲",
-  "usageAllFree": "当天暂无占用安排",
+  "usageAllFree": "全天无占用安排",
   "downloadLibrary": "已下载试卷",
   "downloadLibrarySubtitle": "管理本地试卷、离线打开与分享",
-  "downloadSearch": "搜索已下载试卷",
+  "downloadSearch": "搜索文件名",
   "downloadEmpty": "暂无已下载试卷",
   "downloadDelete": "删除文件",
-  "downloadDeletePrompt": "删除本机文件后，可从历年卷重新下载",
+  "downloadDeletePrompt": "将删除本机文件，可从“历年卷”重新下载",
   "downloadCopyPath": "复制文件路径",
   "downloadPathCopied": "已复制文件路径",
-  "downloadActionFailed": "文件操作失败",
+  "downloadActionFailed": "操作失败，请重试",
   "courseLiveUpdates": "实况通知",
   "courseLiveUpdatesSubtitle": "课程进度、下节课与时段结束提醒",
   "courseLiveUpdatesDescription": "上课时显示进度，课间显示下一节课",

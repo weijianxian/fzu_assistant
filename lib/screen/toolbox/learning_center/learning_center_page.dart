@@ -50,7 +50,6 @@ class LearningCenterPage extends HookWidget {
                   ChevronListTile(
                     leading: const Icon(Icons.event_seat_outlined),
                     title: Text(l10n.learningReserve),
-                    subtitle: Text(l10n.learningReserveSubtitle),
                     onTap: () async {
                       await context.pushNamed(AppRoutes.learningSeats);
                       if (context.mounted) await session.refresh();

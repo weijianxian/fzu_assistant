@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/service/api/sso_service.dart';
@@ -32,24 +33,24 @@ Future<void> showLearningSeatGuide(BuildContext context) => showDialog<void>(
 );
 
 Future<bool> confirmLearningAction(
-  BuildContext context,
-  String title,
-  String detail,
-) async {
-  final l10n = AppLocalizations.of(context)!;
+  BuildContext context, {
+  required String seat,
+  required String period,
+  required String action,
+}) async {
   return await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(title),
-          content: Text(detail),
+          title: Text(seat),
+          content: Text(period),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.learningCancel),
+              child: Text(MaterialLocalizations.of(context).backButtonTooltip),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.learningConfirm),
+              child: Text(action),
             ),
           ],
         ),
@@ -59,15 +60,15 @@ Future<bool> confirmLearningAction(
 
 Future<void> showLearningError(BuildContext context, Object error) async {
   if (!context.mounted) return;
+  final l10n = AppLocalizations.of(context)!;
   if (error is SsoLoginRequired) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.ssoSessionExpired)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.ssoSessionExpired)));
     await context.pushNamed(AppRoutes.ssoLogin);
     return;
   }
   ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(error.toString())));
+      .showSnackBar(SnackBar(content: Text(userErrorMessage(error, l10n))));
 }
 
 class LearningLoginPrompt extends StatelessWidget {

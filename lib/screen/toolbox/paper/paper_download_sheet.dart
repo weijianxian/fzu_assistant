@@ -201,7 +201,11 @@ class PaperDownloadSheet extends HookWidget {
           if (!opened && usable()) actionError.value = l10n.papersOpenFailed;
         }
       } catch (_) {
-        if (usable()) actionError.value = l10n.papersOpenFailed;
+        if (usable()) {
+          actionError.value = copy
+              ? l10n.downloadActionFailed
+              : l10n.papersOpenFailed;
+        }
       } finally {
         if (identical(token.value, actionToken)) token.value = null;
         if (usable()) actionBusy.value = false;
@@ -254,11 +258,13 @@ class PaperDownloadSheet extends HookWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(name, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
-          AppInfoCard(
-            margin: EdgeInsets.zero,
-            title: Text(l10n.papersDownloadDescription),
-          ),
+          if (stage.value == _DownloadStage.ready) ...[
+            const SizedBox(height: 12),
+            AppInfoCard(
+              margin: EdgeInsets.zero,
+              title: Text(l10n.papersDownloadDescription),
+            ),
+          ],
           if (status != null) ...[
             const SizedBox(height: 24),
             Text(
@@ -370,7 +376,7 @@ class PaperDownloadSheet extends HookWidget {
                           Uri.directory(file.file.parent.path),
                           mode: LaunchMode.externalApplication,
                         ),
-                        l10n.papersLocalOpenFailed,
+                        l10n.downloadActionFailed,
                       ),
                 icon: const Icon(Icons.folder_open_outlined),
                 label: Text(l10n.papersOpenFolder),
@@ -384,12 +390,12 @@ class PaperDownloadSheet extends HookWidget {
                           ClipboardData(text: file.file.path),
                         );
                         if (context.mounted && usable()) {
-                          ScaffoldMessenger.of(
-                            context,
-                          ).showSnackBar(SnackBar(content: Text(l10n.copied)));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.downloadPathCopied)),
+                          );
                         }
                         return true;
-                      }, l10n.papersLocalOpenFailed),
+                      }, l10n.downloadActionFailed),
                 icon: const Icon(Icons.copy_outlined),
                 label: Text(l10n.papersCopyLocalPath),
               ),

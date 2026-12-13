@@ -227,6 +227,21 @@ void main() {
       await search('CET-6');
       await openResult('统考成绩');
       expect(opened!.name, AppRoutes.unifiedExam);
+      final l10n = AppLocalizations.of(tester.element(input))!;
+      await search('网络故障');
+      await openResult(l10n.campusNetworkRepair);
+      expect(
+        (opened!.arguments as WebViewArgs).url,
+        CampusService.networkRepair.url,
+      );
+      for (final query in ['一键评议', 'one-key evaluation']) {
+        await search(query);
+        await openResult(l10n.evaluation);
+        expect(opened!.name, AppRoutes.evaluation);
+      }
+      await search('office notices');
+      await openResult(l10n.officeNotice);
+      expect(opened!.name, AppRoutes.notice);
       await search('  Library  预约 ');
       await openResult('图书馆预约');
       final library = opened!.arguments as WebViewArgs;
@@ -264,7 +279,6 @@ void main() {
         (opened!.arguments as AcademicReadableArgs).path,
         'glsq/hksq/hkapplication.aspx',
       );
-      final l10n = AppLocalizations.of(tester.element(input))!;
       final openedPaths = <String>[];
       for (final section in academicShortcutSections(l10n)) {
         for (final (title, path) in section.$2) {
@@ -300,11 +314,11 @@ void main() {
       await openResult('教材评议');
       expect(opened!.name, AppRoutes.textbookEvaluation);
       await search('历年卷');
-      expect(find.text('没有找到匹配的工具或服务'), findsOneWidget);
+      expect(find.text(l10n.toolboxSearchEmpty), findsOneWidget);
       await search('past papers');
-      expect(find.text('没有找到匹配的工具或服务'), findsOneWidget);
+      expect(find.text(l10n.toolboxSearchEmpty), findsOneWidget);
       await search('真题');
-      expect(find.text('没有找到匹配的工具或服务'), findsOneWidget);
+      expect(find.text(l10n.toolboxSearchEmpty), findsOneWidget);
       settings.papersAccess.value = FeatureAccess.tip;
       await tester.pumpAndSettle();
       expect(find.widgetWithText(ListTile, '历年卷'), findsOneWidget);

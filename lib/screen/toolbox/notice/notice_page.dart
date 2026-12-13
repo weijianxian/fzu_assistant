@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/notice.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
@@ -38,7 +39,7 @@ class NoticePage extends HookWidget {
       } catch (e) {
         if (!context.mounted) return;
         failedPage.value = p;
-        error.value = e.toString();
+        error.value = userErrorMessage(e, l10n);
       }
       if (context.mounted) loading.value = false;
     }
@@ -93,45 +94,45 @@ class NoticePage extends HookWidget {
               ],
             ),
           ),
-          // 分页控件
-          AppBottomBar(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const AppDivider(height: 1),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        tooltip: MaterialLocalizations.of(context)
-                            .previousPageTooltip,
-                        onPressed: currentPage.value > 1 && !loading.value
-                            ? () => load(currentPage.value - 1)
-                            : null,
-                        icon: const Icon(Icons.chevron_left),
-                      ),
-                      Text(
-                        '${currentPage.value} / ${totalPages.value}',
-                        style: const TextStyle(fontSize: 14),
-                      ),
-                      IconButton(
-                        tooltip: MaterialLocalizations.of(context)
-                            .nextPageTooltip,
-                        onPressed:
-                            currentPage.value < totalPages.value &&
-                                !loading.value
-                            ? () => load(currentPage.value + 1)
-                            : null,
-                        icon: const Icon(Icons.chevron_right),
-                      ),
-                    ],
+          if (totalPages.value > 1)
+            AppBottomBar(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AppDivider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton(
+                          tooltip: MaterialLocalizations.of(context)
+                              .previousPageTooltip,
+                          onPressed: currentPage.value > 1 && !loading.value
+                              ? () => load(currentPage.value - 1)
+                              : null,
+                          icon: const Icon(Icons.chevron_left),
+                        ),
+                        Text(
+                          '${currentPage.value} / ${totalPages.value}',
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                        IconButton(
+                          tooltip: MaterialLocalizations.of(context)
+                              .nextPageTooltip,
+                          onPressed:
+                              currentPage.value < totalPages.value &&
+                                  !loading.value
+                              ? () => load(currentPage.value + 1)
+                              : null,
+                          icon: const Icon(Icons.chevron_right),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

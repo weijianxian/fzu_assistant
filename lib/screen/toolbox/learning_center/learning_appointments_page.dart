@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/learning_center.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/screen/toolbox/learning_center/learning_center_widgets.dart';
 import 'package:fzu_assistant/service/api/learning_center_service.dart';
+import 'package:fzu_assistant/service/api/sso_service.dart'
+    show SsoLoginRequired;
 
 class LearningAppointmentsPage extends HookWidget {
   const LearningAppointmentsPage({super.key});
@@ -19,29 +22,42 @@ class LearningAppointmentsPage extends HookWidget {
     final loading = useState(false);
     final acting = useState(false);
     final more = useState(true);
-    final error = useState<String?>(null);
+    final error = useState<({int page, String message})?>(null);
+    final confirmed = useState(<String, LearningAppointmentStatus>{});
     final updatedAt = useState<DateTime?>(null);
     final now = useState(DateTime.now());
     final api = LearningCenterService.instance;
 
-    Future<void> fetch({bool refresh = true}) async {
+    Future<void> fetch([int next = 1]) async {
       if (loading.value) return;
       loading.value = true;
       error.value = null;
-      final next = refresh ? 1 : page.value + 1;
       try {
         final result = await api.appointments(page: next);
         if (!context.mounted) return;
-        records.value = (refresh ? result : [...records.value, ...result])
+        final fetchedAt = DateTime.now();
+        // Keep a confirmed action locked until the list reflects it.
+        final pending = {...confirmed.value};
+        for (final item in result) {
+          if (!pending.containsKey(item.id)) continue;
+          final status = item.statusAt(fetchedAt);
+          if (status == pending[item.id] ||
+              status == LearningAppointmentStatus.cancelled ||
+              status == LearningAppointmentStatus.completed) {
+            pending.remove(item.id);
+          }
+        }
+        confirmed.value = pending;
+        records.value = (next == 1 ? result : [...records.value, ...result])
           ..sort(LearningAppointment.compareNewestFirst);
         page.value = next;
         more.value = result.length == 30;
-        updatedAt.value = DateTime.now();
-        now.value = DateTime.now();
+        updatedAt.value = fetchedAt;
+        now.value = fetchedAt;
       } catch (e) {
         if (context.mounted) {
-          error.value = e.toString();
-          await showLearningError(context, e);
+          error.value = (page: next, message: userErrorMessage(e, l10n));
+          if (e is SsoLoginRequired) await showLearningError(context, e);
         }
       } finally {
         if (context.mounted) loading.value = false;
@@ -60,35 +76,59 @@ class LearningAppointmentsPage extends HookWidget {
       LearningAppointment appointment,
       LearningAppointmentStatus status,
     ) async {
-      if (acting.value || loading.value) return;
+      if (acting.value ||
+          loading.value ||
+          confirmed.value.containsKey(appointment.id)) {
+        return;
+      }
       acting.value = true;
       try {
         if (status == LearningAppointmentStatus.pending) {
-          await context.pushNamed(
+          final signedIn = await context.pushNamed(
             AppRoutes.learningScanner,
             arguments: LearningScannerArgs(appointmentId: appointment.id),
           );
+          if (context.mounted && signedIn == true) {
+            confirmed.value = {
+              ...confirmed.value,
+              appointment.id: LearningAppointmentStatus.signedIn,
+            };
+          }
         } else {
-          final label = status == LearningAppointmentStatus.signedIn
-              ? l10n.learningSignOut
-              : l10n.learningCancelAppointment;
+          final checkingOut = status == LearningAppointmentStatus.signedIn;
           if (!await confirmLearningAction(
             context,
-            label,
-            '${l10n.learningSeatLabel(appointment.floor, appointment.seatName)}\n${appointment.date} ${appointment.beginTime}–${appointment.endTime}',
+            seat: l10n.learningSeatLabel(
+              appointment.floor,
+              appointment.seatName.padLeft(3, '0'),
+            ),
+            period:
+                '${appointment.date} ${appointment.beginTime}–${appointment.endTime}',
+            action: checkingOut
+                ? l10n.learningSignOut
+                : l10n.learningCancelAppointment,
           )) {
             return;
           }
-          if (status == LearningAppointmentStatus.signedIn) {
+          if (checkingOut) {
             await api.signOut(appointment.id);
           } else {
             await api.cancel(appointment.id);
           }
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.learningActionSucceeded)),
-            );
-          }
+          if (!context.mounted) return;
+          confirmed.value = {
+            ...confirmed.value,
+            appointment.id: checkingOut
+                ? LearningAppointmentStatus.completed
+                : LearningAppointmentStatus.cancelled,
+          };
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                checkingOut ? l10n.learningCompleted : l10n.learningCancelled,
+              ),
+            ),
+          );
           await Future<void>.delayed(const Duration(seconds: 1));
         }
         if (context.mounted) await fetch();
@@ -109,6 +149,8 @@ class LearningAppointmentsPage extends HookWidget {
       LearningAppointmentStatus.unknown => l10n.learningUnknown,
     };
 
+    final failure = error.value;
+    final loadMoreFailed = failure != null && failure.page > 1;
     return AppScaffold(
       appBar: AppBar(
         title: Text(l10n.learningAppointments),
@@ -127,32 +169,14 @@ class LearningAppointmentsPage extends HookWidget {
       ),
       body: ToolPageWrapper(
         loading: loading.value && records.value.isEmpty,
+        error: loadMoreFailed ? null : failure?.message,
+        hasData: records.value.isNotEmpty,
         emptyText: l10n.learningNoAppointments,
-        onRefresh: () => fetch(),
+        onRefresh: () async {
+          if (!acting.value) await fetch();
+        },
         refreshTime: updatedAt.value,
         slivers: [
-          if (error.value != null)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Text(error.value!),
-                    TextButton(
-                      onPressed: loading.value ? null : fetch,
-                      child: Text(l10n.retry),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          if (records.value.isEmpty && !loading.value)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(l10n.learningNoAppointments),
-              ),
-            ),
           if (acting.value || (loading.value && records.value.isNotEmpty))
             const SliverToBoxAdapter(child: LinearProgressIndicator()),
           MasonrySliverGrid.grouped(
@@ -161,6 +185,7 @@ class LearningAppointmentsPage extends HookWidget {
             itemBuilder: (context, index) {
               final item = records.value[index];
               final status = item.statusAt(now.value);
+              final confirmedStatus = confirmed.value[item.id];
               final action = switch (status) {
                 LearningAppointmentStatus.upcoming =>
                   l10n.learningCancelAppointment,
@@ -178,7 +203,7 @@ class LearningAppointmentsPage extends HookWidget {
                   children: [
                     Text.rich(
                       TextSpan(
-                        text: l10n.learningAppointmentTitle(
+                        text: l10n.learningSeatLabel(
                           item.floor,
                           item.seatName.padLeft(3, '0'),
                         ),
@@ -203,13 +228,16 @@ class LearningAppointmentsPage extends HookWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      statusText(status),
+                      statusText(confirmedStatus ?? status),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     if (action != null) ...[
                       const SizedBox(height: 8),
                       FilledButton(
-                        onPressed: acting.value || loading.value
+                        onPressed:
+                            acting.value ||
+                                loading.value ||
+                                confirmedStatus != null
                             ? null
                             : () => act(item, status),
                         child: Text(action),
@@ -220,12 +248,28 @@ class LearningAppointmentsPage extends HookWidget {
               );
             },
           ),
-          if (more.value && records.value.isNotEmpty)
+          if (loadMoreFailed)
+            SliverToBoxAdapter(
+              child: ListTile(
+                leading: const Icon(Icons.error_outline),
+                title: Semantics(
+                  liveRegion: true,
+                  child: Text(failure.message),
+                ),
+                trailing: TextButton(
+                  onPressed: loading.value || acting.value
+                      ? null
+                      : () => fetch(failure.page),
+                  child: Text(l10n.retry),
+                ),
+              ),
+            )
+          else if (more.value && records.value.isNotEmpty)
             SliverToBoxAdapter(
               child: TextButton(
                 onPressed: loading.value || acting.value
                     ? null
-                    : () => fetch(refresh: false),
+                    : () => fetch(page.value + 1),
                 child: Text(l10n.learningLoadMore),
               ),
             ),
