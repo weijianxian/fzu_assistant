@@ -264,11 +264,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountSignedOut => '未登录';
 
   @override
-  String get accountSsoDescription => '管理统一认证、一码通和学习中心的登录状态';
+  String get accountSsoDescription => '已登录';
 
   @override
   String get accountAcademicLogoutDescription =>
-      '退出教务处，并清除当前账号的统一认证、一码通和学习中心登录状态。';
+      '将从本机移除当前账号的登录凭据、教务缓存和统一认证会话，保留自定义课程和隐藏记录。';
+
+  @override
+  String get accountAdd => '添加账号';
+
+  @override
+  String get accountSwitch => '切换账号';
+
+  @override
+  String get accountSaved => '已保存的账号';
+
+  @override
+  String get accountRemove => '移除账号';
+
+  @override
+  String accountRemoveLabel(String account) {
+    return '移除账号 $account';
+  }
+
+  @override
+  String accountRemoveDescription(String account) {
+    return '移除 $account 的本机登录凭据、教务缓存和统一认证会话？自定义课程和隐藏记录会保留。';
+  }
+
+  @override
+  String get accountLoginRequired => '请重新登录此账号';
+
+  @override
+  String get accountSwitching => '正在切换账号';
 
   @override
   String get campusSwipeHint => '上下滑动切换消费码和入馆码';
@@ -338,6 +366,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get password => '密码';
 
   @override
+  String get showPassword => '显示密码';
+
+  @override
+  String get hidePassword => '隐藏密码';
+
+  @override
   String get captcha => '验证码';
 
   @override
@@ -350,9 +384,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginValidationError => '请输入学号、密码和验证码';
 
   @override
-  String captchaFetchFailed(String error) {
-    return '获取验证码失败: $error';
-  }
+  String get captchaFetchFailed => '验证码加载失败，请点击获取验证码重试';
 
   @override
   String weekN(int week) {

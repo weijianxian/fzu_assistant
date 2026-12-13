@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/model/calendar.dart';
 import 'package:fzu_assistant/model/calendar_sync.dart';
@@ -44,7 +45,7 @@ void main() {
     accepted = true;
     valid = true;
     SharedPreferences.setMockInitialValues({
-      SpKeys.cacheCoursesMap: jsonEncode({
+      AccountCache('account-private').courses: jsonEncode({
         '202601': {'courses': [], 'updatedAt': 1},
         '202501': {'courses': []},
       }),
@@ -61,6 +62,12 @@ void main() {
       if (call.method == 'commit') {
         commit = Map<String, dynamic>.from(call.arguments as Map);
         return accepted;
+      }
+      if (call.method == 'readLiveUpdateSnapshot' && accepted) {
+        return {
+          'generation': commit?['generation'],
+          'snapshot': commit?['snapshot'],
+        };
       }
       return null;
     });
@@ -266,19 +273,26 @@ void main() {
       expect(ok, isTrue);
       expect(commit!['baseline'], {'flutter.cache_courses_map': 'captured'});
       final writes = commit!['writes'] as Map;
-      final courses =
-          jsonDecode(writes[SpKeys.cacheCoursesMap] as String) as Map;
+      final courses = jsonDecode(
+        writes[AccountCache('account-private').courses] as String,
+      ) as Map;
       expect(courses.keys, containsAll(['202501', '202601']));
       expect(courses['202601']['updatedAt'], now.millisecondsSinceEpoch);
       final snapshot = commit!['snapshot'] as String;
       expect(snapshot, contains('算法设计'));
       expect(snapshot, isNot(contains('account-private')));
       expect(snapshot, isNot(contains('teacher')));
+      // No launcher widget, Live Updates toggle or foreground reload is needed
+      // to read the Thursday night commit for Friday's first class.
+      final reminder = await CourseReminderService.reminderForAlarm(now);
+      expect(reminder?.body, contains('8:20'));
+      expect(reminder?.body, contains('算法设计'));
+      expect(reminder?.body, contains('西3-101'));
       // The worker does not mutate the shared cache before native acceptance.
       expect(
         jsonDecode(
           (await SharedPreferences.getInstance()).getString(
-            SpKeys.cacheCoursesMap,
+            AccountCache('account-private').courses,
           )!,
         )['202601']['updatedAt'],
         1,
@@ -296,7 +310,9 @@ void main() {
     expect(commit, isNull);
     expect(calls.map((c) => c.method), ['prepare', 'markFailed']);
     expect(
-      (await SharedPreferences.getInstance()).getString(SpKeys.cacheCoursesMap),
+      (await SharedPreferences.getInstance()).getString(
+        AccountCache('account-private').courses,
+      ),
       contains('"updatedAt":1'),
     );
   });
@@ -328,7 +344,7 @@ void main() {
     expect(calendars, 1);
     expect(fetchedTerms, ['202601']);
     expect(commit!.containsKey('calendar'), isFalse);
-    expect(commit!['writes'], contains(SpKeys.cacheCoursesMap));
+    expect(commit!['writes'], contains(AccountCache('account').courses));
     expect(commit!['snapshot'], isA<String>());
     expect(calls.map((call) => call.method), ['prepare', 'commit']);
   });

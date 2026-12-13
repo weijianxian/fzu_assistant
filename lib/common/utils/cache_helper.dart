@@ -106,7 +106,7 @@ abstract final class CacheHelper {
     void Function()? guard,
   }) async {
     if (WidgetPreferenceBridge.nativeSupported &&
-        (spKey == SpKeys.cacheCoursesMap ||
+        (WidgetPreferenceBridge.isCourseCache(spKey) ||
             spKey == SpKeys.cacheHolidayAdjustmentsMap)) {
       await WidgetPreferenceBridge.writeCacheTerm(
         await SharedPreferences.getInstance(),

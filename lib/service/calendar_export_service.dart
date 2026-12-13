@@ -37,6 +37,7 @@ class CalendarExportService {
   }) async {
     if (account.isEmpty) throw StateError('请先登录教务账号');
     final schedule = await ScheduleCache.load(
+      account: account,
       useWest2Adjustments: useWest2Adjustments,
     );
     final terms = schedule.calendar.terms;

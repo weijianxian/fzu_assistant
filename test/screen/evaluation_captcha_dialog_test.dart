@@ -456,7 +456,7 @@ void main() {
           await tester.pumpAndSettle();
         }
         expect(find.byType(Image), findsNothing);
-        expect(find.text(en.captchaFetchFailed(en.captcha)), findsOneWidget);
+        expect(find.text(en.captchaFetchFailed), findsOneWidget);
         expect(
           tester.widget<TextField>(find.byType(TextField)).controller!.text,
           isEmpty,
@@ -468,7 +468,7 @@ void main() {
         await tester.tap(refresh);
         if (firstLoad) service.retryCaptcha.complete(_captchaImage());
         await tester.pumpAndSettle();
-        expect(find.text(en.captchaFetchFailed(en.captcha)), findsNothing);
+        expect(find.text(en.captchaFetchFailed), findsNothing);
         expect(find.byType(Image), findsOneWidget);
         expect(
           tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
@@ -545,7 +545,7 @@ void main() {
         tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
         isNull,
       );
-      expect(find.text(en.captchaFetchFailed(en.captcha)), findsOneWidget);
+      expect(find.text(en.captchaFetchFailed), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

@@ -294,12 +294,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountSignedOut => 'Signed out';
 
   @override
-  String get accountSsoDescription =>
-      'Manage SSO, campus codes and learning center sessions';
+  String get accountSsoDescription => 'Signed in';
 
   @override
   String get accountAcademicLogoutDescription =>
-      'Sign out of academic affairs and clear this account\'s SSO, campus code and learning center sessions.';
+      'Remove this account’s credentials, academic cache and SSO sessions from this device. Custom courses and hidden classes will be kept.';
+
+  @override
+  String get accountAdd => 'Add account';
+
+  @override
+  String get accountSwitch => 'Switch account';
+
+  @override
+  String get accountSaved => 'Saved accounts';
+
+  @override
+  String get accountRemove => 'Remove account';
+
+  @override
+  String accountRemoveLabel(String account) {
+    return 'Remove account $account';
+  }
+
+  @override
+  String accountRemoveDescription(String account) {
+    return 'Remove credentials, academic cache and SSO sessions for $account from this device? Custom courses and hidden classes will be kept.';
+  }
+
+  @override
+  String get accountLoginRequired => 'Sign in to this account again';
+
+  @override
+  String get accountSwitching => 'Switching accounts';
 
   @override
   String get campusSwipeHint => 'Swipe up or down to switch codes';
@@ -370,6 +397,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get password => 'Password';
 
   @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
   String get captcha => 'Captcha';
 
   @override
@@ -383,9 +416,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please enter student ID, password and captcha';
 
   @override
-  String captchaFetchFailed(String error) {
-    return 'Failed to get captcha: $error';
-  }
+  String get captchaFetchFailed =>
+      'Couldn’t load the captcha. Select Get captcha to retry.';
 
   @override
   String weekN(int week) {

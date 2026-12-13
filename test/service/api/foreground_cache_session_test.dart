@@ -23,13 +23,13 @@ import 'academic_changes_fetch_test.dart' show ChangesAdapter;
 
 const _term = '202601';
 const _termId = '2026012026083120270124';
-const _cacheKeys = [
-  SpKeys.cacheCoursesMap,
-  SpKeys.cacheExamRoomsMap,
+List<String> get _cacheKeys => [
+  ApiClient.instance.captureSession().cache.courses,
+  ApiClient.instance.captureSession().cache.exams,
   SpKeys.cacheSchoolCalendar,
   SpKeys.cacheTermEventsMap,
   SpKeys.cacheHolidayAdjustmentsMap,
-  AcademicChangesService.storageKey,
+  ApiClient.instance.captureSession().cache.changes,
 ];
 
 /// Reuse the login/course/marks fixtures, delaying one successful response.
@@ -330,7 +330,9 @@ void main() {
     expect(adapter.requests, hasLength(7));
 
     final sp = await SharedPreferences.getInstance();
-    final history = sp.getString(AcademicChangesService.storageKey);
+    final history = sp.getString(
+      ApiClient.instance.captureSession().cache.changes,
+    );
     expect(history, isNotNull);
     api.usingCachedSession.value = true;
     adapter.requests.clear();
@@ -351,7 +353,10 @@ void main() {
       exams.single.toJson(),
     );
     expect(adapter.requests, isEmpty);
-    expect(sp.getString(AcademicChangesService.storageKey), history);
+    expect(
+      sp.getString(ApiClient.instance.captureSession().cache.changes),
+      history,
+    );
     expect(AcademicChangesService.instance.value, isEmpty);
   });
 
@@ -399,7 +404,9 @@ void main() {
     );
     expect(result.single.name, '高等数学');
     expect(
-      (await SharedPreferences.getInstance()).getString(SpKeys.cacheCoursesMap),
+      (await SharedPreferences.getInstance()).getString(
+        ApiClient.instance.captureSession().cache.courses,
+      ),
       isNull,
     );
     expect(adapter.requests, hasLength(2));
@@ -431,11 +438,12 @@ void main() {
       throwsA(isA<SessionExpiredException>()),
     );
     await holidayArrived.future;
+    final oldCache = api.captureSession().cache;
     await api.clearSession();
     holidayResponse.complete();
     await rejected;
     final sp = await SharedPreferences.getInstance();
-    expect(sp.getString(SpKeys.cacheCoursesMap), isNull);
+    expect(sp.getString(oldCache.courses), isNull);
     expect(sp.getString(SpKeys.cacheHolidayAdjustmentsMap), isNull);
     holidayDio.close();
   });
@@ -478,7 +486,7 @@ void main() {
       expect(
         sp.getString(
           target.startsWith('课表')
-              ? SpKeys.cacheCoursesMap
+              ? ApiClient.instance.captureSession().cache.courses
               : SpKeys.cacheSchoolCalendar,
         ),
         isNotNull,
@@ -490,7 +498,7 @@ void main() {
     test('提交${termCache ? "学期缓存" : "整份校历"}等待 SP 时手动登录使 guard 拒绝落盘', () async {
       final sp = await SharedPreferences.getInstance();
       final key = termCache
-          ? SpKeys.cacheCoursesMap
+          ? ApiClient.instance.captureSession().cache.courses
           : SpKeys.cacheSchoolCalendar;
       await sp.setString(key, '{"current":true}');
       final session = api.captureSession();

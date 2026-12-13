@@ -21,6 +21,18 @@ abstract final class CourseLiveUpdatesController {
   );
   static final error = ValueNotifier(false);
 
+  /// Available in the headless alarm engine even when Live Updates are off.
+  /// The native bridge reads both values under the same account lock.
+  static Future<({String? generation, String? snapshot})> readSnapshot() async {
+    final source = await channel.invokeMapMethod<String, dynamic>(
+      'readLiveUpdateSnapshot',
+    );
+    return (
+      generation: source?['generation'] as String?,
+      snapshot: source?['snapshot'] as String?,
+    );
+  }
+
   static Future<void> synchronize({
     String? expectedGeneration,
     @visibleForTesting DateTime? now,
@@ -34,21 +46,19 @@ abstract final class CourseLiveUpdatesController {
         error.value = false;
         return;
       }
-      Future<Map<String, dynamic>?> read() =>
-          channel.invokeMapMethod<String, dynamic>('readLiveUpdateSnapshot');
-      final source = await read();
-      final generation = source?['generation'] as String?;
+      final source = await readSnapshot();
+      final generation = source.generation;
+      final snapshotJson = source.snapshot;
       // A callback from the departing account must not cancel or overwrite the
       // newly signed-in account's notification.
       if (expectedGeneration != null && generation != expectedGeneration) {
         return;
       }
-      if (generation == null || source?['snapshot'] is! String) {
+      if (generation == null || snapshotJson == null) {
         await cancel();
         error.value = false;
         return;
       }
-      final snapshotJson = source!['snapshot'] as String;
       final schedule = CourseLiveUpdateSchedule.fromJson(
         Map<String, dynamic>.from(jsonDecode(snapshotJson) as Map),
       );
@@ -73,17 +83,10 @@ abstract final class CourseLiveUpdatesController {
       Future<bool> current() async {
         await sp.reload();
         if (sp.getBool(SpKeys.courseLiveUpdatesEnabled) != true) return false;
-        final latest = await read();
-        return latest?['generation'] == generation &&
-            latest?['snapshot'] == snapshotJson;
+        return await readSnapshot() == source;
       }
 
-      final locale = schedule.locale == 'system'
-          ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
-          : schedule.locale;
-      final l10n = await AppLocalizations.delegate.load(
-        Locale(locale == 'zh' ? 'zh' : 'en'),
-      );
+      final l10n = await schedule.loadLocalizations();
       if (!await current()) return;
       if (next != null) {
         if (!await AndroidAlarmManager.initialize()) {
@@ -132,9 +135,13 @@ class CourseLiveUpdateSchedule {
   final List<({DateTime day, CourseLiveUpdateTimeline timeline})> days;
   final String locale;
 
-  factory CourseLiveUpdateSchedule.fromJson(Map<String, dynamic> json) {
+  factory CourseLiveUpdateSchedule.fromJson(
+    Map<String, dynamic> json, {
+    String fallbackLocale = 'system',
+  }) {
+    final locale = json['locale'] as String? ?? fallbackLocale;
     if (json['version'] != 1 || json['signedIn'] != true) {
-      return CourseLiveUpdateSchedule(days: []);
+      return CourseLiveUpdateSchedule(days: [], locale: locale);
     }
     final days = <({DateTime day, CourseLiveUpdateTimeline timeline})>[];
     for (final raw in json['days'] as List? ?? []) {
@@ -165,21 +172,29 @@ class CourseLiveUpdateSchedule {
         ]),
       ));
     }
-    return CourseLiveUpdateSchedule(
-      days: days,
-      locale: json['locale'] as String? ?? 'system',
+    return CourseLiveUpdateSchedule(days: days, locale: locale);
+  }
+
+  Future<AppLocalizations> loadLocalizations() {
+    final language = locale == 'system'
+        ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
+        : locale;
+    return AppLocalizations.delegate.load(
+      Locale(language == 'zh' ? 'zh' : 'en'),
     );
   }
 
-  CourseLiveUpdateFrame? at(DateTime now) {
+  CourseLiveUpdateTimeline? timelineAt(DateTime now) {
     for (final day in days) {
       if (!now.isBefore(day.day) &&
           now.isBefore(day.day.add(const Duration(days: 1)))) {
-        return day.timeline.at(now);
+        return day.timeline;
       }
     }
     return null;
   }
+
+  CourseLiveUpdateFrame? at(DateTime now) => timelineAt(now)?.at(now);
 
   DateTime? nextChangeAfter(DateTime now) {
     final changes = [

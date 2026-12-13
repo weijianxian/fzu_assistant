@@ -602,14 +602,62 @@ abstract class AppLocalizations {
   /// No description provided for @accountSsoDescription.
   ///
   /// In zh, this message translates to:
-  /// **'管理统一认证、一码通和学习中心的登录状态'**
+  /// **'已登录'**
   String get accountSsoDescription;
 
   /// No description provided for @accountAcademicLogoutDescription.
   ///
   /// In zh, this message translates to:
-  /// **'退出教务处，并清除当前账号的统一认证、一码通和学习中心登录状态。'**
+  /// **'将从本机移除当前账号的登录凭据、教务缓存和统一认证会话，保留自定义课程和隐藏记录。'**
   String get accountAcademicLogoutDescription;
+
+  /// No description provided for @accountAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加账号'**
+  String get accountAdd;
+
+  /// No description provided for @accountSwitch.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换账号'**
+  String get accountSwitch;
+
+  /// No description provided for @accountSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存的账号'**
+  String get accountSaved;
+
+  /// No description provided for @accountRemove.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除账号'**
+  String get accountRemove;
+
+  /// No description provided for @accountRemoveLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除账号 {account}'**
+  String accountRemoveLabel(String account);
+
+  /// No description provided for @accountRemoveDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除 {account} 的本机登录凭据、教务缓存和统一认证会话？自定义课程和隐藏记录会保留。'**
+  String accountRemoveDescription(String account);
+
+  /// No description provided for @accountLoginRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请重新登录此账号'**
+  String get accountLoginRequired;
+
+  /// No description provided for @accountSwitching.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在切换账号'**
+  String get accountSwitching;
 
   /// No description provided for @campusSwipeHint.
   ///
@@ -737,6 +785,18 @@ abstract class AppLocalizations {
   /// **'密码'**
   String get password;
 
+  /// No description provided for @showPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示密码'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏密码'**
+  String get hidePassword;
+
   /// captcha
   ///
   /// In zh, this message translates to:
@@ -764,8 +824,8 @@ abstract class AppLocalizations {
   /// No description provided for @captchaFetchFailed.
   ///
   /// In zh, this message translates to:
-  /// **'获取验证码失败: {error}'**
-  String captchaFetchFailed(String error);
+  /// **'验证码加载失败，请点击获取验证码重试'**
+  String get captchaFetchFailed;
 
   /// No description provided for @weekN.
   ///

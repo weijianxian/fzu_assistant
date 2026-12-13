@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
-import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/service/academic_changes_service.dart';
 import 'package:fzu_assistant/service/api/academic_service.dart';
@@ -121,7 +121,7 @@ void main() {
       (await service.getCourses(term, useCache: false)).single.name,
       '高等数学',
     );
-    final saved = await CacheHelper.loadMap(SpKeys.cacheCoursesMap);
+    final saved = await CacheHelper.loadMap(AccountCache('20230001').courses);
     for (final invalid in [
       original.replaceFirst('<td></td><td></td>', '<td></td>'),
       original.replaceFirst('课程名称', '异常'),
@@ -132,7 +132,10 @@ void main() {
         service.getCourses(term, useCache: false),
         throwsStateError,
       );
-      expect(await CacheHelper.loadMap(SpKeys.cacheCoursesMap), saved);
+      expect(
+        await CacheHelper.loadMap(AccountCache('20230001').courses),
+        saved,
+      );
     }
     adapter.page = original.replaceFirst(
       RegExp('<tr style=.*?</tr>', dotAll: true),
@@ -141,7 +144,7 @@ void main() {
     expect(await service.getCourses(term, useCache: false), isEmpty);
     adapter.fail = true;
     expect(await service.getCourses(term), isEmpty);
-    final cache = await CacheHelper.loadMap(SpKeys.cacheCoursesMap);
+    final cache = await CacheHelper.loadMap(AccountCache('20230001').courses);
     expect(cache[term]['updatedAt'], isA<int>());
   });
 
@@ -171,7 +174,7 @@ void main() {
       'rawExamTime': '2026年11月6日15:00-17:00旗山 西2-102',
     });
     Future<void> sync(List<Course> courses) =>
-        CacheHelper.saveForKey(SpKeys.cacheCoursesMap, term, {
+        CacheHelper.saveForKey(AccountCache('20230001').courses, term, {
           'updatedAt': DateTime.now().millisecondsSinceEpoch + 60000,
           'courses': courses.map((course) => course.toJson()).toList(),
         });
@@ -196,13 +199,13 @@ void main() {
   test('仅有课表的学期也能离线选择，独立考场刷新后按较新的考场缓存显示', () async {
     const term = '202601';
     final service = AcademicService();
-    await CacheHelper.saveForKey(SpKeys.cacheCoursesMap, term, {
+    await CacheHelper.saveForKey(AccountCache('20230001').courses, term, {
       'updatedAt': 1,
       'courses': [
         {'name': '高等数学', 'rawExamTime': '2026年11月6日08:00-10:00旗山'},
       ],
     });
-    await CacheHelper.saveForKey(SpKeys.cacheExamRoomsMap, '202502', [
+    await CacheHelper.saveForKey(AccountCache('20230001').exams, '202502', [
       {'courseName': '旧版考场', 'time': '12:00-13:00'},
     ]);
     api.usingCachedSession.value = true;
@@ -228,19 +231,19 @@ void main() {
     const term = '202601';
     final service = AcademicService();
     api.usingCachedSession.value = true;
-    await CacheHelper.saveForKey(SpKeys.cacheCoursesMap, term, {
+    await CacheHelper.saveForKey(AccountCache('20230001').courses, term, {
       'courses': [null],
     });
-    await CacheHelper.saveForKey(SpKeys.cacheExamRoomsMap, term, [
+    await CacheHelper.saveForKey(AccountCache('20230001').exams, term, [
       {'courseName': '旧版考试'},
     ]);
     expect((await service.getExamRooms(term)).single.courseName, '旧版考试');
-    await CacheHelper.saveForKey(SpKeys.cacheCoursesMap, term, {
+    await CacheHelper.saveForKey(AccountCache('20230001').courses, term, {
       'courses': [
         {'name': '课表中的考试', 'rawExamTime': '2026年11月6日15:00-17:00'},
       ],
     });
-    await CacheHelper.saveForKey(SpKeys.cacheExamRoomsMap, term, {
+    await CacheHelper.saveForKey(AccountCache('20230001').exams, term, {
       'rooms': [null],
       'updatedAt': 1,
     });

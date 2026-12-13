@@ -138,7 +138,7 @@ void main() {
     expect(service.value, isEmpty);
     expect(
       (await SharedPreferences.getInstance()).getString(
-        AcademicChangesService.storageKey,
+        AcademicChangesService.storageKey('A'),
       ),
       isNull,
     );
@@ -149,7 +149,7 @@ void main() {
     expect(service.value.single.after, '70');
     final stored = jsonDecode(
       (await SharedPreferences.getInstance()).getString(
-        AcademicChangesService.storageKey,
+        AcademicChangesService.storageKey('B'),
       )!,
     ) as Map;
     expect(stored['account'], 'B');

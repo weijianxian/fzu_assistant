@@ -1,12 +1,12 @@
-import 'package:fzu_assistant/common/widget/layout/app_scroll_view.dart';
-import 'package:fzu_assistant/common/widget/layout/app_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/hooks/use_async_data.dart';
+import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/constants/breakpoints.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/service/account_service.dart';
-import 'package:fzu_assistant/common/widget/layout/app_scaffold.dart';
+import 'package:fzu_assistant/service/settings/app_settings.dart';
 
 class AccountManagementPage extends HookWidget {
   const AccountManagementPage({super.key, this.service});
@@ -45,10 +45,15 @@ class AccountManagementPage extends HookWidget {
       );
       if (confirmed != true || !context.mounted) return;
       busy.value = true;
+      final root = Navigator.of(context, rootNavigator: true);
+      final settings = context
+          .getInheritedWidgetOfExactType<AppSettingsProvider>()
+          ?.settings;
       try {
         if (academic) {
           await api.logoutAcademic();
-          if (context.mounted) context.replaceAllNamed(AppRoutes.login);
+          await settings?.bindAcademicAccount(null);
+          if (root.mounted) root.context.replaceAllNamed(AppRoutes.login);
         } else {
           await api.logoutSso();
           if (context.mounted) await status.refresh();
@@ -64,6 +69,37 @@ class AccountManagementPage extends HookWidget {
       }
     }
 
+    Widget sessionTile({
+      required IconData icon,
+      required String title,
+      required String? detail,
+      required VoidCallback onLogout,
+    }) => LayoutBuilder(
+      builder: (context, constraints) {
+        final enabled = !busy.value && detail != null;
+        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        return ListTile(
+          leading: constraints.maxWidth >= kAccountIconMinWidth * scale
+              ? Icon(icon)
+              : null,
+          title: Text(title),
+          subtitle: Text(detail ?? l10n.accountSignedOut),
+          trailing: constraints.maxWidth < kAccountTextActionMinWidth * scale
+              ? IconButton(
+                  tooltip: '${l10n.logout} · $title',
+                  color: colors.error,
+                  onPressed: enabled ? onLogout : null,
+                  icon: const Icon(Icons.logout),
+                )
+              : TextButton(
+                  style: TextButton.styleFrom(foregroundColor: colors.error),
+                  onPressed: enabled ? onLogout : null,
+                  child: Text(l10n.logout),
+                ),
+        );
+      },
+    );
+
     return PopScope(
       canPop: !busy.value,
       child: AppScaffold(
@@ -71,7 +107,9 @@ class AccountManagementPage extends HookWidget {
         body: status.loading
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
-                onRefresh: status.refresh,
+                onRefresh: () async {
+                  if (!busy.value) await status.refresh();
+                },
                 child: AppListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
@@ -85,46 +123,31 @@ class AccountManagementPage extends HookWidget {
                               child: Text(l10n.retry),
                             ),
                           ),
-                        ListTile(
-                          leading: const Icon(Icons.school_outlined),
-                          title: Text(l10n.accountAcademic),
-                          subtitle: Text(
-                            status.data?.academicAccount ??
-                                l10n.accountSignedOut,
-                          ),
-                          trailing: TextButton(
-                            style: TextButton.styleFrom(
-                              foregroundColor: colors.error,
-                            ),
-                            onPressed:
-                                busy.value ||
-                                    status.data?.academicAccount == null
-                                ? null
-                                : () => logout(true),
-                            child: Text(l10n.logout),
-                          ),
+                        sessionTile(
+                          icon: Icons.school_outlined,
+                          title: l10n.accountAcademic,
+                          detail: status.data?.academicAccount,
+                          onLogout: () => logout(true),
                         ),
-                        ListTile(
-                          leading: const Icon(Icons.account_circle_outlined),
-                          title: Text(l10n.accountSso),
-                          subtitle: Text(
-                            status.data?.ssoSignedIn == true
-                                ? l10n.accountSsoDescription
-                                : l10n.accountSignedOut,
-                          ),
-                          trailing: TextButton(
-                            style: TextButton.styleFrom(
-                              foregroundColor: colors.error,
-                            ),
-                            onPressed:
-                                busy.value || status.data?.ssoSignedIn != true
-                                ? null
-                                : () => logout(false),
-                            child: Text(l10n.logout),
-                          ),
+                        sessionTile(
+                          icon: Icons.account_circle_outlined,
+                          title: l10n.accountSso,
+                          detail: status.data?.ssoSignedIn == true
+                              ? l10n.accountSsoDescription
+                              : null,
+                          onLogout: () => logout(false),
                         ),
                       ],
                     ),
+                    if (status.data != null) ...[
+                      const AppDivider(),
+                      SavedAccounts(
+                        service: api,
+                        current: status.data!.academicAccount,
+                        busy: busy,
+                        manage: true,
+                      ),
+                    ],
                   ],
                 ),
               ),

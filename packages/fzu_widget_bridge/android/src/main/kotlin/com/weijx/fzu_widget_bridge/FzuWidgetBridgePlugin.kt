@@ -87,6 +87,7 @@ class FzuWidgetBridgePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                                 call.argument<Int>("minutes")
                                     ?: throw IllegalArgumentException("缺少同步时间"),
                                 generation(call),
+                                call.argument<String>("courseKey"),
                             )
                         } finally {
                             releaseAllWakeLocks()

@@ -1,9 +1,9 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
-import 'package:fzu_assistant/constants/sp_keys.dart';
+import 'package:fzu_assistant/common/utils/serial_queue.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/model/academic_change.dart';
 import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/exam_room.dart';
@@ -23,9 +23,9 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
     : _now = now ?? DateTime.now,
       super(const []);
   static final instance = AcademicChangesService();
-  static const storageKey = SpKeys.academicChanges;
+  static String storageKey(String account) => AccountCache(account).changes;
   final DateTime Function() _now;
-  Future<void>? _tail;
+  final _queue = SerialQueue();
   String _account = '';
   int _generation = 0, _sequence = 0;
   final _committed = <String, int>{};
@@ -39,19 +39,6 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
               (category == null || item.type.category == category),
         )
         .length;
-  }
-
-  Future<T> _serialize<T>(Future<T> Function() action) async {
-    final previous = _tail;
-    final done = Completer<void>();
-    _tail = done.future;
-    try {
-      if (previous != null) await previous;
-      return await action();
-    } finally {
-      if (identical(_tail, done.future)) _tail = null;
-      done.complete();
-    }
   }
 
   AcademicObservation begin(String account) {
@@ -77,7 +64,7 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
     AcademicObservation token,
     String scope,
     Future<void> Function() save,
-  ) => _serialize(() async {
+  ) => _queue.run(() async {
     if (!_accepts(token, scope)) return false;
     await save();
     if (!_current(token)) return false;
@@ -86,7 +73,9 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
   });
 
   Future<Map<String, dynamic>> _read(String account) async {
-    final raw = (await SharedPreferences.getInstance()).getString(storageKey);
+    final raw = (await SharedPreferences.getInstance()).getString(
+      storageKey(account),
+    );
     if (raw == null) return {'account': account};
     final data = Map<String, dynamic>.from(jsonDecode(raw) as Map);
     return data['account'] == account ? data : {'account': account};
@@ -101,7 +90,7 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
           .toList();
   Future<void> _write(Map<String, dynamic> data) async {
     final saved = await (await SharedPreferences.getInstance()).setString(
-      storageKey,
+      storageKey(data['account'] as String),
       jsonEncode(data),
     );
     if (!saved) throw StateError('无法保存学业变化记录');
@@ -109,26 +98,31 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
 
   Future<void> load(String account) {
     final token = begin(account);
-    return _serialize(() async {
+    return _queue.run(() async {
       if (!_current(token)) return;
       final data = await _read(account);
       if (_current(token)) value = List.unmodifiable(_history(data));
     });
   }
 
-  Future<void> clear() {
+  Future<void> clear({bool keepHistory = false}) {
+    final account = _account;
     _generation++;
     _account = '';
     _committed.clear();
     value = const [];
-    return _serialize(() async {
-      await (await SharedPreferences.getInstance()).remove(storageKey);
+    return _queue.run(() async {
+      if (!keepHistory && account.isNotEmpty) {
+        await (await SharedPreferences.getInstance()).remove(
+          storageKey(account),
+        );
+      }
     });
   }
 
   Future<void> markRead({String? id}) {
     final token = AcademicObservation(_account, _generation, _sequence);
-    return _serialize(() async {
+    return _queue.run(() async {
       if (!_current(token)) return;
       final data = await _read(token.account);
       if (!_current(token)) return;
@@ -256,7 +250,7 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
     String scope,
     Map<String, Map<String, String>> current,
     AcademicChangeCategory category,
-  ) => _serialize(() async {
+  ) => _queue.run(() async {
     if (!_accepts(token, scope)) return;
     final data = await _read(token.account);
     if (!_current(token)) return;

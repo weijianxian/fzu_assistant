@@ -6,8 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:flutter/foundation.dart';
-import 'package:fzu_assistant/common/utils/cache_helper.dart';
-import 'package:fzu_assistant/constants/sp_keys.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/service/academic_changes_service.dart';
 import 'package:fzu_assistant/service/auth_storage.dart';
 import 'package:fzu_assistant/service/calendar_sync_service.dart';
@@ -29,10 +28,13 @@ class AcademicSessionGuard {
   final int _generation;
   final String? account;
   final String? identifier;
+  late final cache = AccountCache(account);
 
   void check() {
     _api._checkGeneration(_generation);
-    if (account != _api.studentId) throw const SessionExpiredException();
+    if (account != _api.studentId) {
+      throw const SessionExpiredException();
+    }
   }
 }
 
@@ -40,6 +42,7 @@ class ApiClient {
   ApiClient._() {
     _dio = Dio(
       BaseOptions(
+        extra: {_AuthInterceptor.generationKey: _sessionGeneration},
         contentType: Headers.formUrlEncodedContentType,
         headers: {
           'Referer': 'https://jwch.fzu.edu.cn',
@@ -52,15 +55,19 @@ class ApiClient {
         receiveTimeout: const Duration(seconds: 10),
       ),
     );
-    _cookieJar = CookieJar();
-    _dio.interceptors.add(CookieManager(_cookieJar));
+    _cookies = CookieManager(CookieJar());
+    _dio.interceptors.add(_cookies);
     _dio.interceptors.add(_AuthInterceptor(this));
   }
 
   static final instance = ApiClient._();
 
+  /// 登录页的验证码和登录请求使用独立 Cookie，失败或取消不会修改当前账号。
+  factory ApiClient.forLogin() => ApiClient._()..persistAcademicSession = false;
+
   late final Dio _dio;
-  late final CookieJar _cookieJar;
+  late CookieManager _cookies;
+  bool _switching = false;
   Completer<bool>? _reloginCompleter;
   String? _userId;
   String? _studentId;
@@ -72,7 +79,7 @@ class ApiClient {
   bool persistAcademicSession = true;
 
   Dio get dio => _dio;
-  CookieJar get cookieJar => _cookieJar;
+  CookieJar get cookieJar => _cookies.cookieJar;
   String? get userId => _userId;
 
   /// 稳定的登录学号，用于隔离账号的本地设置（identifier 会在重登后变化）。
@@ -82,11 +89,13 @@ class ApiClient {
 
   int _advanceSession() {
     _reloginCompleter = null;
-    return ++_sessionGeneration;
+    // Dio 创建请求时同步复制 extra，等待 Cookie 的请求也绑定发起时的账号。
+    _dio.options.extra[_AuthInterceptor.generationKey] = ++_sessionGeneration;
+    return _sessionGeneration;
   }
 
   void _checkGeneration(int generation) {
-    if (generation != _sessionGeneration) {
+    if (_switching || generation != _sessionGeneration) {
       throw const SessionExpiredException();
     }
   }
@@ -95,7 +104,7 @@ class ApiClient {
   ///
   /// 保留当前 identifier 和安全存储中的凭据，使下一个教务请求
   /// 收到未登录响应，从而完整验证自动重登与请求重试链路。
-  Future<void> expireCookiesForDebug() => _cookieJar.deleteAll();
+  Future<void> expireCookiesForDebug() => cookieJar.deleteAll();
 
   static const _urls = {
     'loginCheck': 'https://jwcjwxt2.fzu.edu.cn:82/logincheck.asp',
@@ -204,18 +213,37 @@ class ApiClient {
     _checkGeneration(generation);
     _studentId = user;
     usingCachedSession.value = false;
-    // 保存会话 Cookie 和账号绑定关系，供下次教务处故障时进入缓存模式。
-    final cookies = await _cookieJar.loadForRequest(
+    if (persistAcademicSession) {
+      final session = await _sessionData();
+      _checkGeneration(generation);
+      await AuthStorage().saveAcademicSession(
+        session,
+        guard: () => _checkGeneration(generation),
+      );
+      _checkGeneration(generation);
+    }
+  }
+
+  Future<Map<String, dynamic>> _sessionData() async {
+    final cookies = await cookieJar.loadForRequest(
       Uri.parse(_urls['studentInfo']!),
     );
-    _checkGeneration(generation);
-    if (persistAcademicSession) {
-      await AuthStorage().saveAcademicSession({
-        'studentId': user,
-        'userId': userId,
-        'cookies': cookies.map((cookie) => cookie.toString()).toList(),
-      });
-    }
+    return {
+      'studentId': _studentId,
+      'userId': _userId,
+      'cookies': cookies.map((cookie) => cookie.toString()).toList(),
+    };
+  }
+
+  /// 仅临时客户端可以尝试其他已保存账号。离线时只能恢复该账号本人的记录。
+  Future<bool> trySavedAccount(AcademicCredentials credentials) async {
+    if (identical(this, instance)) throw StateError('请先创建独立登录会话');
+    final generation = _advanceSession();
+    if (await _relogin(generation, credentials: credentials)) return true;
+    return _restoreCachedSession(
+      generation: generation,
+      credentials: credentials,
+    );
   }
 
   /// 仅恢复同一已保存账号的历史会话。旧 identifier 不用于网络请求。
@@ -224,14 +252,15 @@ class ApiClient {
 
   Future<bool> _restoreCachedSession({
     String? username,
+    AcademicCredentials? credentials,
     required int generation,
   }) async {
     final auth = AuthStorage();
-    final creds = await auth.loadCredentials();
+    final creds = credentials ?? await auth.loadCredentials();
     if (creds == null || (username != null && username != creds.username)) {
       return false;
     }
-    final session = await auth.loadAcademicSession();
+    final session = await auth.loadAcademicSession(username: creds.username);
     _checkGeneration(generation);
     if (session == null || session['studentId'] != creds.username) return false;
     try {
@@ -239,12 +268,10 @@ class ApiClient {
           .map((raw) => Cookie.fromSetCookieValue(raw as String))
           .toList();
       if (cookies.isEmpty || session['userId'] is! String) return false;
-      await _cookieJar.deleteAll();
+      final jar = cookieJar;
+      await jar.deleteAll();
       _checkGeneration(generation);
-      await _cookieJar.saveFromResponse(
-        Uri.parse(_urls['studentInfo']!),
-        cookies,
-      );
+      await jar.saveFromResponse(Uri.parse(_urls['studentInfo']!), cookies);
       _checkGeneration(generation);
     } on FormatException {
       return false;
@@ -327,9 +354,9 @@ class ApiClient {
     int generation, {
     bool automatic = false,
     String? account,
+    AcademicCredentials? credentials,
   }) async {
-    final auth = AuthStorage();
-    final creds = await auth.loadCredentials();
+    final creds = credentials ?? await AuthStorage().loadCredentials();
     _checkGeneration(generation);
     if (creds == null) return false;
     if (automatic && account != null && creds.username != account) return false;
@@ -362,31 +389,86 @@ class ApiClient {
     }
   }
 
-  /// 退出登录：清除 identifier、Cookie 与账号相关的本地缓存。
-  ///
-  /// 课程/考场缓存只按学期分片、不含账号维度，不清会读到上一个账号的数据。
-  Future<void> clearSession() async {
+  void _replaceCookies(CookieJar jar) {
+    // 保持 Dio 实例和其他拦截器。已发送请求的响应只会写入旧 CookieJar。
     _advanceSession();
-    final clearChanges = AcademicChangesService.instance.clear().catchError(
-      (Object _) {},
-    );
-    await WidgetSyncService.instance.cancel();
-    await CalendarSyncService.instance.disconnect();
-    await CourseReminderService.instance.cancel();
-    usingCachedSession.value = false;
-    _studentId = null;
-    _userId = null;
-    await NextCourseWidgetService.instance.clear();
-    await _cookieJar.deleteAll();
-    await AuthStorage().clearAcademicSession();
-    await CacheHelper.removeAll(SpKeys.userScopedCacheKeys);
-    await clearChanges;
+    final index = _dio.interceptors.indexOf(_cookies);
+    _cookies = CookieManager(jar);
+    _dio.interceptors[index] = _cookies;
+  }
+
+  Future<void> _pauseAccount() async {
+    await Future.wait([
+      AcademicChangesService.instance.clear(keepHistory: true),
+      WidgetSyncService.instance.cancel(),
+      CourseReminderService.instance.cancel(),
+      NextCourseWidgetService.instance.clear(),
+    ]);
+  }
+
+  Future<void> activateLogin(
+    ApiClient candidate,
+    AcademicCredentials credentials,
+    AuthStorage auth, {
+    required String? previous,
+  }) async {
+    if (identical(candidate, this) ||
+        candidate.studentId != credentials.username ||
+        (candidate.userId == null && !candidate.usingCachedSession.value)) {
+      throw StateError('登录会话与账号不一致');
+    }
+    final guard = candidate.captureSession();
+    final session = candidate.usingCachedSession.value
+        ? null
+        : await candidate._sessionData();
+    guard.check();
+    _switching = true;
+    try {
+      // 先提交凭据，存储失败时原账号的课表、动态和提醒仍然有效。
+      await auth.saveCredentials(
+        credentials.username,
+        credentials.password,
+        session: session,
+      );
+      if (previous != null) {
+        await _pauseAccount();
+        if (previous != credentials.username) {
+          await CalendarSyncService.instance.disconnect();
+        }
+      }
+      _replaceCookies(candidate.cookieJar);
+      _userId = candidate.userId;
+      _studentId = credentials.username;
+      usingCachedSession.value = candidate.usingCachedSession.value;
+    } finally {
+      _switching = false;
+    }
+  }
+
+  /// 退出登录只清除当前账号的本地缓存。
+  Future<void> clearSession() async {
+    _switching = true;
+    try {
+      final auth = AuthStorage();
+      final account = _studentId ?? (await auth.loadCredentials())?.username;
+      await _pauseAccount();
+      await CalendarSyncService.instance.disconnect();
+      await auth.clearAcademicSession(username: account);
+      await AccountCache(account).clear();
+      _replaceCookies(CookieJar());
+      _studentId = null;
+      _userId = null;
+      usingCachedSession.value = false;
+    } finally {
+      _switching = false;
+    }
   }
 
   // ─── 供拦截器调用 ───
 
   /// 同一时刻只执行一次重登，并让并发请求共用结果。
   Future<bool> refreshSession() async {
+    if (_switching) return false;
     final pending = _reloginCompleter;
     if (pending != null) return pending.future;
 
@@ -457,6 +539,7 @@ class ApiClient {
 
 /// 检测 session 过期 → 自动重登 → 最多重试一次请求。
 class _AuthInterceptor extends Interceptor {
+  static const generationKey = '_academicGeneration';
   static const sessionRetriedKey = '_sessionRetried';
 
   /// 标记"正在重建会话"的请求（登录取证链路），使其跳过过期重登处理。
@@ -473,6 +556,8 @@ class _AuthInterceptor extends Interceptor {
       options.extra.putIfAbsent(_guardKey, _api.captureSession);
     }
     try {
+      final generation = options.extra[generationKey] as int?;
+      if (generation != null) _api._checkGeneration(generation);
       (options.extra[_guardKey] as AcademicSessionGuard?)?.check();
       final identifier = options.extra[_expectedIdentifierKey];
       if (identifier != null && identifier != _api.userId) {

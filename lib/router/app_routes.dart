@@ -5,6 +5,7 @@ import 'package:fzu_assistant/service/theme_customization_service.dart';
 abstract final class AppRoutes {
   static const welcome = '/welcome';
   static const login = '/login';
+  static const addAccount = '/account-management/add';
   static const home = '/home';
   static const gpa = '/gpa';
   static const marks = '/marks';
@@ -140,8 +141,14 @@ extension NavigationX on BuildContext {
     this,
     rootNavigator: true,
   ).pushNamedAndRemoveUntil<T>(routeName, (_) => false);
-  Future<T?> pushNamed<T>(String routeName, {Object? arguments}) =>
-      Navigator.of(this).pushNamed<T>(routeName, arguments: arguments);
+  Future<T?> pushNamed<T>(
+    String routeName, {
+    Object? arguments,
+    bool rootNavigator = false,
+  }) => Navigator.of(
+    this,
+    rootNavigator: rootNavigator,
+  ).pushNamed<T>(routeName, arguments: arguments);
 
   Future<T?> pushReplacementNamed<T, TO>(
     String routeName, {

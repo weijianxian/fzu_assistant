@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/model/calendar.dart';
@@ -71,7 +72,7 @@ void main() {
   void seedCaches() {
     SharedPreferences.setMockInitialValues({
       SpKeys.cacheSchoolCalendar: jsonEncode(calendar),
-      SpKeys.cacheCoursesMap: jsonEncode(courses),
+      AccountCache('student').courses: jsonEncode(courses),
     });
   }
 
@@ -82,7 +83,7 @@ void main() {
     ((updated['202601'] as Map)['courses'] as List).single['name'] = name;
     await SharedPreferencesStorePlatform.instance.setValue(
       'String',
-      'flutter.${SpKeys.cacheCoursesMap}',
+      'flutter.${AccountCache('student').courses}',
       jsonEncode(updated),
     );
   }
@@ -164,7 +165,7 @@ void main() {
       jsonDecode(jsonEncode(courses)) as Map,
     );
     ((cache['202601'] as Map)['courses'] as List).single['name'] = '前台刷新课程';
-    await CacheHelper.saveMap(SpKeys.cacheCoursesMap, cache);
+    await CacheHelper.saveMap(AccountCache('student').courses, cache);
     await updated.future.timeout(const Duration(seconds: 5));
     expect(calls.map((call) => call.method), ['setSnapshot']);
     expect(service.snapshot.value!.select(now).courses.single.name, '前台刷新课程');
@@ -271,7 +272,7 @@ void main() {
           jsonDecode(jsonEncode(courses)) as Map,
         );
         ((cache['202601'] as Map)['courses'] as List).single['name'] = '本地更新课程';
-        await CacheHelper.saveMap(SpKeys.cacheCoursesMap, cache);
+        await CacheHelper.saveMap(AccountCache('student').courses, cache);
         await updated.future.timeout(const Duration(seconds: 5));
         expect(publications, hasLength(1));
         final publication = publications.single;
@@ -324,9 +325,34 @@ void main() {
         {
           '202601': {'courses': 'damaged'},
         },
+        for (final row in [
+          <String, Object>{},
+          {
+            'name': '缺少结束节次',
+            'scheduleRules': [
+              {'weekday': 1, 'startWeek': 1, 'endWeek': 16, 'startClass': 3},
+            ],
+          },
+          {
+            'name': '调课缺少新安排',
+            'adjustRules': [
+              {
+                'oldWeek': 1,
+                'oldWeekday': 1,
+                'oldStartClass': 1,
+                'oldEndClass': 2,
+              },
+            ],
+          },
+        ])
+          {
+            '202601': {
+              'courses': [row],
+            },
+          },
       ]) {
         publications.clear();
-        await CacheHelper.saveMap(SpKeys.cacheCoursesMap, cache);
+        await CacheHelper.saveMap(AccountCache('student').courses, cache);
         await service.sync(settings);
         expect(publications.single.containsKey('calendar'), isFalse);
         expect(service.error.value, isFalse);
@@ -338,7 +364,7 @@ void main() {
     });
 
     test('empty complete term can remove obsolete managed events', () async {
-      await CacheHelper.saveMap(SpKeys.cacheCoursesMap, {
+      await CacheHelper.saveMap(AccountCache('student').courses, {
         '202601': {'courses': []},
       });
       await service.sync(settings);
@@ -370,7 +396,7 @@ void main() {
             ).toJson(),
           ],
         });
-        await CacheHelper.saveMap(SpKeys.cacheCoursesMap, {
+        await CacheHelper.saveMap(AccountCache('student').courses, {
           ...courses,
           '202501': courses['202601'],
           '202602': courses['202601'],
@@ -489,7 +515,7 @@ void main() {
   test(
     'damaged cached data becomes unknown or invalidated, never no classes',
     () async {
-      await CacheHelper.saveMap(SpKeys.cacheCoursesMap, {
+      await CacheHelper.saveMap(AccountCache('student').courses, {
         '202601': {'courses': 'damaged'},
       });
       await service.sync(settings);
@@ -624,7 +650,7 @@ void main() {
         updated.millisecondsSinceEpoch,
         updated.toIso8601String(),
       ]) {
-        await CacheHelper.saveMap(SpKeys.cacheCoursesMap, {
+        await CacheHelper.saveMap(AccountCache('student').courses, {
           '202601': {...courses['202601']!, 'updatedAt': raw},
           '202501': {
             ...courses['202601']!,
@@ -646,7 +672,7 @@ void main() {
         9223372036854775807,
         now.add(const Duration(days: 1)).millisecondsSinceEpoch,
       ]) {
-        await CacheHelper.saveMap(SpKeys.cacheCoursesMap, {
+        await CacheHelper.saveMap(AccountCache('student').courses, {
           '202601': {...courses['202601']!, 'updatedAt': invalid},
         });
         await service.sync(settings);
@@ -661,7 +687,7 @@ void main() {
     'captures native inputs before reloading foreground preferences',
     () async {
       final preferences = await SharedPreferences.getInstance();
-      final cached = preferences.getString(SpKeys.cacheCoursesMap);
+      final cached = preferences.getString(AccountCache('student').courses);
       final guardedCalls = <String>[];
       const baseline = {
         'opaque-inputs': ['revision-2', null, false],
@@ -672,10 +698,16 @@ void main() {
         (call) async {
           guardedCalls.add(call.method);
           if (call.method == 'readInputs') {
-            expect(preferences.getString(SpKeys.cacheCoursesMap), cached);
+            expect(
+              preferences.getString(AccountCache('student').courses),
+              cached,
+            );
             await writeCoursesFromBackground('后台最新课程');
             // Disk changed, but this isolate still sees the old cache.
-            expect(preferences.getString(SpKeys.cacheCoursesMap), cached);
+            expect(
+              preferences.getString(AccountCache('student').courses),
+              cached,
+            );
             return {'baseline': baseline};
           }
           if (call.method == 'publishSnapshot') {
@@ -693,7 +725,10 @@ void main() {
 
       expect(guardedCalls, ['readInputs', 'publishSnapshot']);
       expect(service.snapshot.value!.select(now).courses.single.name, '后台最新课程');
-      expect(preferences.getString(SpKeys.cacheCoursesMap), contains('后台最新课程'));
+      expect(
+        preferences.getString(AccountCache('student').courses),
+        contains('后台最新课程'),
+      );
       expect(calls, isEmpty);
       expect(service.error.value, isFalse);
     },
@@ -734,7 +769,7 @@ void main() {
         ).toJson(),
       ],
     });
-    await CacheHelper.saveMap(SpKeys.cacheCoursesMap, {
+    await CacheHelper.saveMap(AccountCache('student').courses, {
       '202601': {
         'courses': [official.toJson(), moved.toJson()],
       },

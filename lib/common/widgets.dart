@@ -13,6 +13,7 @@ export 'widget/layout/split_navigation_page.dart';
 export 'widget/layout/tool_page_wrapper.dart';
 export 'widget/navigation/chevron_list_tile.dart';
 export 'widget/selection/term_selector_button.dart';
+export 'widget/selection/saved_accounts.dart';
 export 'widget/settings/setting_switch_tile.dart';
 export 'widget/settings/settings_action.dart';
 export 'widget/settings/settings_choice_sheet.dart';

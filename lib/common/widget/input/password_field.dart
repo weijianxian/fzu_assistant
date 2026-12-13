@@ -18,6 +18,7 @@ class PasswordField extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final obscure = useState(true);
+    final l10n = AppLocalizations.of(context)!;
     return TextField(
       controller: controller,
       focusNode: focusNode,
@@ -26,9 +27,10 @@ class PasswordField extends HookWidget {
       autofillHints: const [AutofillHints.password],
       onSubmitted: onSubmitted,
       decoration: InputDecoration(
-        labelText: AppLocalizations.of(context)!.password,
+        labelText: l10n.password,
         prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(
+          tooltip: obscure.value ? l10n.showPassword : l10n.hidePassword,
           icon: Icon(obscure.value ? Icons.visibility_off : Icons.visibility),
           onPressed: enabled ? () => obscure.value = !obscure.value : null,
         ),

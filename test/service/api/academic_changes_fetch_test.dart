@@ -82,7 +82,7 @@ void main() {
     expect(changes.value, isEmpty);
     expect(
       (await SharedPreferences.getInstance()).getString(
-        AcademicChangesService.storageKey,
+        AcademicChangesService.storageKey('20230001'),
       ),
       isNull,
     );

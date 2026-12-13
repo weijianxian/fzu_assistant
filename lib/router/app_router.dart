@@ -133,6 +133,13 @@ abstract final class AppRouter {
     }
 
     return switch (settings.name) {
+      AppRoutes.addAccount => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => LoginPage(
+          adding: true,
+          initialAccount: settings.arguments as String?,
+        ),
+      ),
       AppRoutes.welcome => _welcomeRoute(settings),
       AppRoutes.noticeDetail => MaterialPageRoute<void>(
         settings: settings,

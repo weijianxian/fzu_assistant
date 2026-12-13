@@ -23,6 +23,7 @@ class SchedulePage extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final settings = AppSettingsProvider.of(context);
+    final account = useMemoized(() => ApiClient.instance.studentId);
     final l10n = AppLocalizations.of(context)!;
     final customStore = CustomCourseStore.instance;
     useValueListenable(customStore);
@@ -51,7 +52,10 @@ class SchedulePage extends HookWidget {
     }) async {
       refreshSerial.value += 1;
       final serial = refreshSerial.value;
-      bool isLatest() => context.mounted && serial == refreshSerial.value;
+      bool isLatest() =>
+          context.mounted &&
+          account == ApiClient.instance.studentId &&
+          serial == refreshSerial.value;
 
       error.value = null;
       loading.value = true;
@@ -96,7 +100,10 @@ class SchedulePage extends HookWidget {
 
     Future<void> initialize() async {
       final serial = ++refreshSerial.value;
-      bool isLatest() => context.mounted && serial == refreshSerial.value;
+      bool isLatest() =>
+          context.mounted &&
+          account == ApiClient.instance.studentId &&
+          serial == refreshSerial.value;
       error.value = null;
       loading.value = true;
       try {
@@ -135,6 +142,7 @@ class SchedulePage extends HookWidget {
     // 监听学期切换
     useEffect(() {
       void onSemesterChanged() {
+        if (account != ApiClient.instance.studentId) return;
         final selected = settings.selectedSemesterKey.value;
         // 确定目标学期：手动选的 或 自动取当前学期
         final target = selected.isNotEmpty ? selected : currentTerm.value;

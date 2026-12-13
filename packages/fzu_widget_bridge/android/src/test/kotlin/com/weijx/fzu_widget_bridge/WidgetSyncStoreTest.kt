@@ -5,6 +5,29 @@ import org.junit.Test
 import org.json.JSONObject
 
 class WidgetSyncStoreTest {
+    @Test fun onlyTheConfiguredAccountCanPublishItsCourseCache() {
+        val f = Fixture()
+        val a = "cache_courses_map." + "a".repeat(64)
+        val b = "cache_courses_map." + "b".repeat(64)
+        f.store.writeCacheTerm(a, "202601", """{"courses":[]}""")
+        f.store.configure(true, 1380, "A", a)
+        val prepared = f.store.prepare("A", false)!!
+        assertEquals(a, prepared["courseKey"])
+        @Suppress("UNCHECKED_CAST")
+        val baseline = prepared["baseline"] as Map<String, Any?>
+        assertNotNull(baseline["flutter.$a"])
+        assertFalse(baseline.containsKey("flutter.cache_courses_map"))
+        assertFalse(baseline.containsKey("flutter.$b"))
+        assertThrows(IllegalArgumentException::class.java) {
+            f.store.commit("A", false, baseline, mapOf(b to "{}"), snapshot)
+        }
+        assertTrue(f.store.commit("A", false, baseline, mapOf(a to "{}"), snapshot))
+        f.store.configure(true, 1380, "B", b)
+        assertFalse(f.store.commit("A", false, baseline, mapOf(a to "{}"), snapshot))
+        assertNull(f.flutter.values["flutter.$b"])
+        assertEquals("{}", f.flutter.values["flutter.$a"])
+    }
+
     @Test fun calendarSharesAutomaticScheduleAndInputFencing() {
         val f = Fixture()
         var calendarEnabled = true

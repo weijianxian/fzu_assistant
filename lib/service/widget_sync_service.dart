@@ -5,6 +5,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:fzu_assistant/common/utils/serial_queue.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/model/calendar.dart';
@@ -12,6 +13,7 @@ import 'package:fzu_assistant/model/calendar_sync.dart';
 import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/custom_course.dart';
 import 'package:fzu_assistant/model/next_course_widget.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/service/schedule_cache.dart';
 import 'package:fzu_assistant/service/android_task_scheduler.dart';
 import 'package:fzu_assistant/service/api/academic_calendar_service.dart';
@@ -60,34 +62,12 @@ class WidgetSyncService {
   final DateTime Function() _now;
   String? _activeAccount, _generation;
   int? _alarmId;
-  Future<void>? _pending;
+  final _queue = SerialQueue();
   bool _running = false;
   bool _suspended = false;
   int _revision = 0;
   int _sequence = 0;
   int? _loadedCacheVersion;
-
-  Future<void> _serialize(Future<void> Function() action) {
-    final previous = _pending;
-    final next = previous == null
-        ? action()
-        : previous.then(
-            (_) => action(),
-            onError: (Object _, StackTrace _) => action(),
-          );
-    _pending = next;
-    unawaited(
-      next.then<void>(
-        (_) {
-          if (identical(_pending, next)) _pending = null;
-        },
-        onError: (Object _, StackTrace _) {
-          if (identical(_pending, next)) _pending = null;
-        },
-      ),
-    );
-    return next;
-  }
 
   Future<void> load() async {
     if (!supported) return;
@@ -118,7 +98,7 @@ class WidgetSyncService {
     }
   }
 
-  Future<void> configure({bool? enabled, int? minutes}) => _serialize(() async {
+  Future<void> configure({bool? enabled, int? minutes}) => _queue.run(() async {
     await load();
     if (enabled != null) this.enabled.value = enabled;
     if (minutes != null) this.minutes.value = minutes.clamp(0, 1439);
@@ -127,7 +107,7 @@ class WidgetSyncService {
 
   /// Called after login and on foreground restoration, including permission
   /// changes. Reuses the generation unless account or preferences changed.
-  Future<void> reconcile() => _serialize(() async {
+  Future<void> reconcile() => _queue.run(() async {
     await load();
     await _configure(force: false);
   });
@@ -165,6 +145,7 @@ class WidgetSyncService {
           'enabled': enabled.value,
           'minutes': minutes.value,
           'generation': _generation,
+          'courseKey': AccountCache(account).courses,
         });
         await load();
         if (oldAlarmId != null && oldAlarmId != _alarmId) {
@@ -320,7 +301,11 @@ Future<bool> refreshWidgetData(
     }
 
     final account = await (authenticate ?? signIn)();
-    if (account == null) throw StateError('教务会话无效');
+    if (account == null || account.isEmpty) throw StateError('教务会话无效');
+    final courseKey = AccountCache(account).courses;
+    if (prepared['courseKey'] != null && prepared['courseKey'] != courseKey) {
+      throw StateError('课表同步账号已变化');
+    }
     if (calendarConfig['enabled'] == true &&
         calendarConfig['owner'] != calendarAccountKey(account)) {
       throw StateError('日历账号已变化，请重新开启同步');
@@ -331,7 +316,7 @@ Future<bool> refreshWidgetData(
     final instant = (now ?? DateTime.now()).toUtc();
     final terms = widgetRefreshTerms(calendar, instant);
     if (terms.isEmpty) throw StateError('当前日期不在有效校历范围内');
-    final caches = await CacheHelper.loadMap(SpKeys.cacheCoursesMap);
+    final caches = await CacheHelper.loadMap(courseKey);
     final service = CourseService();
     for (final term in terms) {
       final courses = fetchCourses != null
@@ -376,7 +361,7 @@ Future<bool> refreshWidgetData(
           'baseline': baseline,
           'writes': {
             SpKeys.cacheSchoolCalendar: jsonEncode(calendar.toJson()),
-            SpKeys.cacheCoursesMap: jsonEncode(caches),
+            courseKey: jsonEncode(caches),
           },
           'snapshot': jsonEncode(encoded),
           if (calendarConfig['enabled'] == true)

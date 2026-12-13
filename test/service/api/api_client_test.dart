@@ -8,13 +8,13 @@ import 'package:charset/charset.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/model/evaluation.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:fzu_assistant/service/api/academic_service.dart';
 import 'package:fzu_assistant/service/auth_storage.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
 import 'package:fzu_assistant/service/api/session_expired_exception.dart';
-import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 模拟教务处"会话已失效"的响应：410 + nologin 页面。
@@ -329,8 +329,8 @@ void main() {
       expect(api.userId, isNull);
       final calls = adapter.calls;
       SharedPreferences.setMockInitialValues({
-        SpKeys.cacheCoursesMap: '{"202601":{"courses":[]}}',
-        SpKeys.cacheExamRoomsMap: '{"202601":[]}',
+        AccountCache('20210001').courses: '{"202601":{"courses":[]}}',
+        AccountCache('20210001').exams: '{"202601":[]}',
       });
       expect(
         await CourseService().getCourses('202601', useCache: false),

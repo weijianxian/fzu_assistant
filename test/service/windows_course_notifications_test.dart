@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
@@ -622,7 +623,7 @@ void main() {
       SpKeys.cacheSchoolCalendar: jsonEncode(
         SchoolCalendar(currentTerm: term.term, terms: [term]).toJson(),
       ),
-      SpKeys.cacheCoursesMap: jsonEncode({
+      AccountCache('student').courses: jsonEncode({
         term.term: {
           'courses': [course.toJson()],
         },

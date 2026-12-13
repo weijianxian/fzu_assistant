@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/model/calendar_export.dart';
 import 'package:fzu_assistant/model/custom_course.dart';
@@ -41,7 +42,7 @@ void main() {
       }),
     );
     await sp.setString(
-      SpKeys.cacheCoursesMap,
+      AccountCache('20230001').courses,
       jsonEncode({
         fixture.term.term: {
           'courses': [fixture.sample().toJson()],
@@ -120,7 +121,7 @@ void main() {
       useWest2Adjustments: false,
     );
     await (await SharedPreferences.getInstance()).remove(
-      SpKeys.cacheCoursesMap,
+      AccountCache('20230001').courses,
     );
     await expectLater(
       service.load(

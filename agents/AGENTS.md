@@ -61,6 +61,7 @@ lib/
       use_async_data.dart # 通用查询 Hook：加载/错误/更新时间/刷新，卸载保护及最新请求优先
     utils/               # 工具函数
       cache_helper.dart  # JSON 缓存批量读取及按键串行合并学期数据
+      serial_queue.dart  # 安全存储、会话及后台任务的串行读改写
       html_utils.dart    # HTML 解析工具
       context_ext.dart   # BuildContext 扩展（isLandscape 方向判断）
       course_sessions.dart # 课表共用的课程筛选与节次时间
@@ -78,7 +79,8 @@ lib/
       feedback/app_refresh_prompt.dart # 有旧数据时的刷新失败提示和重试
       masonry_sliver_grid.dart # 瀑布流网格封装（SliverMasonryGrid.extent + 断点常量）
       section.dart       # 区域组件
-      term_selector_button.dart # 学期选择按钮
+      selection/term_selector_button.dart # 学期选择按钮
+      selection/saved_accounts.dart # 登录页和账号管理共用的本机账号切换列表，管理页提供添加和移除
       half_screen_sheet.dart # 横屏右侧占窗口2/3，竖屏底部拖拽，独立滚动并按屏幕外侧避让系统栏
       sheet/app_bottom_sheet.dart # 普通内容的滚动适配入口，复用 showHalfScreenSheet 的横竖屏弹层、安全区及键盘处理
       sheet/sheet_drag_handle.dart # 统一顶部拖动柄，上下各8逻辑像素留白
@@ -96,7 +98,8 @@ lib/
     campus_code/         # 一码通独立底部 Tab（横屏侧栏）
       campus_code_page.dart # 消费码/入馆码竖向 PageView、消费码下方滑动提示、北京时间与临时亮度；刷新保留旧码原位替换，右下角悬浮刷新按钮，复用 SSO 登录
     guest/               # 匿名页面 如编辑器，webview等
-      login.dart         # 登录页
+      login.dart         # 登录、添加账号和指定账号重新认证
+      widgets/login_form.dart # 登录页与首次导览共用的教务表单、独立验证码会话和凭据预填
       widgets/login_mascot.dart # 横屏登录页左侧 SVG 角色，密码框聚焦时闭眼；插画位于 assets/illustrations/
       sso_login_page.dart # 统一身份认证登录，支持短信二次验证；密码不落盘
       editor_page.dart   # 通用代码编辑器（re_editor + JSON 高亮）
@@ -132,7 +135,7 @@ lib/
         learning_center_widgets.dart # 登录提示、操作确认、会话失效与官方座位导览图全屏缩放；导览图 assets/learning_center/seat-guide.jpg，座位列表和预约记录均通过右上角地图按钮打开
     my/                  # 我的（首页 tab）
       my.dart            # 我的页面主页
-      account_management_page.dart # 设置与关于之间的账号管理：教务处退出和统一 SSO 退出（含一码通、学习中心）
+      account_management_page.dart # 教务账号添加、切换和移除，当前教务处与统一 SSO 分别退出
       profile_page.dart  # 个人资料嵌入我的页面；横屏位于左侧导航内容，加载或失败时仍保留校历、设置等入口
       about/             # 关于页
       calendar/          # 校历
@@ -158,9 +161,10 @@ lib/
       secure_storage_page.dart # SecureStorage 查看/编辑
       kv_tile.dart       # 通用键值对列表项组件（支持 onTap 编辑）
   service/               # 业务逻辑
-    auth_storage.dart    # 凭据存储
+    auth_storage.dart    # 安全存储的教务账号、凭据、历史会话和当前账号
+    account_cache.dart   # 按稳定学号派生个人数据键，迁移旧缓存、按账号清理
     schedule_cache.dart  # 小组件、提醒、日历、主题预览共用的按学期解码与调休处理，损坏的学期视为未知
-    account_service.dart # 当前教务/SSO 会话状态与退出清理；教务退出先清 SSO 再清凭据和账号缓存
+    account_service.dart # 教务登录、切换、移除和退出，协调当前会话与各账号的 SSO 授权
     captcha_solver.dart  # 验证码识别
     update_service.dart  # 更新检查服务
     app_themes.dart      # 默认色卡、统一 ThemeData 和 InterfaceTheme（经典列表/卡片分组）
@@ -176,7 +180,7 @@ lib/
     android_task_scheduler.dart # android_alarm_manager_plus 的命名任务分发、后台入口、计划持久化/取消与 flutter_local_notifications 展示
     android_permissions_service.dart # 应用预期权限的实际授权状态读取和系统权限设置跳转
     api/                 # API 相关服务
-      api_client.dart    # Dio 单例与请求会话代次；显式登录/退出使旧请求失效，同账号自动续会话可重试并继续保存有效结果；studentId 为稳定学号，userId 为会话 identifier
+      api_client.dart    # 当前教务 Dio 单例及临时登录客户端；换号或退出使旧请求失效，同账号自动续会话可重试；studentId 为稳定学号，userId 为会话 identifier
       academic_service.dart # 教务查询兼容入口、培养计划、成绩、学分、空教室和通知
       academic_calendar_service.dart # 校历、学期与事件查询
       exam_room_service.dart # 独立考场查询及首页课表与考试的联合加载
@@ -317,6 +321,9 @@ lib/
 - Android 明日课程提醒默认关闭，默认北京时间 21:00；预生成未来 180 天的通知正文，使用 android_alarm_manager_plus 精确唤醒，在独立后台 Dart isolate 执行命名任务，通过 flutter_local_notifications 展示通知，不依赖前台页面或网络。通知与精确闹钟由用户授权；刷新缓存、调课/隐藏课程/语言设置变更和应用恢复前台时重排，退出教务账号取消计划及测试通知。根据校历日期匹配实际学期，不跟随界面选择的历史学期；缺少课表/校历或超出有效课表周次时提示刷新，不误报无课。AndroidTaskScheduler 持久化计划，闹钟设置 exact/wakeup/allowWhileIdle/rescheduleOnReboot；后台入口保留 @pragma(vm:entry-point)，不引用 UI/主 isolate 内存，执行前核对任务代次防止退出或重排后展示旧通知；插件负责重启恢复。通知默认高重要性、公开锁屏内容，现有系统渠道的用户设置不能由应用强制覆盖，设置提供渠道直达入口。开发者工具仅 Android 显示“Notify in one minute”，使用独立测试闹钟，重复点击替换旧测试，不影响正式计划。
 
 - 教务处成功登录后，将账号绑定的历史 Cookie 与 identifier 保存到 SecureStorage；启动/同账号登录失败且有历史会话时进入缓存模式，保留稳定学号，旧 identifier 不用于业务请求。课表、考场、校历与事件优先展示已有缓存，强制刷新也不得清空缓存；主页提示缓存模式并支持重试登录，退出教务账号同时删除历史会话。
+- 本机账号以稳定学号区分，凭据和历史会话保存在 SecureStorage 的 `fzu_academic_accounts_v2`。课表、考场、学业动态、学期列表和所选学期的本机保存键带学号 SHA-256 后缀。校历、事件和公开调休共用。旧版个人缓存仅迁移给旧凭据对应账号，重复启动不得覆盖已迁移的数据。Android 夜间任务绑定账号课表键，原生提交同时检查任务代次、输入基线与课表键。同步备份沿用原设置白名单。
+- “我的 → 账号管理”提供添加、切换和确认移除其他教务账号。登录页可选择已保存账号，横屏用 `AppExpansionTile` 默认收起账号列表。添加使用空白表单，重新认证锁定目标学号，手动修改预填学号时清空原密码。验证码、登录请求和 Cookie 在独立客户端完成，登录成功或恢复目标账号本人的缓存会话后才切换。切换使旧请求、原生浏览器和后台计划失效，保留各账号的 SSO 授权，恢复目标学期并清空根导航栈。切换到不同学号时断开原账号的系统日历同步。
+- 退出教务或移除账号只删除该账号的凭据、教务缓存及 SSO 会话，保留自定义课程和隐藏记录。单独退出 SSO 仅清理当前账号的统一认证、一码通和学习中心会话。
 
 - **每次项目结构或技术栈变更后，必须同步更新本 AGENTS.md 文件**
 

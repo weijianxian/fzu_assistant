@@ -43,11 +43,13 @@ internal class WidgetSyncStore(
         const val BASELINE_REVISION = "__fzu_widget_bridge_revision"
         const val FIRST_ALARM_ID = 1_000_000
         const val LAST_ALARM_ID = Int.MAX_VALUE - 1_000
+        private const val LEGACY_COURSES = "cache_courses_map"
+        private val scopedCourses = Regex("""cache_courses_map\.[a-f0-9]{64}""")
 
         // Logical names match SpKeys and CustomCourseStore.storageKey.
         val CACHE_KEYS = setOf(
             "cache_school_calendar",
-            "cache_courses_map",
+            LEGACY_COURSES,
             "cache_holiday_adjustments_map",
         )
         val INPUT_KEYS = (CACHE_KEYS + setOf(
@@ -76,7 +78,13 @@ internal class WidgetSyncStore(
         )
     }
 
-    fun configure(enabled: Boolean, minutes: Int, generation: String) = synchronized(LOCK) {
+    fun configure(
+        enabled: Boolean,
+        minutes: Int,
+        generation: String,
+        courseKey: String? = null,
+    ) = synchronized(LOCK) {
+        require(courseKey == null || scopedCourses.matches(courseKey)) { "课表缓存键无效" }
         require(minutes in 0..1439) { "同步时间无效" }
         require(generation.isNotBlank()) { "缺少同步代次" }
         require(generation !in fence.revoked) { "已撤销的同步代次不可复用" }
@@ -96,6 +104,7 @@ internal class WidgetSyncStore(
             "automaticEnabled" to enabled,
             "minutes" to minutes,
             "generation" to generation,
+            "courseKey" to courseKey,
             "alarmId" to alarmId,
             "alarmCounter" to alarmId,
             // Configuring even the same generation invalidates prepared work.
@@ -112,6 +121,7 @@ internal class WidgetSyncStore(
         (state.read()["generation"] as? String)?.let(fence.revoked::add)
         transaction(listOf(state to mapOf(
             "generation" to null,
+            "courseKey" to null,
             "alarmId" to null,
             "revision" to UUID.randomUUID().toString(),
             "lastSuccess" to null,
@@ -142,7 +152,7 @@ internal class WidgetSyncStore(
     fun prepare(generation: String, manual: Boolean): Map<String, Any?>? = synchronized(LOCK) {
         val values = state.read()
         if (!valid(values, generation, manual)) return@synchronized null
-        mapOf("baseline" to baseline(flutter.read(), values))
+        mapOf("baseline" to baseline(flutter.read(), values), "courseKey" to values["courseKey"])
     }
 
     /** Foreground reads need no account/task generation. */
@@ -155,7 +165,9 @@ internal class WidgetSyncStore(
      * method, including whole-map WebDAV restores and cache deletion.
      */
     fun writeInputs(writes: Map<String, Any?>): Boolean = synchronized(LOCK) {
-        require(writes.keys.all { "flutter.$it" in INPUT_KEYS }) { "不允许写入非小组件输入" }
+        require(writes.keys.all { "flutter.$it" in INPUT_KEYS || scopedCourses.matches(it) }) {
+            "不允许写入非小组件输入"
+        }
         require(writes.values.all { it == null || it is String || it is Boolean }) {
             "小组件输入仅支持字符串、布尔值或删除"
         }
@@ -169,7 +181,7 @@ internal class WidgetSyncStore(
 
     /** Merge one term into the latest native map; never use a Dart-side copy. */
     fun writeCacheTerm(key: String, term: String, value: String): Boolean = synchronized(LOCK) {
-        require(key in CACHE_KEYS) { "不允许写入非课表缓存" }
+        require(key in CACHE_KEYS || scopedCourses.matches(key)) { "不允许写入非课表缓存" }
         val merged = WidgetSnapshotValidator.mergeCacheTerm(
             flutter.read()["flutter.$key"], term, value,
         )
@@ -196,9 +208,15 @@ internal class WidgetSyncStore(
     private fun baseline(
         preferences: Map<String, Any?>,
         values: Map<String, Any?>,
-    ): Map<String, Any?> = INPUT_KEYS.associateWith { key ->
-        scalar(preferences[key])
-    } + (BASELINE_REVISION to "${values["revision"] ?: ""}/${fence.revision}")
+    ): Map<String, Any?> {
+        val courseKey = courseKey(values)
+        val inputs = INPUT_KEYS - "flutter.$LEGACY_COURSES" + "flutter.$courseKey"
+        return inputs.associateWith { scalar(preferences[it]) } +
+            (BASELINE_REVISION to "${values["revision"] ?: ""}/${fence.revision}")
+    }
+
+    private fun courseKey(values: Map<String, Any?>): String =
+        (values["courseKey"] as? String)?.takeIf(scopedCourses::matches) ?: LEGACY_COURSES
 
     private fun matches(expected: Map<String, Any?>, current: Map<String, Any?>): Boolean =
         expected.keys == current.keys && expected.mapValues { scalar(it.value) } == current
@@ -224,7 +242,8 @@ internal class WidgetSyncStore(
         // Missing keys and explicit null differ: callers must return the whole
         // opaque baseline, including nulls for absent native preferences.
         if (!matches(expected, current)) return@synchronized false
-        require(writes.keys.all { it in CACHE_KEYS }) { "不允许写入非课表缓存" }
+        val allowed = CACHE_KEYS - LEGACY_COURSES + courseKey(values)
+        require(writes.keys.all { it in allowed }) { "不允许写入其他账号或非课表缓存" }
         writes.values.forEach(WidgetSnapshotValidator::validateCache)
         WidgetSnapshotValidator.validate(snapshot)
         val timestamp = now()

@@ -149,12 +149,12 @@ class CourseService {
     String term,
     List<Course> courses,
     int updatedAt,
-    void Function() guard,
+    AcademicSessionGuard session,
   ) {
-    return CacheHelper.saveForKey(SpKeys.cacheCoursesMap, term, {
+    return CacheHelper.saveForKey(session.cache.courses, term, {
       'courses': courses.map((c) => c.toJson()).toList(),
       'updatedAt': updatedAt,
-    }, guard: guard);
+    }, guard: session.check);
   }
 
   // ─── 按学期推算 firstMonday ───
@@ -253,7 +253,7 @@ class CourseService {
         ? changes.begin(session.account!)
         : null;
     Future<CourseLoadResult?> readCache() async {
-      final map = await CacheHelper.loadMap(SpKeys.cacheCoursesMap);
+      final map = await CacheHelper.loadMap(session.cache.courses);
       session.check();
       final cached = Course.cachedTerm(map[term]);
       if (cached == null) return null;
@@ -313,7 +313,7 @@ class CourseService {
       final saved = await changes.saveIfCurrent(
         observation,
         'courses:$term',
-        () => _saveCourseCache(term, courses, updatedAt, session.check),
+        () => _saveCourseCache(term, courses, updatedAt, session),
       );
       session.check();
       if (!saved) {
@@ -332,7 +332,7 @@ class CourseService {
         // 本地动态存储异常时仍返回查询到的课表。
       }
     } else if (persistCache) {
-      await _saveCourseCache(term, courses, updatedAt, session.check);
+      await _saveCourseCache(term, courses, updatedAt, session);
     }
     session.check();
     return (

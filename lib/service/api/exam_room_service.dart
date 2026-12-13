@@ -1,5 +1,4 @@
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
-import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/exam_room.dart';
 import 'package:fzu_assistant/service/academic_changes_service.dart';
@@ -67,11 +66,11 @@ mixin class ExamRoomService {
     bool listTerms = false,
   }) async {
     final maps = await CacheHelper.loadMaps([
-      SpKeys.cacheExamRoomsMap,
-      SpKeys.cacheCoursesMap,
+      session.cache.exams,
+      session.cache.courses,
     ]);
-    final exams = maps[SpKeys.cacheExamRoomsMap]!;
-    final courses = maps[SpKeys.cacheCoursesMap]!;
+    final exams = maps[session.cache.exams]!;
+    final courses = maps[session.cache.courses]!;
     session.check();
     if (listTerms) {
       _cachedExamTerms = {...exams.keys, ...courses.keys}.toList()
@@ -113,7 +112,7 @@ mixin class ExamRoomService {
     final courses = result.courses;
     final List<ExamRoomInfo> exams;
     if (result.fromCache) {
-      final map = await CacheHelper.loadMap(SpKeys.cacheExamRoomsMap);
+      final map = await CacheHelper.loadMap(session.cache.exams);
       exams = ExamRoomInfo.cachedTerm(
         map[term],
         courses: courses,
@@ -194,7 +193,7 @@ mixin class ExamRoomService {
     final saved = await changes.saveIfCurrent(
       observation,
       'exams:$term',
-      () => CacheHelper.saveForKey(SpKeys.cacheExamRoomsMap, term, {
+      () => CacheHelper.saveForKey(session.cache.exams, term, {
         'rooms': rooms.map((r) => r.toJson()).toList(),
         'updatedAt': timestamp,
       }, guard: session.check),

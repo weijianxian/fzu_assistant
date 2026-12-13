@@ -2,6 +2,7 @@ import 'package:fzu_assistant/common/utils/cache_helper.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/model/calendar.dart';
 import 'package:fzu_assistant/model/course.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
 
 /// 本地课表的一次读取。缺失或损坏的学期不参与提醒、日历写入和小组件发布。
@@ -12,10 +13,14 @@ class ScheduleCache {
   final Map<String, List<Course>> coursesByTerm;
   final Map<String, int> updatedAt;
 
-  static Future<ScheduleCache> load({required bool useWest2Adjustments}) async {
+  static Future<ScheduleCache> load({
+    required String? account,
+    required bool useWest2Adjustments,
+  }) async {
+    final courseKey = AccountCache(account).courses;
     final inputs = await CacheHelper.loadMaps([
       SpKeys.cacheSchoolCalendar,
-      SpKeys.cacheCoursesMap,
+      courseKey,
       if (useWest2Adjustments) SpKeys.cacheHolidayAdjustmentsMap,
     ]);
     final calendar = inputs[SpKeys.cacheSchoolCalendar]!;
@@ -23,7 +28,7 @@ class ScheduleCache {
       calendar: calendar.isEmpty
           ? const SchoolCalendar(currentTerm: '', terms: [])
           : SchoolCalendar.fromJson(calendar),
-      caches: inputs[SpKeys.cacheCoursesMap]!,
+      caches: inputs[courseKey]!,
       holidays: inputs[SpKeys.cacheHolidayAdjustmentsMap] ?? const {},
     );
   }

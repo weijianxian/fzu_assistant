@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
 import 'package:fzu_assistant/common/widget/layout/app_theme_background.dart';
 import 'package:fzu_assistant/common/widget/settings/settings_radio_tile.dart';
@@ -1945,19 +1946,27 @@ void main() {
           ],
         ).toJson(),
       );
-      await CacheHelper.saveForKey(SpKeys.cacheCoursesMap, '202601', {
-        'courses': [course.toJson()],
-      });
-      await CacheHelper.saveForKey(SpKeys.cacheExamRoomsMap, '202601', [
-        const ExamRoomInfo(
-          courseName: '缓存考试',
-          credit: '2',
-          teacher: '',
-          date: '',
-          time: '',
-          location: '',
-        ).toJson(),
-      ]);
+      await CacheHelper.saveForKey(
+        AccountCache('preview-student').courses,
+        '202601',
+        {
+          'courses': [course.toJson()],
+        },
+      );
+      await CacheHelper.saveForKey(
+        AccountCache('preview-student').exams,
+        '202601',
+        [
+          const ExamRoomInfo(
+            courseName: '缓存考试',
+            credit: '2',
+            teacher: '',
+            date: '',
+            time: '',
+            location: '',
+          ).toJson(),
+        ],
+      );
       settings.selectedSemesterKey.value = '202601';
       final original = _profile(
         light: ThemeVariant(coursePalette: const [0xff00aa88]),
@@ -2028,14 +2037,18 @@ void main() {
       expect(settings.activeCustomTheme.value, same(original));
       expect(settings.customThemes.value, isEmpty);
       await _revealPreview(tester);
-      await CacheHelper.saveForKey(SpKeys.cacheCoursesMap, '202601', {
-        'updatedAt': DateTime.now().millisecondsSinceEpoch,
-        'courses': [
-          course.toJson()
-            ..['name'] = '新缓存课程'
-            ..['rawExamTime'] = '2026年11月6日15:00-17:00旗山西2-102',
-        ],
-      });
+      await CacheHelper.saveForKey(
+        AccountCache('preview-student').courses,
+        '202601',
+        {
+          'updatedAt': DateTime.now().millisecondsSinceEpoch,
+          'courses': [
+            course.toJson()
+              ..['name'] = '新缓存课程'
+              ..['rawExamTime'] = '2026年11月6日15:00-17:00旗山西2-102',
+          ],
+        },
+      );
       await tester.pumpAndSettle();
       expect(find.text('缓存高数'), findsNothing);
       expect(find.text('新缓存课程'), findsOneWidget);

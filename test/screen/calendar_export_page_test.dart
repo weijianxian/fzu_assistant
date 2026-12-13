@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/screen/settings/calendar_export_page.dart';
@@ -51,7 +52,7 @@ void main() {
       }),
     );
     await sp.setString(
-      SpKeys.cacheCoursesMap,
+      AccountCache('20230001').courses,
       jsonEncode({
         fixture.term.term: {
           'courses': [

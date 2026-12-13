@@ -90,34 +90,42 @@ Future<void> _cacheSchedule({int weeksBefore = 4}) async {
       ],
     ).toJson(),
   );
-  await CacheHelper.saveForKey(SpKeys.cacheCoursesMap, term, {
-    'courses': [
-      Course(
-        type: '',
-        name: '数学',
-        credits: '2',
-        electiveType: '',
-        examType: '',
-        teacher: '教师',
-        rawExamTime: '',
-        remark: '',
-        adjustRules: [],
-        scheduleRules: [
-          CourseScheduleRule(
-            location: '西2-101',
-            startClass: 1,
-            endClass: 2,
-            startWeek: 1,
-            endWeek: 19,
-            weekday: 1,
-            single: true,
-            double: true,
-          ),
-        ],
-      ).toJson(),
-    ],
-  });
-  await CacheHelper.saveForKey(SpKeys.cacheExamRoomsMap, term, []);
+  await CacheHelper.saveForKey(
+    ApiClient.instance.captureSession().cache.courses,
+    term,
+    {
+      'courses': [
+        Course(
+          type: '',
+          name: '数学',
+          credits: '2',
+          electiveType: '',
+          examType: '',
+          teacher: '教师',
+          rawExamTime: '',
+          remark: '',
+          adjustRules: [],
+          scheduleRules: [
+            CourseScheduleRule(
+              location: '西2-101',
+              startClass: 1,
+              endClass: 2,
+              startWeek: 1,
+              endWeek: 19,
+              weekday: 1,
+              single: true,
+              double: true,
+            ),
+          ],
+        ).toJson(),
+      ],
+    },
+  );
+  await CacheHelper.saveForKey(
+    ApiClient.instance.captureSession().cache.exams,
+    term,
+    [],
+  );
 }
 
 void main() {
@@ -156,8 +164,8 @@ void main() {
       await _cacheSchedule();
       if (!keepCourses) {
         await CacheHelper.removeAll([
-          SpKeys.cacheCoursesMap,
-          SpKeys.cacheExamRoomsMap,
+          ApiClient.instance.captureSession().cache.courses,
+          ApiClient.instance.captureSession().cache.exams,
         ]);
       }
     });
@@ -356,7 +364,9 @@ void main() {
     addTearDown(settings.dispose);
     await tester.runAsync(() async {
       await _cacheSchedule();
-      await CacheHelper.removeAll([SpKeys.cacheExamRoomsMap]);
+      await CacheHelper.removeAll([
+        ApiClient.instance.captureSession().cache.exams,
+      ]);
     });
     ApiClient.instance.usingCachedSession.value = true;
     addTearDown(() => ApiClient.instance.usingCachedSession.value = false);

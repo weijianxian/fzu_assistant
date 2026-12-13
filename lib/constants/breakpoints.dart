@@ -21,3 +21,10 @@ const kToolTileMaxWidth = 600.0;
 /// 工具箱上图标、下标题的最小列宽；普通手机约五列。
 /// 随原生菜单字号及文字缩放增宽、减少列数，长标题换行，末行保持等宽。
 const kToolboxCardMinWidth = 64.0;
+
+/// 账号行在大字号下依次收起退出文字和前导图标，优先为学号留出宽度。
+const kAccountTextActionMinWidth = 320.0;
+const kAccountIconMinWidth = 180.0;
+
+/// 登录页可并排显示验证码的最小内容宽度。
+const kLoginCaptchaRowMinWidth = 276.0;

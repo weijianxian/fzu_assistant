@@ -83,8 +83,18 @@
   "accountAcademic": "教务处",
   "accountSso": "统一身份认证（SSO）",
   "accountSignedOut": "未登录",
-  "accountSsoDescription": "管理统一认证、一码通和学习中心的登录状态",
-  "accountAcademicLogoutDescription": "退出教务处，并清除当前账号的统一认证、一码通和学习中心登录状态。",
+  "accountSsoDescription": "已登录",
+  "accountAcademicLogoutDescription": "将从本机移除当前账号的登录凭据、教务缓存和统一认证会话，保留自定义课程和隐藏记录。",
+  "accountAdd": "添加账号",
+  "accountSwitch": "切换账号",
+  "accountSaved": "已保存的账号",
+  "accountRemove": "移除账号",
+  "accountRemoveLabel": "移除账号 {account}",
+  "@accountRemoveLabel": {"placeholders": {"account": {"type": "String"}}},
+  "accountRemoveDescription": "移除 {account} 的本机登录凭据、教务缓存和统一认证会话？自定义课程和隐藏记录会保留。",
+  "@accountRemoveDescription": {"placeholders": {"account": {"type": "String"}}},
+  "accountLoginRequired": "请重新登录此账号",
+  "accountSwitching": "正在切换账号",
 
   "campusSwipeHint": "上下滑动切换消费码和入馆码",
   "campusCode": "一码通",
@@ -147,6 +157,8 @@
   "@password": {
     "description": "password"
   },
+  "showPassword": "显示密码",
+  "hidePassword": "隐藏密码",
   "captcha": "验证码",
   "@captcha": {
     "description": "captcha"
@@ -163,14 +175,7 @@
   "@loginValidationError": {
     "description": "loginValidationError"
   },
-  "captchaFetchFailed": "获取验证码失败: {error}",
-  "@captchaFetchFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "captchaFetchFailed": "验证码加载失败，请点击获取验证码重试",
   "weekN": "第 {week} 周",
   "@weekN": {
     "placeholders": {

@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
-import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fzu_assistant/common/utils/course_sessions.dart';
 import 'package:fzu_assistant/model/course.dart';
@@ -53,7 +53,7 @@ void main() {
   });
   test('开关关闭不请求 west2，开启解析公开响应，原始课表缓存不变', () async {
     SharedPreferences.setMockInitialValues({});
-    await CacheHelper.saveForKey(SpKeys.cacheCoursesMap, '202601', {
+    await CacheHelper.saveForKey(AccountCache(null).courses, '202601', {
       'courses': [course.toJson()],
     });
     final dio = Dio();

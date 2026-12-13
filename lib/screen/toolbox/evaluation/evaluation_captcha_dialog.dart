@@ -138,7 +138,7 @@ class _CaptchaDialogContent extends HookWidget {
         if (image.isEmpty) throw const FormatException();
         captchaImage.value = image;
       } catch (_) {
-        if (active()) submitError.value = l10n.captchaFetchFailed(l10n.captcha);
+        if (active()) submitError.value = l10n.captchaFetchFailed;
       } finally {
         if (active()) loadingCaptcha.value = false;
       }
@@ -233,9 +233,7 @@ class _CaptchaDialogContent extends HookWidget {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (active() && captchaImage.value == image) {
                           captchaImage.value = null;
-                          submitError.value = l10n.captchaFetchFailed(
-                            l10n.captcha,
-                          );
+                          submitError.value = l10n.captchaFetchFailed;
                         }
                       });
                       return const SizedBox.shrink();

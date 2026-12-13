@@ -539,6 +539,7 @@ class WindowsCourseNotifications with WidgetsBindingObserver {
     DateTime now,
   ) async {
     final schedule = await ScheduleCache.load(
+      account: account,
       useWest2Adjustments: settings.useWest2Adjustments,
     );
     final locale =

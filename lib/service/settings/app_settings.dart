@@ -8,6 +8,7 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/common/utils/github_proxy.dart';
 import 'package:fzu_assistant/service/app_themes.dart';
 import 'package:fzu_assistant/model/hidden_course_session.dart';
@@ -49,6 +50,7 @@ class AppSettings {
   // 学期相关
   final selectedSemesterKey = ValueNotifier<String>(''); // 空 = 自动当前学期
   final termsKey = ValueNotifier<List<String>>([]);
+  AccountCache? _academicCache;
 
   // 网页注入
   final siteInjectionEnabled = ValueNotifier<bool>(true);
@@ -176,12 +178,7 @@ class AppSettings {
       sp.getString(SpKeys.githubProxyBaseUrl) ?? GitHubProxy.defaultBaseUrl,
     );
 
-    final termsRaw = sp.getString(SpKeys.termsList);
-    if (termsRaw != null) {
-      try {
-        termsKey.value = List<String>.from(jsonDecode(termsRaw));
-      } catch (_) {}
-    }
+    termsKey.value = _readTerms(sp, SpKeys.termsList);
 
     final hiddenRaw = sp.getString(SpKeys.hiddenCourseSessions);
     if (hiddenRaw != null) {
@@ -207,7 +204,6 @@ class AppSettings {
       SpKeys.themeKey: themeKey,
       SpKeys.themeMode: themeModeKey,
       SpKeys.localeKey: localeKey,
-      SpKeys.selectedSemester: selectedSemesterKey,
     }.entries) {
       _persist(
         entry.value,
@@ -233,8 +229,18 @@ class AppSettings {
     );
     _persist(
       termsKey,
-      (value) => sp.setString(SpKeys.termsList, jsonEncode(value)),
+      (value) => sp.setString(
+        _academicCache?.terms ?? SpKeys.termsList,
+        jsonEncode(value),
+      ),
     );
+    _persist(selectedSemesterKey, (value) async {
+      final key = _academicCache?.semester;
+      // WebDAV 继续使用当前账号的选择，不把本机账号列表写入备份。
+      final saved = sp.setString(SpKeys.selectedSemester, value);
+      if (key != null) await sp.setString(key, value);
+      return saved;
+    });
     _persist(
       githubProxyBaseUrl,
       (value) => sp.setString(
@@ -250,6 +256,30 @@ class AppSettings {
         jsonEncode(value.map((s) => s.toJson()).toList()),
       ),
     );
+  }
+
+  static List<String> _readTerms(SharedPreferences sp, String key) {
+    final raw = sp.get(key);
+    if (raw is String) {
+      try {
+        final terms = jsonDecode(raw);
+        if (terms is List) return terms.whereType<String>().toList();
+      } on FormatException {
+        // 下次课表刷新会补充可用学期。
+      }
+    }
+    return [];
+  }
+
+  Future<void> bindAcademicAccount(String? account) async {
+    final sp = await SharedPreferences.getInstance();
+    if (_disposed) return;
+    final cache = _academicCache = account == null
+        ? null
+        : AccountCache(account);
+    termsKey.value = cache == null ? [] : _readTerms(sp, cache.terms);
+    final selected = cache == null ? null : sp.get(cache.semester);
+    selectedSemesterKey.value = selected is String ? selected : '';
   }
 
   static void _persist<T>(

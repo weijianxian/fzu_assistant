@@ -1,10 +1,5 @@
 import 'dart:async';
-
-import 'package:fzu_assistant/model/custom_course.dart';
-import 'package:fzu_assistant/service/schedule_cache.dart';
-import 'package:fzu_assistant/service/custom_course_store.dart';
-
-import 'package:fzu_assistant/service/android_task_scheduler.dart';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -13,8 +8,14 @@ import 'package:fzu_assistant/common/utils/course_sessions.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/calendar.dart';
 import 'package:fzu_assistant/model/course.dart';
+import 'package:fzu_assistant/model/custom_course.dart';
+import 'package:fzu_assistant/service/android_task_scheduler.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
+import 'package:fzu_assistant/service/api/session_expired_exception.dart';
+import 'package:fzu_assistant/service/course_live_updates_controller.dart';
+import 'package:fzu_assistant/service/custom_course_store.dart';
+import 'package:fzu_assistant/service/schedule_cache.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
 import 'package:fzu_assistant/service/windows_course_notifications.dart';
 
@@ -68,7 +69,12 @@ class CourseReminderService {
     if (WindowsCourseNotifications.supported) {
       await WindowsCourseNotifications.instance.cancel();
     } else if (androidSupported) {
-      await AndroidTaskScheduler.cancelAll();
+      try {
+        await AndroidTaskScheduler.cancelAll();
+      } catch (_) {
+        // 本地任务代次优先撤销，系统通知清理失败时仍需完成账号切换。
+        error.value = true;
+      }
     }
   }
 
@@ -96,17 +102,27 @@ class CourseReminderService {
     }
     if (!androidSupported) return;
     final revision = ++_revision;
-    final account = ApiClient.instance.studentId;
-    bool stale() =>
-        revision != _revision || account != ApiClient.instance.studentId;
+    final session = ApiClient.instance.captureSession();
+    final account = session.account;
+    bool stale() {
+      if (revision != _revision) return true;
+      try {
+        session.check();
+        return false;
+      } on SessionExpiredException {
+        return true;
+      }
+    }
+
     try {
       if (stale()) return;
       if (!settings.courseReminderEnabled.value || account == null) {
         await AndroidTaskScheduler.replaceCoursePlans([]);
-        error.value = false;
+        if (!stale()) error.value = false;
         return;
       }
       final schedule = await ScheduleCache.load(
+        account: account,
         useWest2Adjustments: settings.useWest2Adjustments,
       );
       final locale =
@@ -220,18 +236,85 @@ class CourseReminderService {
     return plans;
   }
 
+  /// A nightly commit can replace the timetable after the alarm was armed.
+  /// This path runs without an Activity or a foreground academic session.
+  static Future<({String title, String body})?> reminderForAlarm(
+    DateTime scheduledAt, {
+    String fallbackLocale = 'system',
+  }) async {
+    var source = await CourseLiveUpdatesController.readSnapshot();
+    if (source.generation?.isNotEmpty != true) return null;
+    // Days start at Beijing midnight in the snapshot. Advancing the scheduled
+    // instant by 24 hours selects tomorrow even for a delayed delivery.
+    final tomorrow = scheduledAt.toUtc().add(const Duration(days: 1));
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final schedule = _alarmSchedule(source.snapshot, fallbackLocale);
+      if (schedule == null) return null;
+      final l10n = await schedule.loadLocalizations();
+      final courses = schedule.timelineAt(tomorrow)?.courses;
+      final body = courses == null
+          ? l10n.courseReminderUnknown
+          : _firstCourses(
+              courses.map(
+                (c) => (
+                  startClass: c.startClass,
+                  name: c.name,
+                  location: c.location,
+                ),
+              ),
+              l10n,
+            );
+      final latest = await CourseLiveUpdatesController.readSnapshot();
+      if (latest.generation != source.generation) return null;
+      if (latest == source) {
+        return (title: l10n.courseReminderTitle, body: body);
+      }
+      // A same-session refresh completed during decoding. Retry its snapshot.
+      source = latest;
+    }
+    return null;
+  }
+
+  static CourseLiveUpdateSchedule? _alarmSchedule(String? raw, String locale) {
+    // With a valid account generation an empty cache means unknown coverage.
+    // A signed-out snapshot explicitly revokes delivery.
+    final unknown = CourseLiveUpdateSchedule(days: const [], locale: locale);
+    if (raw == null || raw.isEmpty) return unknown;
+    try {
+      final json = jsonDecode(raw);
+      if (json is! Map<String, dynamic>) return unknown;
+      if (json['signedIn'] == false) return null;
+      return CourseLiveUpdateSchedule.fromJson(json, fallbackLocale: locale);
+    } on FormatException {
+      return unknown;
+    } on TypeError {
+      return unknown;
+    }
+  }
+
   static String reminderBody(
     List<CourseSession> sessions,
     AppLocalizations l10n,
+  ) => _firstCourses(
+    sessions.map(
+      (s) =>
+          (startClass: s.startClass, name: s.course.name, location: s.location),
+    ),
+    l10n,
+  );
+
+  static String _firstCourses(
+    Iterable<({int startClass, String name, String location})> courses,
+    AppLocalizations l10n,
   ) {
-    if (sessions.isEmpty) return l10n.courseReminderRest;
-    final first = sessions.first.startClass;
-    return sessions
+    if (courses.isEmpty) return l10n.courseReminderRest;
+    final first = courses.first.startClass;
+    return courses
         .where((s) => s.startClass == first)
         .map(
           (s) => l10n.courseReminderCourse(
             coursePeriodTimes[first - 1].$1,
-            s.course.name,
+            s.name,
             s.location,
           ),
         )

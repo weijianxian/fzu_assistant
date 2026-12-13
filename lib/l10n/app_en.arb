@@ -83,8 +83,18 @@
   "accountAcademic": "Academic affairs",
   "accountSso": "Single sign-on (SSO)",
   "accountSignedOut": "Signed out",
-  "accountSsoDescription": "Manage SSO, campus codes and learning center sessions",
-  "accountAcademicLogoutDescription": "Sign out of academic affairs and clear this account's SSO, campus code and learning center sessions.",
+  "accountSsoDescription": "Signed in",
+  "accountAcademicLogoutDescription": "Remove this account’s credentials, academic cache and SSO sessions from this device. Custom courses and hidden classes will be kept.",
+  "accountAdd": "Add account",
+  "accountSwitch": "Switch account",
+  "accountSaved": "Saved accounts",
+  "accountRemove": "Remove account",
+  "accountRemoveLabel": "Remove account {account}",
+  "@accountRemoveLabel": {"placeholders": {"account": {"type": "String"}}},
+  "accountRemoveDescription": "Remove credentials, academic cache and SSO sessions for {account} from this device? Custom courses and hidden classes will be kept.",
+  "@accountRemoveDescription": {"placeholders": {"account": {"type": "String"}}},
+  "accountLoginRequired": "Sign in to this account again",
+  "accountSwitching": "Switching accounts",
 
   "campusSwipeHint": "Swipe up or down to switch codes",
   "campusCode": "Campus code",
@@ -147,6 +157,8 @@
   "@password": {
     "description": "password"
   },
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
   "captcha": "Captcha",
   "@captcha": {
     "description": "captcha"
@@ -163,14 +175,7 @@
   "@loginValidationError": {
     "description": "loginValidationError"
   },
-  "captchaFetchFailed": "Failed to get captcha: {error}",
-  "@captchaFetchFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "captchaFetchFailed": "Couldn’t load the captcha. Select Get captcha to retry.",
   "weekN": "Week {week}",
   "@weekN": {
     "placeholders": {

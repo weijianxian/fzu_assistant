@@ -7,10 +7,12 @@ import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/service/course_live_update_service.dart';
 import 'package:fzu_assistant/service/course_live_updates_controller.dart';
+import 'package:fzu_assistant/service/course_reminder_service.dart';
 import 'package:fzu_assistant/service/widget_sync_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// 闹钟只保存任务名和 JSON 参数，回调在插件的后台 isolate 执行。
 /// 后续定时代码在 [dispatchAndroidTask] 中增加明确的任务分支。
@@ -80,12 +82,12 @@ abstract final class AndroidTaskScheduler {
       });
 
   static Future<void> cancelAll() => _serialize(() async {
-    await const MethodChannel('com.weijx.fzu_assistant/reminders')
-        .invokeMethod<void>('cancelLegacy');
     final sp = await SharedPreferences.getInstance();
     await sp.remove(_generationKey);
     await sp.remove(_testGenerationKey);
     await sp.remove(_plansKey);
+    await const MethodChannel('com.weijx.fzu_assistant/reminders')
+        .invokeMethod<void>('cancelLegacy');
     await AndroidAlarmManager.cancel(courseTaskId);
     await AndroidAlarmManager.cancel(testTaskId);
     await _cancelLivePreview();
@@ -214,7 +216,7 @@ abstract final class AndroidTaskScheduler {
         id: courseTaskId,
         at: DateTime.fromMillisecondsSinceEpoch(plan['at'] as int),
         task: 'courseReminder',
-        params: {...plan, 'generation': generation},
+        params: {'at': plan['at'], 'generation': generation},
       );
       return;
     }
@@ -266,22 +268,33 @@ Future<void> dispatchAndroidTask(int id, Map<String, dynamic> params) async {
     final key = task == 'courseReminder'
         ? AndroidTaskScheduler._generationKey
         : AndroidTaskScheduler._testGenerationKey;
-    if (sp.getString(key) != params['generation']) return;
-    String title;
-    String body;
+    final generation = params['generation'];
+    if (generation is! String || generation.isEmpty) return;
+    bool current() =>
+        sp.getString(key) == generation &&
+        (task != 'courseReminder' ||
+            sp.getBool(SpKeys.courseReminderEnabled) == true);
+    if (!current()) return;
     if (task == 'courseReminder') {
       final plans = jsonDecode(
         sp.getString(AndroidTaskScheduler._plansKey) ?? '[]',
       ) as List;
-      await AndroidTaskScheduler._scheduleNextCourse(
-        plans,
-        params['generation'] as String,
-      );
+      await AndroidTaskScheduler._scheduleNextCourse(plans, generation);
       final lateness =
           receivedAt.millisecondsSinceEpoch - (params['at'] as int);
       if (lateness > const Duration(hours: 1).inMilliseconds) return;
-      title = params['title'] as String;
-      body = params['body'] as String;
+    }
+    final plugin = await AndroidTaskScheduler.notificationPlugin();
+    String title;
+    String body;
+    if (task == 'courseReminder') {
+      final reminder = await CourseReminderService.reminderForAlarm(
+        DateTime.fromMillisecondsSinceEpoch(params['at'] as int, isUtc: true),
+        fallbackLocale: sp.getString(SpKeys.localeKey) ?? 'system',
+      );
+      if (reminder == null) return;
+      title = reminder.title;
+      body = reminder.body;
     } else if (task == 'notificationTest') {
       title = 'Notification test';
       body =
@@ -291,9 +304,8 @@ Future<void> dispatchAndroidTask(int id, Map<String, dynamic> params) async {
     } else {
       throw StateError('Unknown scheduled task: $task');
     }
-    final plugin = await AndroidTaskScheduler.notificationPlugin();
     await sp.reload();
-    if (sp.getString(key) != params['generation']) return;
+    if (!current()) return;
     await plugin.show(
       id: id,
       title: title,
@@ -301,7 +313,7 @@ Future<void> dispatchAndroidTask(int id, Map<String, dynamic> params) async {
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           AndroidTaskScheduler.notificationChannelId,
-          params['title'] as String? ?? 'Tomorrow’s classes',
+          task == 'courseReminder' ? title : 'Tomorrow’s classes',
           importance: Importance.high,
           priority: Priority.high,
           visibility: NotificationVisibility.public,

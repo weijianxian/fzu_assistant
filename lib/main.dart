@@ -11,6 +11,7 @@ import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/router/app_router.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
+import 'package:fzu_assistant/service/auth_storage.dart';
 import 'package:fzu_assistant/service/app_shortcut_service.dart';
 import 'package:fzu_assistant/service/next_course_widget_service.dart';
 import 'package:fzu_assistant/service/desktop_window.dart';
@@ -206,8 +207,21 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _autoLogin() async {
     Future<bool> authenticate() async {
-      final api = ApiClient.instance;
-      return await api.relogin() || await api.restoreCachedSession();
+      try {
+        await AuthStorage().initialize();
+        final api = ApiClient.instance;
+        final ok = await api.relogin() || await api.restoreCachedSession();
+        if (!ok) return false;
+        await widget.settingsReady;
+        if (!mounted) return false;
+        await context
+            .getInheritedWidgetOfExactType<AppSettingsProvider>()
+            ?.settings
+            .bindAcademicAccount(api.studentId);
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
 
     final login = (widget.authenticate ?? authenticate)();

@@ -5,7 +5,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
 import 'package:fzu_assistant/common/widget/layout/app_scaffold.dart';
 import 'package:fzu_assistant/common/widget/layout/app_theme_background.dart';
-import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/exam_room.dart';
@@ -199,9 +198,10 @@ Future<_PreviewSchedule> _loadSchedule(
   required bool useWest2Adjustments,
 }) async {
   final schedule = await ScheduleCache.load(
+    account: session.account,
     useWest2Adjustments: useWest2Adjustments,
   );
-  final rooms = await CacheHelper.loadMap(SpKeys.cacheExamRoomsMap);
+  final rooms = await CacheHelper.loadMap(session.cache.exams);
   session.check();
   final calendar = schedule.calendar;
   final term = preferredTerm.isNotEmpty

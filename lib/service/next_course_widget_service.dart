@@ -169,6 +169,7 @@ class NextCourseWidgetService with WidgetsBindingObserver {
       await (await SharedPreferences.getInstance()).reload();
       if (stale()) return;
       final schedule = await ScheduleCache.load(
+        account: account,
         useWest2Adjustments: useWest2Adjustments,
       );
       if (stale()) return;

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Foreground writes affecting widgets share the native background commit lock.
@@ -21,6 +22,10 @@ abstract final class WidgetPreferenceBridge {
     'locale_key',
   };
 
+  static bool isCourseCache(String key) =>
+      key == SpKeys.cacheCoursesMap ||
+      key.startsWith('${SpKeys.cacheCoursesMap}.');
+
   static Future<bool> write(
     SharedPreferences preferences,
     String key,
@@ -28,7 +33,7 @@ abstract final class WidgetPreferenceBridge {
     void Function()? guard,
   }) async {
     guard?.call();
-    if (nativeSupported && inputKeys.contains(key)) {
+    if (nativeSupported && (inputKeys.contains(key) || isCourseCache(key))) {
       try {
         final saved = await _channel.invokeMethod<bool>('writeInputs', {
           'writes': {key: value},
