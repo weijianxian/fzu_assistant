@@ -168,21 +168,12 @@ class _WelcomePageState extends State<WelcomePage>
       0 => l10n.welcomeTitle,
       1 => l10n.welcomeThemeTitle,
       2 => l10n.welcomePreferencesTitle,
-      _ when _step == _loginStep => l10n.welcomeLoginTitle,
-      _ => l10n.welcomePlatformTitle,
-    };
-    final description = switch (_step) {
-      0 => l10n.welcomeDescription,
-      1 => l10n.welcomeThemeDescription,
-      2 => l10n.welcomePreferencesDescription,
       _ when _step == _loginStep =>
         widget.destination == AppRoutes.home
             ? l10n.welcomeSignedInDescription
-            : l10n.welcomeLoginDescription,
-      _ =>
-        _android
-            ? l10n.welcomeAndroidDescription
-            : l10n.welcomeWindowsDescription,
+            : l10n.welcomeLoginTitle,
+      // Android's PlatformSettingsSection already has a heading.
+      _ => _windows ? l10n.welcomePlatformTitle : null,
     };
     final wide = MediaQuery.sizeOf(context).width >= (_windows ? 720 : 840);
     final phoneLandscape =
@@ -197,15 +188,22 @@ class _WelcomePageState extends State<WelcomePage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.asset('assets/icon/icon.png', width: 64, height: 64),
-              const SizedBox(height: 20),
-              Text(title, style: Theme.of(context).textTheme.headlineMedium),
-              const SizedBox(height: 8),
-              Text(
-                description,
-                style: Theme.of(context).textTheme.bodyLarge
-                    ?.copyWith(color: scheme.onSurfaceVariant),
+              Image.asset(
+                'assets/icon/icon.png',
+                width: 64,
+                height: 64,
+                excludeFromSemantics: true,
               ),
+              if (title != null) ...[
+                const SizedBox(height: 20),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                ),
+              ],
               const SizedBox(height: 24),
               LinearProgressIndicator(
                 value: (_step + 1) / _steps,
@@ -222,7 +220,7 @@ class _WelcomePageState extends State<WelcomePage>
               0 => _features(l10n),
               1 => _theme(l10n, settings),
               2 => _preferences(l10n, settings),
-              _ when _step == _loginStep => _login(l10n),
+              _ when _step == _loginStep => _login(),
               _ => _platform(l10n, settings),
             },
           ),
@@ -238,11 +236,14 @@ class _WelcomePageState extends State<WelcomePage>
           if (_failed)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                _permissionRequired
-                    ? l10n.reminderPermissionsRequired
-                    : l10n.welcomeSaveFailed,
-                style: TextStyle(color: scheme.error),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  _permissionRequired
+                      ? l10n.reminderPermissionsRequired
+                      : l10n.welcomeSaveFailed,
+                  style: TextStyle(color: scheme.error),
+                ),
               ),
             ),
           OverflowBar(
@@ -500,7 +501,6 @@ class _WelcomePageState extends State<WelcomePage>
           SettingSwitchTile(
             notifier: settings.showExamOnSchedule,
             title: Text(l10n.showExamOnSchedule),
-            subtitle: Text(l10n.showExamOnScheduleDescription),
           ),
           SettingSwitchTile(
             notifier: settings.showNonCurrentWeekCourses,
@@ -514,13 +514,12 @@ class _WelcomePageState extends State<WelcomePage>
           ),
           SettingSwitchTile(
             notifier: settings.siteInjectionEnabled,
-            title: Text(l10n.siteInjection),
-            subtitle: Text(l10n.siteInjectionDescription),
+            title: Text(l10n.webEnhancement),
           ),
         ],
       );
 
-  Widget _login(AppLocalizations l10n) => widget.destination == AppRoutes.home
+  Widget _login() => widget.destination == AppRoutes.home
       ? const SizedBox.shrink()
       : Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
@@ -563,7 +562,7 @@ class _WelcomePageState extends State<WelcomePage>
                 ChevronListTile(
                   leading: const Icon(Icons.notifications_active_outlined),
                   title: Text(l10n.courseReminderSettings),
-                  subtitle: Text(l10n.courseReminderSettingsSubtitle),
+                  subtitle: Text(l10n.courseReminderDescription),
                   onTap: () =>
                       context.pushNamed(AppRoutes.windowsNotifications),
                 ),

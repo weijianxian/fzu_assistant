@@ -24,16 +24,11 @@ const _headerHeight = 48.0;
 const _labelWidth = 44.0;
 const _minCellHeight = 52.0;
 
-int _currentPeriodIndex(int minutes) {
-  int parse(String time) {
-    final parts = time.split(':');
-    return int.parse(parts[0]) * 60 + int.parse(parts[1]);
-  }
+typedef _GridEntry = ({CourseSession session, String title, String? examTime});
 
-  return coursePeriodTimes.indexWhere(
-    (slot) => minutes >= parse(slot.$1) && minutes <= parse(slot.$2),
-  );
-}
+int _currentPeriodIndex(int minutes) => coursePeriodMinutes.indexWhere(
+  (slot) => minutes >= slot.start && minutes <= slot.end,
+);
 
 List<String> _weekdays(AppLocalizations l10n) => [
   l10n.monday,
@@ -408,7 +403,7 @@ class ScheduleGrid extends HookWidget {
     double cellHeight, {
     HorizontalScheduleMetrics? horizontalMetrics,
   }) {
-    final cards = <Widget>[];
+    final entries = <_GridEntry>[];
     final autoAdjust = AppSettingsProvider.of(context).autoAdjustCourse.value;
 
     final sessions = CourseSessions.forDay(
@@ -427,28 +422,6 @@ class ScheduleGrid extends HookWidget {
     );
     final l10n = AppLocalizations.of(context)!;
 
-    Widget positionCard(int start, int end, Widget child) {
-      if (horizontalMetrics != null) {
-        return Positioned(
-          left: horizontalMetrics.start(start - 1) + 4,
-          width:
-              horizontalMetrics.end(end - 1) -
-              horizontalMetrics.start(start - 1) -
-              8,
-          top: 6,
-          bottom: 6,
-          child: child,
-        );
-      }
-      return Positioned(
-        top: (start - 1) * cellHeight + 1,
-        left: 2,
-        right: 2,
-        height: (end - start + 1) * cellHeight - 2,
-        child: child,
-      );
-    }
-
     for (final session in sessions) {
       final displayName = session.adjusted
           ? '${l10n.adjustedMark}${session.course.name}'
@@ -456,29 +429,7 @@ class ScheduleGrid extends HookWidget {
           ? session.course.name
           : '${l10n.nonCurrentWeekMark}${session.course.name}';
 
-      cards.add(
-        positionCard(
-          session.startClass,
-          session.endClass,
-          Opacity(
-            opacity: session.isCurrentWeek ? 1 : 0.4,
-            child: CourseCard(
-              isHorizontal: horizontalMetrics != null,
-              course: session.course,
-              location: session.location,
-              displayName: displayName,
-              onTap: () => _showCourseDetail(
-                context,
-                session.course,
-                session.location,
-                displayName: displayName,
-                session: session,
-                weekday: wd,
-              ),
-            ),
-          ),
-        ),
-      );
+      entries.add((session: session, title: displayName, examTime: null));
     }
     // 渲染考试卡片
     if (firstMonday != null &&
@@ -496,10 +447,9 @@ class ScheduleGrid extends HookWidget {
         );
         if (examWeek != week) continue;
 
-        final (startClass, endClass) = _mapExamTimeToPeriods(exam.time);
-        if (startClass < 1 || startClass > maxCoursePeriod) continue;
-
-        final end = endClass > maxCoursePeriod ? maxCoursePeriod : endClass;
+        final minutes = exam.minutes;
+        if (minutes == null) continue;
+        final (startClass, endClass) = _mapExamTimeToPeriods(minutes);
         final examCourse = Course(
           type: '',
           name: '${l10n.scheduleExamMark}${exam.courseName}',
@@ -514,72 +464,157 @@ class ScheduleGrid extends HookWidget {
           syllabus: '',
           lessonplan: '',
         );
-        cards.add(
-          positionCard(
-            startClass,
-            end,
-            CourseCard(
-              isHorizontal: horizontalMetrics != null,
-              course: examCourse,
-              location: exam.location,
-              onTap: () =>
-                  _showCourseDetail(context, examCourse, exam.location),
-            ),
+        entries.add((
+          session: CourseSession(
+            course: examCourse,
+            startClass: startClass,
+            endClass: endClass,
+            location: exam.location,
+            adjusted: false,
           ),
-        );
+          title: examCourse.name,
+          // 在起止时间之间允许换行，窄卡片内不拆开时分。
+          examTime: exam.time.replaceFirst(RegExp(r'\s*[-–]\s*'), ' – '),
+        ));
       }
     }
 
-    return cards;
+    // 命中范围和布局共用同一坐标，横屏还要计入午休、晚饭的间隔。
+    double startOf(CourseSession session) => horizontalMetrics == null
+        ? (session.startClass - 1) * cellHeight + 1
+        : horizontalMetrics.start(session.startClass - 1) + 4;
+    double endOf(CourseSession session) => horizontalMetrics == null
+        ? session.endClass * cellHeight - 1
+        : horizontalMetrics.end(session.endClass - 1) - 4;
+
+    Widget buildCard(_GridEntry entry) {
+      final session = entry.session;
+      final start = startOf(session);
+      final end = endOf(session);
+      final horizontal = horizontalMetrics != null;
+      double? tapPosition;
+      final card = Opacity(
+        opacity: session.isCurrentWeek ? 1 : 0.4,
+        child: CourseCard(
+          isHorizontal: horizontal,
+          course: session.course,
+          location: [
+            ?entry.examTime,
+            if (session.location.isNotEmpty) session.location,
+          ].join(horizontal ? ' · ' : '\n'),
+          displayName: entry.title,
+          onTapUp: (details) {
+            final point = details.localPosition;
+            tapPosition = start + (horizontal ? point.dx : point.dy);
+          },
+          onTap: () {
+            // 键盘激活没有指针坐标，按卡片中心处理。
+            final position = tapPosition ?? (start + end) / 2;
+            tapPosition = null;
+            final choices = [
+              for (final candidate in entries)
+                if (candidate == entry ||
+                    startOf(candidate.session) <= position &&
+                        position < endOf(candidate.session))
+                  candidate,
+            ];
+            _openEntry(context, choices, wd);
+          },
+        ),
+      );
+      return horizontal
+          ? Positioned(
+              left: start,
+              width: end - start,
+              top: 6,
+              bottom: 6,
+              child: card,
+            )
+          : Positioned(
+              top: start,
+              height: end - start,
+              left: 2,
+              right: 2,
+              child: card,
+            );
+    }
+
+    return [for (final entry in entries) buildCard(entry)];
+  }
+
+  Future<void> _openEntry(
+    BuildContext context,
+    List<_GridEntry> choices,
+    int weekday,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    String description(_GridEntry entry) {
+      final session = entry.session;
+      return [
+        if (entry.examTime case final time?)
+          time
+        else if (session.startClass == session.endClass)
+          l10n.classPeriod(session.startClass)
+        else
+          l10n.classPeriodRange(session.startClass, session.endClass),
+        if (session.course.teacher.isNotEmpty) session.course.teacher,
+        if (session.location.isNotEmpty) session.location,
+      ].join(' · ');
+    }
+
+    final selected = choices.length == 1
+        ? choices.single
+        : await showAppBottomSheet<_GridEntry>(
+            context: context,
+            builder: (sheetContext) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final entry in choices)
+                  ChevronListTile(
+                    title: Text(entry.title),
+                    subtitle: Text(description(entry)),
+                    onTap: () => Navigator.of(sheetContext).pop(entry),
+                  ),
+              ],
+            ),
+          );
+    if (selected == null || !context.mounted) return;
+    await _showCourseDetail(context, selected, weekday);
   }
 
   /// 将考试时间（如 "12:30-17:30"）映射到课表节次
-  static (int, int) _mapExamTimeToPeriods(String timeStr) {
-    final match = RegExp(r'(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})')
-        .firstMatch(timeStr);
-    if (match == null) return (0, 0);
-    final startMin =
-        int.parse(match.group(1)!) * 60 + int.parse(match.group(2)!);
-    final endMin = int.parse(match.group(3)!) * 60 + int.parse(match.group(4)!);
-
+  static (int, int) _mapExamTimeToPeriods(({int start, int end}) minutes) {
     int? startPeriod;
-    int? endPeriod;
+    var endPeriod = 0;
 
-    for (var i = 0; i < coursePeriodTimes.length; i++) {
-      final slot = coursePeriodTimes[i];
-      final sParts = slot.$1.split(':');
-      final eParts = slot.$2.split(':');
-      final slotStart = int.parse(sParts[0]) * 60 + int.parse(sParts[1]);
-      final slotEnd = int.parse(eParts[0]) * 60 + int.parse(eParts[1]);
-
-      // 考试开始时间在此节次之前或之内 → 起始节次
-      if (startPeriod == null && startMin <= slotEnd) {
+    for (final (i, slot) in coursePeriodMinutes.indexed) {
+      if (startPeriod == null && minutes.start < slot.end) {
         startPeriod = i + 1;
       }
-      // 考试结束时间在此节次之内或之后 → 结束节次
-      if (endMin >= slotStart) {
+      if (minutes.end > slot.start) {
         endPeriod = i + 1;
       }
     }
 
-    return (startPeriod ?? 0, endPeriod ?? 0);
+    // 完全落在课间的考试挂在下一节，晚课后挂在末节，卡片显示实际时间。
+    final first = startPeriod ?? maxCoursePeriod;
+    return (first, math.max(first, endPeriod));
   }
 
   Future<void> _showCourseDetail(
     BuildContext context,
-    Course course,
-    String location, {
-    String? displayName,
-    CourseSession? session,
-    int? weekday,
-  }) async {
+    _GridEntry entry,
+    int weekday,
+  ) async {
+    final session = entry.session;
+    final course = session.course;
+    final location = session.location;
     final l10n = AppLocalizations.of(context)!;
     final settings = AppSettingsProvider.of(context);
     final account = ApiClient.instance.studentId;
     final canHide =
-        session != null &&
+        entry.examTime == null &&
         session.isCurrentWeek &&
-        weekday != null &&
         term.isNotEmpty &&
         account != null;
     final hide = await showHalfScreenSheet<bool>(
@@ -590,70 +625,76 @@ class ScheduleGrid extends HookWidget {
           children: [
             ListTile(
               title: Text(
-                displayName ?? course.name,
+                entry.title,
                 style: Theme.of(sheetContext).textTheme.headlineSmall,
               ),
             ),
             if (course.teacher.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.person),
-                title: const Text('教师'),
+                title: Text(l10n.scheduleInstructor),
                 subtitle: Text(course.teacher),
               ),
             if (location.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.location_on),
-                title: const Text('地点'),
+                title: Text(l10n.scheduleLocation),
                 subtitle: Text(location),
               ),
             if (course.credits.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.star),
-                title: const Text('学分'),
+                title: Text(l10n.scheduleCredits),
                 subtitle: Text(course.credits),
               ),
             if (course.rawExamTime.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.schedule),
-                title: const Text('考试时间'),
+                title: Text(l10n.scheduleExamTime),
                 subtitle: Text(course.rawExamTime),
               ),
             if (course.remark.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.info),
-                title: const Text('备注'),
+                title: Text(l10n.scheduleNotes),
                 subtitle: Text(course.remark),
               ),
             if (course.electiveType.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.category),
-                title: const Text('类型'),
+                title: Text(l10n.scheduleCourseType),
                 subtitle: Text(course.electiveType),
               ),
             if (course.examType.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.quiz),
-                title: const Text('考试'),
+                title: Text(l10n.scheduleAssessment),
                 subtitle: Text(course.examType),
               ),
             if (course.syllabus.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.description),
-                title: const Text('教学大纲'),
+                title: Text(l10n.scheduleSyllabus),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => sheetContext.pushNamed(
                   AppRoutes.webview,
-                  arguments: WebViewArgs(url: course.syllabus),
+                  arguments: WebViewArgs(
+                    url: course.syllabus,
+                    title: l10n.scheduleSyllabus,
+                  ),
                 ),
               ),
             if (course.lessonplan.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.menu_book),
-                title: const Text('授课计划'),
+                title: Text(l10n.scheduleTeachingPlan),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => sheetContext.pushNamed(
                   AppRoutes.webview,
-                  arguments: WebViewArgs(url: course.lessonplan),
+                  arguments: WebViewArgs(
+                    url: course.lessonplan,
+                    title: l10n.scheduleTeachingPlan,
+                  ),
                 ),
               ),
             if (canHide) ...[
@@ -673,7 +714,7 @@ class ScheduleGrid extends HookWidget {
       HiddenCourseSession(
         account: account,
         term: term,
-        courseKey: HiddenCourseSession.keyForCourse(course),
+        courseKey: HiddenCourseSession.keyForHiding(course),
         name: course.name,
         teacher: course.teacher,
         location: location,

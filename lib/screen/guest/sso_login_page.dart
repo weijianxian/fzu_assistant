@@ -2,6 +2,7 @@ import 'package:fzu_assistant/common/widget/layout/app_scroll_view.dart';
 import 'package:fzu_assistant/common/widget/layout/app_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/common/widget/input/password_field.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/screen/guest/widgets/sso_sms_dialog.dart';
@@ -50,7 +51,7 @@ class SsoLoginPage extends HookWidget {
         );
         if (context.mounted) Navigator.of(context).pop(true);
       } catch (e) {
-        if (context.mounted) error.value = e.toString();
+        if (context.mounted) error.value = userErrorMessage(e, l10n);
       } finally {
         if (context.mounted) busy.value = false;
       }
@@ -59,7 +60,7 @@ class SsoLoginPage extends HookWidget {
     return PopScope(
       canPop: !busy.value,
       child: AppScaffold(
-        appBar: AppBar(title: Text(l10n.ssoLogin)),
+        appBar: AppBar(title: Text(l10n.accountSso)),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
@@ -93,10 +94,13 @@ class SsoLoginPage extends HookWidget {
                         if (error.value != null)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            child: Text(
-                              error.value!,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                error.value!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
                               ),
                             ),
                           ),

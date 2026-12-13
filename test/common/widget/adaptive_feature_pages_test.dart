@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/common/widget/layout/split_navigation_page.dart';
 import 'package:fzu_assistant/common/widget/navigation/chevron_list_tile.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
+import 'package:fzu_assistant/model/calendar.dart';
 import 'package:fzu_assistant/router/app_router.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/screen/my/my.dart';
@@ -24,11 +25,44 @@ import 'package:fzu_assistant/screen/toolbox/marks/marks_page.dart';
 import 'package:fzu_assistant/screen/toolbox/toolbox.dart';
 import 'package:fzu_assistant/screen/toolbox/widgets/toolbox_menu.dart';
 import 'package:fzu_assistant/screen/toolbox/empty_room/empty_room_page.dart';
+import 'package:fzu_assistant/service/api/academic_calendar_service.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:fzu_assistant/service/auth_storage.dart';
 import 'package:fzu_assistant/service/next_course_widget_service.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _Calendar extends Fake implements AcademicCalendarService {
+  int requests = 0;
+
+  @override
+  Future<SchoolCalendar> getSchoolCalendar() async => const SchoolCalendar(
+    currentTerm: '202601',
+    terms: [
+      CalTerm(
+        termId: '2026012026083120270124',
+        schoolYear: '2026',
+        term: '202601',
+        startDate: '2026-08-31',
+        endDate: '2027-01-24',
+      ),
+    ],
+  );
+
+  @override
+  Future<CalTermEvents> loadOrFetchTermEvents(
+    String termId, {
+    bool useCache = true,
+  }) async {
+    if (++requests == 1) throw StateError('校历加载中断');
+    return CalTermEvents(
+      termId: termId,
+      events: const [
+        CalTermEvent(name: '开学', startDate: '8月31日', endDate: '8月31日'),
+      ],
+    );
+  }
+}
 
 Widget _app(
   AppSettings settings,
@@ -79,6 +113,31 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
     await ApiClient.instance.clearSession();
+  });
+
+  testWidgets('校历按学期编号标记当前学期，重新展开成功后清除旧错误', (tester) async {
+    final settings = AppSettings();
+    addTearDown(settings.dispose);
+    final api = _Calendar();
+    await tester.pumpWidget(
+      _app(settings, CalendarPage(service: api), GlobalKey<NavigatorState>()),
+    );
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(CalendarPage)),
+    )!;
+    final term = find.text(l10n.academicYearTerm('2026', '2027', '1'));
+    expect(find.text(l10n.current), findsOneWidget);
+    await tester.tap(term);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.loadingFailed('校历加载中断')), findsOneWidget);
+    await tester.tap(term);
+    await tester.pumpAndSettle();
+    await tester.tap(term);
+    await tester.pumpAndSettle();
+    expect(api.requests, 2);
+    expect(find.textContaining('校历加载中断'), findsNothing);
+    expect(find.text('开学'), findsOneWidget);
   });
 
   test('widget cleanup does not retain a completed write from an old zone', () async {
@@ -245,7 +304,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     widgetCalls.clear();
-    await tester.tap(find.text('确定'));
+    expect(find.widgetWithText(AlertDialog, '退出教务账号'), findsOneWidget);
+    expect(find.textContaining('自定义课程和隐藏记录会保留'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, '退出登录'));
     await tester.pumpAndSettle();
 
     expect(widgetCalls.where((call) => call.method == 'clear'), hasLength(1));

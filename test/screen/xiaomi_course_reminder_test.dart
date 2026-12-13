@@ -47,6 +47,7 @@ void _size(WidgetTester tester) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  final l10n = lookupAppLocalizations(const Locale('zh'));
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   final methods = <String>[];
@@ -107,15 +108,15 @@ void main() {
       expect(settings.courseReminderEnabled.value, isTrue);
       device.complete({'manufacturer': 'Xiaomi', 'brand': 'POCO'});
       await _settleHost(tester);
-      expect(find.text('系统限制提醒'), findsOneWidget);
+      expect(find.text(l10n.reminderXiaomiNotice), findsOneWidget);
       expect(
-        find.ancestor(of: find.text('系统限制提醒'), matching: find.byType(Card)),
+        find.ancestor(
+          of: find.text(l10n.reminderXiaomiNotice),
+          matching: find.byType(Card),
+        ),
         findsOneWidget,
       );
-      expect(
-        find.text('由于 MIUI / HyperOS 限制了应用在后台推送本地通知，该功能不可用，您可尝试在 root 后解锁此限制。'),
-        findsOneWidget,
-      );
+      expect(find.text(l10n.reminderXiaomiDescription), findsOneWidget);
       final toggle = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
       expect(toggle.onChanged, isNotNull);
       expect(toggle.value, isTrue);
@@ -145,7 +146,7 @@ void main() {
         _app(settings, const CourseReminderSettingsPage()),
       );
       await _settleHost(tester);
-      expect(find.text('系统限制提醒'), findsNothing);
+      expect(find.text(l10n.reminderXiaomiNotice), findsNothing);
       expect(
         tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
         isNotNull,
@@ -167,9 +168,12 @@ void main() {
       device.complete({'manufacturer': 'Xiaomi', 'brand': 'redmi'});
       await tester.pumpWidget(_app(settings, const SettingsPage()));
       await _settleHost(tester);
-      await tester.scrollUntilVisible(find.text('每天晚上提醒明天最早的课程'), 250);
-      expect(find.text('每天晚上提醒明天最早的课程'), findsOneWidget);
-      expect(find.text('系统限制提醒'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text(l10n.courseReminderDescription),
+        250,
+      );
+      expect(find.text(l10n.courseReminderDescription), findsOneWidget);
+      expect(find.text(l10n.reminderXiaomiNotice), findsNothing);
       expect(methods, isNot(contains('deviceInfo')));
       expect(find.text('早课提醒'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -204,7 +208,7 @@ void main() {
         tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
         isNotNull,
       );
-      expect(find.text('系统限制提醒'), findsNothing);
+      expect(find.text(l10n.reminderXiaomiNotice), findsNothing);
       expect(methods, contains('permissions'));
       expect(find.text('重试'), findsNothing);
       await _tapHost(tester, find.widgetWithText(ListTile, '通知权限'));

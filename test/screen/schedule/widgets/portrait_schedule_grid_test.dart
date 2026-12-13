@@ -49,6 +49,7 @@ Widget _app(
   List<Course> courses = const [],
   ThemeVisuals? visuals,
   Brightness brightness = Brightness.light,
+  Locale locale = const Locale('zh'),
 }) => AppSettingsProvider(
   settings: settings,
   child: MaterialApp(
@@ -58,7 +59,7 @@ Widget _app(
       visuals: visuals,
     ).copyWith(platform: TargetPlatform.android),
     themeAnimationDuration: Duration.zero,
-    locale: const Locale('zh'),
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
@@ -372,12 +373,15 @@ void main() {
         firstMonday: _monday,
         now: DateTime(2026, 11, 2, 8, 40),
         courses: [_course(1)],
+        locale: const Locale('en'),
       ),
     );
     await tester.pumpAndSettle();
     final card = tester.getRect(_card(1));
     await tester.tapAt(Offset(card.center.dx, tester.getCenter(_row).dy));
     await tester.pumpAndSettle();
+    expect(find.text('Instructor'), findsOneWidget);
+    expect(find.text('Location'), findsOneWidget);
     expect(find.text('测试教师'), findsOneWidget);
     Navigator.of(tester.element(find.text('测试教师'))).pop();
     await tester.pumpAndSettle();

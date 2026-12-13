@@ -2,6 +2,7 @@ import 'package:fzu_assistant/common/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widget/input/password_field.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
 import 'package:fzu_assistant/service/webdav_sync_service.dart';
@@ -36,7 +37,7 @@ class WebDavSettingsPage extends HookWidget {
           password.text = config.password;
           automatic.value = enabled;
         } catch (e) {
-          if (context.mounted) error.value = e.toString();
+          if (context.mounted) error.value = userErrorMessage(e, l10n);
         } finally {
           if (context.mounted) busy.value = false;
         }
@@ -67,14 +68,14 @@ class WebDavSettingsPage extends HookWidget {
     );
 
     Future<bool> confirm(
-      String title,
+      String actionLabel,
       String description,
       WebDavSnapshot snapshot,
     ) async =>
         await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: Text(title),
+            semanticLabel: actionLabel,
             content: AppSingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -93,7 +94,7 @@ class WebDavSettingsPage extends HookWidget {
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: Text(l10n.webdavConfirm),
+                child: Text(actionLabel),
               ),
             ],
           ),
@@ -103,7 +104,6 @@ class WebDavSettingsPage extends HookWidget {
     Future<void> perform(
       Future<String?> Function(WebDavConfig config, bool Function() isCurrent)
       action, {
-      bool saveConfiguration = true,
       bool configurationOnly = false,
     }) async {
       if (busy.value) return;
@@ -112,8 +112,8 @@ class WebDavSettingsPage extends HookWidget {
       try {
         Future<String?> operation() async {
           final current = config();
-          if (saveConfiguration) await api.saveConfig(current);
-          final isCurrent = api.captureValidity();
+          final valid = api.captureValidity();
+          bool isCurrent() => context.mounted && valid();
           final result = await action(current, isCurrent);
           if (!configurationOnly && !isCurrent()) throw WebDavLocalChanged();
           return result;
@@ -129,7 +129,7 @@ class WebDavSettingsPage extends HookWidget {
               .showSnackBar(SnackBar(content: Text(message)));
         }
       } catch (e) {
-        if (context.mounted) error.value = e.toString();
+        if (context.mounted) error.value = userErrorMessage(e, l10n);
       } finally {
         if (context.mounted) busy.value = false;
       }
@@ -152,7 +152,7 @@ class WebDavSettingsPage extends HookWidget {
         snapshot,
         expectedLocal: local,
         canApply: isCurrent,
-        apply: (value) => applyWebDavSettings(settings, value),
+        settings: settings,
       );
       // An old history selection has not been synced with the current cloud
       // backup. restore() clears the baseline, so automatic sync must request
@@ -210,21 +210,17 @@ class WebDavSettingsPage extends HookWidget {
                   FilledButton.icon(
                     onPressed: busy.value
                         ? null
-                        : () => perform(
-                            (current, isCurrent) async {
-                              await api.testConnection(current);
-                              if (!context.mounted || !isCurrent()) {
-                                throw WebDavLocalChanged();
-                              }
-                              await api.saveConfig(
-                                current,
-                                canSave: () => context.mounted,
-                              );
-                              return l10n.webdavSaved;
-                            },
-                            saveConfiguration: false,
-                            configurationOnly: true,
-                          ),
+                        : () => perform((current, isCurrent) async {
+                            await api.testConnection(current);
+                            if (!context.mounted || !isCurrent()) {
+                              throw WebDavLocalChanged();
+                            }
+                            await api.saveConfig(
+                              current,
+                              canSave: () => context.mounted,
+                            );
+                            return l10n.webdavSaved;
+                          }, configurationOnly: true),
                     icon: const Icon(Icons.save_outlined),
                     label: Text(l10n.webdavSave),
                   ),
@@ -233,22 +229,23 @@ class WebDavSettingsPage extends HookWidget {
             ),
           ),
           SettingsSection(
-            title: l10n.settingsAutoSyncSection,
             child: SettingSwitchTile.controlled(
               title: Text(l10n.webdavAutoSync),
               subtitle: Text(l10n.webdavAutoSyncDescription),
               value: automatic.value,
               onChanged: busy.value
                   ? null
-                  : (enabled) => perform(
-                      (_, _) async {
-                        await api.setAutoSyncEnabled(enabled);
-                        if (context.mounted) automatic.value = enabled;
-                        return null;
-                      },
-                      saveConfiguration: enabled,
-                      configurationOnly: true,
-                    ),
+                  : (enabled) => perform((current, _) async {
+                      if (enabled) {
+                        await api.saveConfig(
+                          current,
+                          canSave: () => context.mounted,
+                        );
+                      }
+                      await api.setAutoSyncEnabled(enabled);
+                      if (context.mounted) automatic.value = enabled;
+                      return null;
+                    }, configurationOnly: true),
             ),
           ),
           if (error.value != null)
@@ -273,7 +270,7 @@ class WebDavSettingsPage extends HookWidget {
                         : () => perform((current, _) async {
                             await api.testConnection(current);
                             return l10n.webdavConnectionValid;
-                          }, saveConfiguration: false),
+                          }),
                     icon: const Icon(Icons.network_check),
                     label: Text(l10n.webdavTestConnection),
                   ),
@@ -283,9 +280,11 @@ class WebDavSettingsPage extends HookWidget {
                         : () => perform((current, isCurrent) async {
                             final local = await api.exportSnapshot();
                             final remote = await api.readRemote(current);
-                            if (!context.mounted) return null;
+                            if (!isCurrent()) return null;
                             if (!await confirm(
-                              l10n.webdavUpload,
+                              remote.snapshot == null
+                                  ? l10n.webdavUpload
+                                  : l10n.webdavConfirm,
                               remote.snapshot == null
                                   ? l10n.webdavCreateDescription
                                   : l10n.webdavUploadDescription,
@@ -293,12 +292,13 @@ class WebDavSettingsPage extends HookWidget {
                             )) {
                               return null;
                             }
+                            final latest = await api.exportSnapshot();
                             if (!isCurrent() ||
-                                (await api.exportSnapshot()).fingerprint !=
-                                    local.fingerprint) {
+                                latest.fingerprint != local.fingerprint) {
                               throw WebDavLocalChanged();
                             }
                             await api.upload(current, local, remote);
+                            if (!isCurrent()) throw WebDavLocalChanged();
                             await api.rememberSynced(current, local);
                             return l10n.webdavUploaded;
                           }),
@@ -315,7 +315,7 @@ class WebDavSettingsPage extends HookWidget {
                             if (snapshot == null) {
                               throw Exception(l10n.webdavNotFound);
                             }
-                            if (!context.mounted) return null;
+                            if (!isCurrent()) return null;
                             if (!await confirm(
                               l10n.webdavDownload,
                               l10n.webdavDownloadDescription,
@@ -327,10 +327,9 @@ class WebDavSettingsPage extends HookWidget {
                               snapshot,
                               expectedLocal: local,
                               canApply: isCurrent,
-                              apply: (value) =>
-                                  applyWebDavSettings(settings, value),
+                              syncedWith: current,
+                              settings: settings,
                             );
-                            await api.rememberSynced(current, snapshot);
                             return l10n.webdavDownloaded;
                           }),
                     icon: const Icon(Icons.cloud_download_outlined),
@@ -341,7 +340,6 @@ class WebDavSettingsPage extends HookWidget {
             ),
           ),
           SettingsSection.list(
-            title: l10n.webdavHistory,
             children: [
               ChevronListTile(
                 leading: const Icon(Icons.history),
@@ -441,7 +439,7 @@ class WebDavSettingsPage extends HookWidget {
                           return l10n.webdavHistoryEmpty;
                         }
                         return restorePreview(recovery, local, isCurrent);
-                      }, saveConfiguration: false),
+                      }),
               ),
             ],
           ),

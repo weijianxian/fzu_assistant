@@ -74,7 +74,6 @@ class WindowsNotificationsSettingsPage extends HookWidget {
             subtitle: Text(l10n.windowsNotificationsSystemHint),
           ),
           SettingsSection.list(
-            title: liveUpdates ? null : l10n.settingsReminderSection,
             children: [
               if (!liveUpdates) ...[
                 SettingSwitchTile.controlled(

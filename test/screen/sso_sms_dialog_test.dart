@@ -144,7 +144,7 @@ void main() {
     final send = find.widgetWithText(TextButton, '发送');
     await tester.tap(send);
     await tester.pumpAndSettle();
-    final notice = find.text('验证码发送频率过快，请在倒计时结束后重试');
+    final notice = find.text('发送过于频繁，请在倒计时结束后重试');
     expect(notice, findsOneWidget);
     expect(find.text('验证码将发送至 138****0000'), findsOneWidget);
     expect(find.text('验证码已发送至 138****0000'), findsNothing);

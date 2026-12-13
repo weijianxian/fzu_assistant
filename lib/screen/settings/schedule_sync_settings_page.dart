@@ -114,9 +114,11 @@ class ScheduleSyncSettingsPage extends HookWidget {
     }
 
     useEffect(() {
-      if (WidgetSyncService.supported) unawaited(reload());
+      if (WidgetSyncService.supported && !status.running && !ready.value) {
+        unawaited(reload());
+      }
       return null;
-    }, []);
+    }, [status.running]);
     useOnAppLifecycleStateChange((_, state) {
       if (WidgetSyncService.supported && state == AppLifecycleState.resumed) {
         unawaited(reload());
@@ -174,9 +176,7 @@ class ScheduleSyncSettingsPage extends HookWidget {
                     ],
                     action: SettingsActionButton(
                       key: const Key('schedule-sync-now'),
-                      label: syncing
-                          ? l10n.calendarSyncBusy
-                          : !ready.value
+                      label: !ready.value && failure != null
                           ? l10n.retry
                           : l10n.calendarSyncNow,
                       icon: Icons.sync,
@@ -193,12 +193,11 @@ class ScheduleSyncSettingsPage extends HookWidget {
             ),
             const SettingsDivider(),
             SettingsSection.list(
-              title: l10n.settingsAutoSyncSection,
               children: [
                 SettingSwitchTile.controlled(
                   key: const Key('schedule-sync-enabled'),
                   title: Text(l10n.widgetSyncEnabled),
-                  subtitle: Text(l10n.scheduleSyncAutomaticDescription),
+                  subtitle: Text(l10n.scheduleSyncDescription),
                   value: enabled,
                   onChanged: canEdit
                       ? (value) => run(

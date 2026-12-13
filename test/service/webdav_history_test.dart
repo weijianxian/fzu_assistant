@@ -6,10 +6,32 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/service/custom_course_store.dart';
+import 'package:fzu_assistant/service/settings/app_settings.dart';
+import 'package:fzu_assistant/service/theme_customization_service.dart';
 import 'package:fzu_assistant/service/webdav_sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// Exercise failures after the plugin has already updated its in-memory cache.
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'webdav_test_server.dart';
+
+class _InterruptedWriteStore extends InMemorySharedPreferencesStore {
+  _InterruptedWriteStore() : super.empty();
+
+  String? interruptKey;
+  Future<void> Function()? onWrite;
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async {
+    final saved = await super.setValue(valueType, key, value);
+    if (key != 'flutter.$interruptKey') return saved;
+    interruptKey = null;
+    if (onWrite == null) return false;
+    await onWrite!();
+    return saved;
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -229,6 +251,176 @@ void main() {
       );
     },
   );
+
+  test('an interrupted recovery preserves the old recovery, baseline and local settings', () async {
+    await preferences.setString(SpKeys.themeMode, 'dark');
+    await service.restore(snapshot(mode: 'light'));
+    final recovery = (await service.loadLocalRecovery())!;
+    final settings = AppSettings();
+    await settings.load();
+    addTearDown(settings.dispose);
+    final customTheme = ThemeProfile(
+      id: 'local',
+      name: 'Local theme',
+      baseThemeKey: 'teal',
+      light: ThemeVariant(),
+      dark: ThemeVariant(),
+    );
+    settings.activateCustomTheme(customTheme);
+    await preferences.remove(SpKeys.localeKey);
+    await service.rememberSynced(config, await service.exportSnapshot());
+    final before = {
+      for (final key in preferences.getKeys()) key: preferences.get(key),
+    };
+    var valid = true;
+    final applied = <String>[];
+    await expectLater(
+      service.restore(
+        recovery,
+        settings: settings,
+        canApply: () => valid,
+        apply: (value) {
+          applied.add(value.values[SpKeys.themeMode] as String);
+          valid = false;
+        },
+      ),
+      throwsA(isA<WebDavLocalChanged>()),
+    );
+    expect(applied, ['dark', 'light']);
+    await preferences.reload();
+    expect({
+      for (final key in preferences.getKeys()) key: preferences.get(key),
+    }, before);
+    expect(settings.themeModeKey.value, 'light');
+    expect(settings.activeCustomTheme.value, same(customTheme));
+    expect((await service.loadLocalRecovery())!.toJson(), recovery.toJson());
+    await service.restore(recovery, settings: settings);
+    expect(settings.themeModeKey.value, 'dark');
+    expect(settings.activeCustomTheme.value, isNull);
+    expect(preferences.containsKey(SpKeys.activeCustomTheme), isFalse);
+  });
+
+  for (final key in [
+    'webdav_local_recovery_v1',
+    CustomCourseStore.storageKey,
+    'webdav_sync_baseline',
+  ]) {
+    test(
+      'failed download write to $key restores the original stored values',
+      () async {
+        final store = _InterruptedWriteStore();
+        SharedPreferencesStorePlatform.instance = store;
+        await preferences.setString(
+          'webdav_local_recovery_v1',
+          jsonEncode(snapshot(mode: 'dark').toJson()),
+        );
+        await preferences.setString(
+          'webdav_sync_baseline',
+          'previous-baseline',
+        );
+        await preferences.setString(SpKeys.activeCustomTheme, 'local-theme');
+        final before = await store.getAll();
+        store.interruptKey = key;
+        await expectLater(
+          service.restore(
+            snapshot(mode: 'light'),
+            syncedWith: config,
+            apply: (_) => fail('Failed writes must not reach settings'),
+          ),
+          throwsException,
+        );
+        expect(await store.getAll(), before);
+        expect(preferences.getString(SpKeys.themeMode), isNull);
+        expect(
+          preferences.getString('webdav_sync_baseline'),
+          'previous-baseline',
+        );
+        expect(
+          (await service.loadLocalRecovery())!.values[SpKeys.themeMode],
+          'dark',
+        );
+      },
+    );
+  }
+
+  for (final key in ['webdav_local_recovery_v1', 'webdav_sync_baseline']) {
+    test(
+      'a concurrent edit while writing $key survives the aborted import',
+      () async {
+        final store = _InterruptedWriteStore();
+        SharedPreferencesStorePlatform.instance = store;
+        await preferences.setString(
+          'webdav_local_recovery_v1',
+          jsonEncode(snapshot(mode: 'dark').toJson()),
+        );
+        await preferences.setString(
+          'webdav_sync_baseline',
+          'previous-baseline',
+        );
+        final settings = AppSettings();
+        addTearDown(settings.dispose);
+        await settings.load();
+        store.interruptKey = key;
+        store.onWrite = () async {
+          settings.showExamOnSchedule.value = false;
+        };
+        await expectLater(
+          service.restore(
+            snapshot(mode: 'light'),
+            syncedWith: config,
+            settings: settings,
+          ),
+          throwsA(isA<WebDavLocalChanged>()),
+        );
+        await preferences.reload();
+        expect(settings.showExamOnSchedule.value, isFalse);
+        expect(settings.themeModeKey.value, 'system');
+        expect(preferences.getBool(SpKeys.showExamOnSchedule), isFalse);
+        expect(preferences.getString(SpKeys.themeMode), isNull);
+        expect(
+          preferences.getString('webdav_sync_baseline'),
+          'previous-baseline',
+        );
+        expect(
+          (await service.loadLocalRecovery())!.values[SpKeys.themeMode],
+          'dark',
+        );
+      },
+    );
+  }
+
+  test('rollback keeps an edit that matches the proposed download', () async {
+    final store = _InterruptedWriteStore();
+    SharedPreferencesStorePlatform.instance = store;
+    final settings = AppSettings();
+    addTearDown(settings.dispose);
+    await settings.load();
+    final writing = Completer<void>();
+    final resume = Completer<void>();
+    store.interruptKey = 'webdav_sync_baseline';
+    store.onWrite = () async {
+      writing.complete();
+      await resume.future;
+      throw StateError('simulated baseline write failure');
+    };
+    final restore = expectLater(
+      service.restore(
+        snapshot(mode: 'light'),
+        settings: settings,
+        syncedWith: config,
+      ),
+      throwsStateError,
+    );
+    await writing.future;
+    settings.themeModeKey.value = 'light';
+    resume.complete();
+    await restore;
+    await preferences.reload();
+    expect(settings.themeModeKey.value, 'light');
+    expect(preferences.getString(SpKeys.themeMode), 'light');
+    expect(preferences.containsKey('webdav_sync_baseline'), isFalse);
+    expect(preferences.containsKey(SpKeys.localeKey), isFalse);
+  });
 
   test('a changed main ETag prevents replacing the current file and retains both snapshots', () async {
     final old = snapshot(mode: 'light');

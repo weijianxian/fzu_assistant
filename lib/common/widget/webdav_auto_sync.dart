@@ -46,9 +46,8 @@ class WebDavAutoSync extends HookWidget {
           return;
         }
         final result = await api.autoSync(
-          apply: (snapshot) {
-            if (context.mounted) applyWebDavSettings(settings, snapshot);
-          },
+          settings: settings,
+          canApply: () => context.mounted,
         );
         if (!context.mounted) return;
         final l10n = AppLocalizations.of(context)!;

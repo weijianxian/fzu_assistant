@@ -13,56 +13,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeTitle => 'Welcome to FZU Assistant';
 
   @override
-  String get welcomeDescription =>
-      'Your timetable, academic information and campus services in one place';
-
-  @override
-  String get welcomeSchedule => 'Browse weekly courses, exams and the calendar';
+  String get welcomeSchedule => 'View classes and exams by week';
 
   @override
   String get welcomeToolbox =>
-      'Find grades, available rooms and academic tools';
+      'Check grades, find empty classrooms, and book seats';
 
   @override
-  String get welcomeCampusCode => 'Sign in with SSO to use campus codes';
+  String get welcomeCampusCode =>
+      'Sign in with SSO to pay and enter the library';
 
   @override
-  String get welcomeThemeTitle => 'Pick a color you like';
+  String get welcomeThemeTitle => 'Customize appearance';
 
   @override
-  String get welcomeThemeDescription => 'You can customize it later';
+  String get welcomePreferencesTitle => 'Schedule and web pages';
 
   @override
-  String get welcomePreferencesTitle => 'Make the timetable yours';
-
-  @override
-  String get welcomePreferencesDescription =>
-      'You can change these later in timetable settings';
-
-  @override
-  String get welcomePlatformTitle => 'Choose platform features';
-
-  @override
-  String get welcomeAndroidDescription =>
-      'Android features can be changed later in Settings';
-
-  @override
-  String get welcomeWindowsDescription =>
-      'Windows features can be changed later in Settings';
+  String get welcomePlatformTitle => 'Background activity and notifications';
 
   @override
   String get welcomeLoginTitle => 'Sign in to academic services';
 
   @override
-  String get welcomeLoginDescription =>
-      'Sign in to see your timetable and academic information';
+  String get welcomeSignedInDescription => 'Setup complete';
 
   @override
-  String get welcomeSignedInDescription =>
-      'You\'re signed in. Continue to the app';
-
-  @override
-  String get welcomeMascotBlink => 'Blink the mascot';
+  String get welcomeMascotBlink => 'Make the mascot blink';
 
   @override
   String get welcomeReminderHelp =>
@@ -79,51 +56,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeNext => 'Continue';
 
   @override
-  String get welcomeFinish => 'Get started';
+  String get welcomeFinish => 'View schedule';
 
   @override
-  String get welcomeSaveFailed =>
-      'Could not finish this action. Please try again';
+  String get welcomeSaveFailed => 'Couldn’t save your settings. Try again.';
 
   @override
   String get webdavSchemaVersion => 'Data schema version';
 
   @override
-  String get webdavAppVersion => 'App version that created the backup';
+  String get webdavAppVersion => 'App version at backup';
 
   @override
-  String get webdavAppVersionUnknown => 'Not recorded in this backup';
+  String get webdavAppVersionUnknown => 'Not recorded';
 
   @override
   String get webdavHistory => 'Snapshot history';
 
   @override
-  String get webdavHistoryDescription =>
-      'Browse sync snapshots, preview one and restore it to this device';
+  String get webdavHistoryDescription => 'Preview and restore remote snapshots';
 
   @override
-  String get webdavHistoryEmpty => 'No snapshots yet';
+  String get webdavHistoryEmpty => 'No snapshots to restore';
 
   @override
-  String get webdavHistoryRestore => 'Restore this snapshot';
+  String get webdavHistoryRestore => 'Restore to this device';
 
   @override
   String get webdavHistoryRestoreDescription =>
-      'Restore local settings and every account’s course records from this snapshot? A local recovery point will be saved first. The current remote sync file stays as it is; upload manually to publish the restored data.';
+      'Replace local settings and all accounts’ course records with this snapshot? A recovery point will be saved first. Upload manually to update the remote backup.';
 
   @override
   String get webdavLocalRecovery => 'Local recovery point';
 
   @override
   String get webdavLocalRecoveryDescription =>
-      'Local settings and course records saved before the last restore';
+      'Settings and course records saved before the last restore';
 
   @override
-  String get webdavHistorySaved => 'Saved sync snapshot';
+  String get webdavHistorySaved => 'Sync snapshot';
 
   @override
-  String get webdavHistoryPrevious =>
-      'Remote snapshot saved before replacement';
+  String get webdavHistoryPrevious => 'Remote backup before replacement';
 
   @override
   String get webdavHistoryRecordedAt => 'Snapshot saved';
@@ -137,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get windowsNotificationsHelp =>
-      'Keep the app running to receive reminders; enable “Keep running after closing the window” for tray delivery. Exiting stops reminders';
+      'Keep the app open for notifications, or turn on “Keep running after closing the window”';
 
   @override
   String get windowsNotificationsSystemHint =>
@@ -148,32 +122,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get windowsCourseStagesDescription =>
-      'Upcoming classes, continuous session progress, breaks and session endings';
+      'See upcoming classes, track progress and get notified when the session ends';
 
   @override
   String get windowsNotificationsSystemSettings =>
       'Windows notification settings';
 
   @override
-  String get windowsNotificationsRefresh => 'Refresh reminder plans';
+  String get windowsNotificationsRefresh => 'Refresh notification schedule';
 
   @override
-  String get windowsNotificationsNext => 'Next tomorrow-course reminder';
+  String get windowsNotificationsNext => 'Next reminder';
 
   @override
   String get windowsBackground => 'Background activity';
 
   @override
   String get windowsBackgroundDescription =>
-      'Keep running in the tray, restore the window or quit';
+      'Keep receiving class notifications from the system tray';
 
   @override
   String get windowsBackgroundCloseToTray =>
       'Keep running after closing the window';
-
-  @override
-  String get windowsBackgroundCloseToTrayDescription =>
-      'Keep the tray icon and course notifications active';
 
   @override
   String get windowsBackgroundHelp =>
@@ -213,10 +183,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSemesterSection => 'Semester';
 
   @override
-  String get settingsDisplaySection => 'Display';
-
-  @override
-  String get settingsGeneralSection => 'General';
+  String get settingsDisplaySection => 'Color mode';
 
   @override
   String get settingsSyncSection => 'Sync settings';
@@ -237,49 +204,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRefreshSection => 'Timetable updates';
 
   @override
-  String get settingsAutoSyncSection => 'Automatic sync';
-
-  @override
   String get settingsManualSyncSection => 'Manual sync';
 
   @override
   String get settingsExportSection => 'Export settings';
 
   @override
-  String get settingsReminderSection => 'Reminder settings';
-
-  @override
   String get scheduleSync => 'Nightly timetable updates';
 
   @override
   String get scheduleSyncDescription =>
-      'Update your timetable, home screen widgets and system calendar when calendar sync is on';
-
-  @override
-  String get scheduleSyncAutomaticDescription =>
-      'Update your timetable and widgets daily, plus the calendar if sync is enabled';
+      'Also update widgets, plus your calendar if sync is on';
 
   @override
   String get scheduleSyncAlarmPurpose =>
-      'Required for automatic sync; manual sync works without it';
+      'Required only for automatic updates. You can sync manually anytime';
 
   @override
-  String get scheduleSyncUpdated =>
-      'Timetable and widgets updated, including the system calendar when sync is on.';
+  String get scheduleSyncUpdated => 'Timetable updated';
 
   @override
   String get scheduleSyncUnsupported =>
       'Nightly timetable updates are only available on Android.';
 
   @override
-  String get hiddenCourseManagement => 'Hidden course management';
-
-  @override
-  String get customCourseManagement => 'Custom course management';
+  String get hiddenCourseManagement => 'Hidden classes';
 
   @override
   String get academicCachedSession =>
-      'The academic connection failed, so cached data is shown until you reconnect.';
+      'Can’t connect to academic services. Showing saved data.';
 
   @override
   String get accountManagement => 'Accounts';
@@ -298,7 +251,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountAcademicLogoutDescription =>
-      'Remove this account’s credentials, academic cache and SSO sessions from this device. Custom courses and hidden classes will be kept.';
+      'This device will forget your sign-in details and cached academic data. You’ll also sign out of SSO, Campus code, and the learning center. Custom courses and hidden classes are kept.';
 
   @override
   String get accountAdd => 'Add account';
@@ -319,30 +272,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String accountRemoveDescription(String account) {
-    return 'Remove credentials, academic cache and SSO sessions for $account from this device? Custom courses and hidden classes will be kept.';
+    return 'This removes saved sign-in details, academic cache, and SSO sessions for $account from this device. Custom courses and hidden classes are kept.';
   }
 
   @override
-  String get accountLoginRequired => 'Sign in to this account again';
+  String get accountLoginRequired => 'Sign in again';
 
   @override
   String get accountSwitching => 'Switching accounts';
 
   @override
-  String get campusSwipeHint => 'Swipe up or down to switch codes';
+  String get campusSwipeHint => 'Swipe up for the library entry code';
 
   @override
   String get campusCode => 'Campus code';
 
   @override
-  String get campusPayCode => 'Payment';
+  String get campusPayCode => 'Payment code';
 
   @override
-  String get campusLibraryCode => 'Library';
+  String get campusLibraryCode => 'Library entry code';
 
   @override
   String get campusLibraryCodeHint =>
-      'Scan the QR code or barcode at the library entrance.';
+      'Scan the QR code or barcode at the library gate';
 
   @override
   String get appName => 'FZU Assistant';
@@ -379,7 +332,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String loadingFailed(String error) {
-    return 'Load failed: $error';
+    return 'Couldn’t load data. $error';
   }
 
   @override
@@ -403,21 +356,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hidePassword => 'Hide password';
 
   @override
-  String get captcha => 'Captcha';
+  String get captcha => 'Verification code';
 
   @override
-  String get getCaptcha => 'Get captcha';
+  String get getCaptcha => 'Get code';
 
   @override
-  String get login => 'Login';
+  String get refreshCaptcha => 'Refresh code';
+
+  @override
+  String get accountSignInAndSwitch => 'Sign in and switch accounts';
+
+  @override
+  String get academicReconnectFailed =>
+      'Still unable to connect. Try again later.';
+
+  @override
+  String get scheduleInstructor => 'Instructor';
+
+  @override
+  String get scheduleLocation => 'Location';
+
+  @override
+  String get scheduleCredits => 'Credits';
+
+  @override
+  String get scheduleExamTime => 'Exam time';
+
+  @override
+  String get scheduleNotes => 'Notes';
+
+  @override
+  String get scheduleCourseType => 'Course type';
+
+  @override
+  String get scheduleAssessment => 'Assessment';
+
+  @override
+  String get scheduleSyllabus => 'Syllabus';
+
+  @override
+  String get scheduleTeachingPlan => 'Teaching plan';
+
+  @override
+  String get accountAcademicLogout => 'Sign out of academic services';
+
+  @override
+  String get webViewSsoFailed => 'Couldn’t sign in to this page with SSO';
+
+  @override
+  String get editorFormatJson => 'Format JSON';
+
+  @override
+  String get accountListFailed => 'Couldn’t load saved accounts';
+
+  @override
+  String get connectionFailed =>
+      'Can’t reach the server. Check your connection and try again.';
+
+  @override
+  String get requestTimedOut => 'The request timed out. Try again.';
+
+  @override
+  String get requestFailed => 'Can’t complete the request. Try again later.';
+
+  @override
+  String get login => 'Sign in';
 
   @override
   String get loginValidationError =>
-      'Please enter student ID, password and captcha';
+      'Enter your student ID, password, and verification code';
 
   @override
-  String get captchaFetchFailed =>
-      'Couldn’t load the captcha. Select Get captcha to retry.';
+  String get captchaFetchFailed => 'Couldn’t load the code. Try again.';
 
   @override
   String weekN(int week) {
@@ -428,11 +439,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisWeek => 'This week';
 
   @override
-  String get noScheduleData => 'No schedule data';
+  String get noScheduleData => 'No schedule available';
 
   @override
   String get scheduleRefreshFailed =>
-      'Couldn’t refresh the schedule. Showing saved courses';
+      'Couldn’t refresh the schedule. Showing saved classes.';
 
   @override
   String get monday => 'Mon';
@@ -462,17 +473,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get major => 'Major';
 
   @override
-  String get grade => 'Grade';
+  String get grade => 'Cohort';
 
   @override
-  String get calendar => 'Calendar';
+  String get calendar => 'Academic calendar';
 
   @override
   String get themeSettings => 'Appearance';
 
   @override
-  String get themeSettingsSubtitle =>
-      'Interface style, light/dark mode and custom themes';
+  String get themeSettingsSubtitle => 'Color mode, interface style and themes';
 
   @override
   String get settings => 'Settings';
@@ -481,30 +491,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSettings => 'Timetable settings';
 
   @override
-  String get homeSettingsSubtitle =>
-      'Manage semesters, timetable display and custom courses';
+  String get homeSettingsSubtitle => 'Semester, courses and timetable display';
 
   @override
-  String get generalSettings => 'General Settings';
+  String get generalSettings => 'General settings';
 
   @override
-  String get generalSettingsSubtitle => 'Language and web enhancement';
+  String get generalSettingsSubtitle => 'Language and web page layout';
 
   @override
-  String get advancedSettings => 'Advanced Settings';
+  String get advancedSettings => 'Advanced settings';
 
   @override
-  String get advancedSettingsSubtitle => 'GitHub download proxy settings';
+  String get advancedSettingsSubtitle => 'GitHub download proxy';
 
   @override
-  String get githubProxy => 'GitHub Proxy';
-
-  @override
-  String get githubProxyEnabled => 'Enable GitHub Proxy';
+  String get githubProxy => 'GitHub proxy';
 
   @override
   String get githubProxyDescription =>
-      'Update packages and GitHub resource downloads use the proxy';
+      'Use for app updates and other GitHub downloads';
 
   @override
   String get githubProxyBaseUrl => 'Proxy URL';
@@ -514,20 +520,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a GitHub download proxy such as https://gh-proxy.org/.';
 
   @override
-  String get webEnhancement => 'Web Enhancement';
-
-  @override
-  String get siteInjection => 'Inject Web Styles';
-
-  @override
-  String get siteInjectionDescription =>
-      'Improve page layout and readability in the in-app browser';
+  String get webEnhancement => 'Improve web page layout';
 
   @override
   String get about => 'About';
 
   @override
-  String get logout => 'Log out';
+  String get logout => 'Sign out';
 
   @override
   String get language => 'Language';
@@ -649,21 +648,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get interfaceStyleClassic => 'Classic list';
 
   @override
-  String get interfaceStyleClassicDescription => 'A simple, compact list';
+  String get interfaceStyleClassicDescription => 'A flat list without cards';
 
   @override
   String get interfaceStyleCards => 'Card groups';
 
   @override
   String get interfaceStyleCardsDescription =>
-      'Related settings grouped with small gaps between rows';
+      'Small gaps between rows in a group';
 
   @override
   String get interfaceStyleContinuousCards => 'Continuous cards';
 
   @override
   String get interfaceStyleContinuousCardsDescription =>
-      'One card per group, with no gaps or dividers between rows';
+      'One card per group with no gaps between rows';
 
   @override
   String get themeDynamic => 'Dynamic Color';
@@ -696,25 +695,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeBrown => 'Brown';
 
   @override
-  String get noCalendarData => 'No calendar data';
+  String get noCalendarData => 'No academic calendar available';
 
   @override
   String academicYearTerm(String startYear, String endYear, String term) {
-    return '$startYear-$endYear  Term $term';
+    return '$startYear–$endYear, Term $term';
   }
 
   @override
   String get current => 'Current';
 
   @override
-  String get noScheduleEvents => 'No events';
+  String get noScheduleEvents => 'No events this term';
 
   @override
-  String get appDescription =>
-      'Fuzhou University all-in-one campus assistant — schedule, grades, exams, calendar, out of the box.';
-
-  @override
-  String get openSourceUrl => 'Source Code';
+  String get openSourceUrl => 'View source on GitHub';
 
   @override
   String get contributors => 'Contributors';
@@ -781,21 +776,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openInBrowser => 'Open in browser';
 
   @override
-  String get webView => 'Web View';
+  String get webView => 'Web page';
 
   @override
-  String get webViewDisableCssInjection => 'Disable CSS injection';
+  String get webViewDisableCssInjection => 'Turn off web enhancements';
 
   @override
-  String get webViewEnableCssInjection => 'Enable CSS injection';
+  String get webViewEnableCssInjection => 'Turn on web enhancements';
 
   @override
   String get webViewInjectionRefreshPrompt =>
-      'Changing CSS injection requires refreshing this page. Continue?';
+      'Reload the page to apply this change. You may lose unsaved edits.';
 
   @override
   String get sslWarning =>
-      'SSL certificate verification bypassed, please stay alert';
+      'Connection blocked because the site’s certificate couldn’t be verified.';
 
   @override
   String get refresh => 'Refresh';
@@ -804,13 +799,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reset => 'Reset';
 
   @override
-  String get copyLink => 'Copy Link';
+  String get copyLink => 'Copy link';
 
   @override
   String get copied => 'Copied';
 
   @override
-  String get clearCookies => 'Clear Cookies';
+  String get clearCookies => 'Clear all web cookies';
 
   @override
   String get selectSemester => 'Select semester';
@@ -819,62 +814,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoSemester => 'Auto (current semester)';
 
   @override
-  String get checkForUpdates => 'Check for Updates';
+  String get checkForUpdates => 'Check for updates';
 
   @override
-  String get newVersionAvailable => 'New Version Available';
+  String get newVersionAvailable => 'Update available';
 
   @override
-  String get releaseNotes => 'Release Notes';
+  String get skipThisVersion => 'Skip this version';
 
   @override
-  String get skipThisVersion => 'Skip This Version';
+  String get skipUpdatesPermanently => 'Stop update reminders';
 
   @override
-  String get skipUpdatesPermanently => 'Skip Permanently';
+  String get downloadUpdate => 'Open download page';
 
   @override
-  String get downloadUpdate => 'Download';
-
-  @override
-  String get installUpdate => 'Download & Install';
+  String get installUpdate => 'Download and install';
 
   @override
   String get updateNoCompatiblePackage =>
-      'No compatible package was found, so the download page will open.';
+      'No compatible installer found. Opening the download page.';
 
   @override
   String get updateInstallPermissionRequired =>
-      'Allow installing unknown apps, then tap Download & Install again.';
+      'Allow installation of unknown apps, then select Download and install again.';
 
   @override
   String get updateDownloadFailed => 'Failed to download update';
 
   @override
-  String get updateInstallFailed => 'Failed to open installer';
+  String get updateInstallFailed => 'Couldn’t open the installer';
 
   @override
   String get updateOpeningInstaller => 'Opening installer';
 
   @override
-  String get alreadyLatest => 'You are on the latest version';
+  String get alreadyLatest => 'No updates found';
 
   @override
-  String get updateCheckFailed => 'Failed to check for updates';
+  String get updateCheckFailed =>
+      'Couldn’t check for updates. Try again later.';
 
   @override
   String get showExamOnSchedule => 'Show exams on schedule';
 
   @override
-  String get showExamOnScheduleDescription =>
-      'Show exam arrangements on their corresponding schedule dates';
-
-  @override
-  String get west2AdjustmentsEnabled => 'Get course adjustments from west2';
+  String get west2AdjustmentsEnabled => 'Schedule changes from west2 online';
 
   @override
   String get west2AdjustmentsDescription =>
-      'Get university-wide adjustments from west2 online and confirm them against official notices';
+      'Adds campus-wide changes. Official notices take precedence';
 
   @override
   String get autoAdjustCourse => 'Auto adjust courses';
@@ -1043,7 +1032,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show faded courses from other weeks in free timetable slots';
 
   @override
-  String get nonCurrentWeekMark => '[Other week]';
+  String get nonCurrentWeekMark => '[Other week] ';
 
   @override
   String get academicShortcuts => 'Academic shortcuts';
@@ -1114,24 +1103,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jiaxiLectures => 'Jiaxi lectures';
 
   @override
-  String get skipCourseSession => 'I don\'t want to attend';
+  String get skipCourseSession => 'Hide this class';
 
   @override
   String get skipCourseSessionDescription =>
-      'Hide this session for the current week and restore it in Timetable settings.';
+      'Hide only this session. Restore it in Timetable settings';
 
   @override
   String get hiddenCourseSessions => 'Hidden classes';
 
   @override
   String get hiddenCourseSessionsDescription =>
-      'Restore individual sessions hidden from the timetable';
+      'Restore classes hidden for this account';
 
   @override
   String get noHiddenCourseSessions => 'No hidden classes';
 
   @override
-  String get restoreCourseSession => 'Show class again';
+  String get restoreCourseSession => 'Restore this class';
 
   @override
   String get restoreAllCourseSessions => 'Restore all';
@@ -1140,11 +1129,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learningCenter => 'Learning center';
 
   @override
-  String get ssoLogin => 'SSO login';
+  String get ssoLogin => 'Sign in with SSO';
 
   @override
   String get ssoLoginDescription =>
-      'Sign in to campus services with your separate SSO account without saving its password.';
+      'Use your FZU SSO account. The app won’t save your password';
 
   @override
   String get ssoSmsVerification => 'SMS verification';
@@ -1157,7 +1146,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ssoSmsRateLimited =>
-      'Too many code requests. Try again when the countdown ends.';
+      'Too many requests. Try again when the countdown ends.';
 
   @override
   String get ssoResendSms => 'Resend';
@@ -1169,7 +1158,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ssoSmsRecipient(String phone) {
-    return 'Send the code to $phone';
+    return 'The code will be sent to $phone';
   }
 
   @override
@@ -1188,10 +1177,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ssoLogoutDescription =>
-      'Sign out of SSO, campus codes and the learning center while keeping your academic session.';
+      'You’ll also sign out of Campus code and the learning center. You’ll stay signed in to academic services.';
 
   @override
-  String get ssoSessionExpired => 'Sign in again to continue.';
+  String get ssoSessionExpired =>
+      'Your session expired. Sign in and try again.';
 
   @override
   String get learningReserve => 'Reserve a seat';
@@ -1346,7 +1336,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get courseReminderDescription =>
-      'Daily reminder of tomorrow’s first class or a day off';
+      'Find out when tomorrow’s classes start or if you have the day off';
 
   @override
   String get courseReminderUnknown =>
@@ -1380,38 +1370,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderExactPermission => 'Exact alarms';
 
   @override
-  String get reminderPermissionGranted =>
-      'Allowed; tap to manage in system settings.';
+  String get reminderPermissionGranted => 'Allowed';
 
   @override
-  String get reminderPermissionDenied =>
-      'Not allowed; tap to open system settings.';
+  String get reminderPermissionDenied => 'Not allowed';
 
   @override
   String get reminderPermissionLoading => 'Checking permission';
 
   @override
-  String get reminderFailed => 'Check permissions and retry reminder setup.';
+  String get reminderFailed => 'Couldn’t set reminders. Check permissions.';
 
   @override
   String get permissionManagement => 'Permission management';
 
   @override
   String get permissionManagementSubtitle =>
-      'View required permissions and current access';
+      'See what each permission allows and check access';
 
   @override
   String get permissionManagementDescription =>
-      'View permission purposes and status, and manage app access';
+      'View permission details in system settings';
 
   @override
-  String get appPermissionSettings => 'App system settings';
+  String get appPermissionSettings => 'Open app settings';
 
   @override
-  String get permissionSettingsFailed => 'Could not open system settings.';
+  String get permissionSettingsFailed => 'Couldn’t open system settings';
 
   @override
-  String get permissionLoadFailed => 'Could not load app permissions.';
+  String get permissionLoadFailed => 'Couldn’t check permissions';
 
   @override
   String get permissionAllowed => 'Allowed';
@@ -1429,23 +1417,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionInstall => 'Install-time permission';
 
   @override
-  String get reminderNotificationStyle => 'Lock screen and notification style';
+  String get reminderNotificationStyle => 'Notification style';
 
   @override
   String get reminderNotificationStyleDescription =>
-      'Manage lock-screen visibility, sounds and banners for course reminders';
+      'Lock screen, sounds and banners';
 
   @override
   String get permissionPurposeNotifications =>
-      'Send course and scheduled-task notifications';
+      'Send class reminders and scheduled notifications';
 
   @override
   String get permissionPurposeLiveUpdates =>
-      'Show ongoing courses prominently in the status bar and on the lock screen';
+      'Show class progress in the status bar and on the lock screen';
 
   @override
   String get permissionPurposeAlarms =>
-      'Run background tasks at scheduled times';
+      'Send class notifications or update your timetable on time';
 
   @override
   String get permissionPurposeCamera =>
@@ -1453,7 +1441,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionPurposeLocation =>
-      'Provide your current location to verify the attendance area';
+      'Share your location with the evening check-in page to verify you’re in range';
 
   @override
   String get permissionNameCoarseLocation => 'Approximate location';
@@ -1466,22 +1454,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionPurposeInternet =>
-      'Connect to fetch timetables, grades and campus services';
+      'Load your timetable, grades and campus services';
 
   @override
   String get permissionPurposeWake =>
-      'Keep the device awake while a background task runs';
+      'Keep the device awake during background tasks';
 
   @override
   String get permissionPurposeBoot =>
-      'Restore scheduled tasks after device restart';
+      'Restore reminders and automatic updates after a restart';
 
   @override
   String get courseReminderSettings => 'First class reminder';
-
-  @override
-  String get courseReminderSettingsSubtitle =>
-      'An evening reminder of tomorrow’s first class';
 
   @override
   String get permissionNameNotifications => 'Notifications';
@@ -1512,7 +1496,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thirdPartyDescription =>
-      'Manage west2 online schedule adjustments and past-paper access';
+      'Schedule changes and past papers from west2 online';
 
   @override
   String get thirdPartyDisabled =>
@@ -1570,10 +1554,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customCoursesDescription =>
-      'Manage custom courses for each term of the current account';
+      'Manage this account’s courses by semester';
 
   @override
-  String get customCoursesEmpty => 'No custom courses for this term';
+  String get customCoursesEmpty => 'No custom courses this semester';
 
   @override
   String get customCourseAdd => 'Add course';
@@ -1627,25 +1611,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customCourseNameRequired => 'Enter a course name';
 
   @override
-  String get customCourseTermHint => 'Six-digit term ID, for example 202601';
+  String get customCourseTermHint => '6-digit semester ID, e.g. 202601';
 
   @override
-  String get customCourseTermInvalid => 'Enter a six-digit term ID';
+  String get customCourseTermInvalid => 'Enter a 6-digit semester ID';
 
   @override
   String get customCourseRangeInvalid =>
-      'The ending week and period must not precede the start';
+      'The last week and period can’t come before the first';
 
   @override
   String get customCourseLoginRequired =>
       'Sign in to your academic account to manage courses';
 
   @override
-  String get webdavAutoSync => 'Sync automatically on open';
+  String get webdavAutoSync => 'Sync when opening or returning to the app';
 
   @override
   String get webdavAutoSyncDescription =>
-      'Sync automatically on launch or return to the app, with manual selection when both sides change';
+      'If both copies change, choose whether to upload or download';
 
   @override
   String get webdavAutoSyncConflict =>
@@ -1668,30 +1652,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webdavConnectionValid =>
-      'Connection verified; the directory is readable and writable and the test file was removed.';
+      'Read and write access verified. Test file deleted.';
 
   @override
   String get webdavSync => 'WebDAV sync';
 
   @override
   String get webdavDescription =>
-      'Sync settings and course records through WebDAV without login details or caches';
+      'Sync settings and course records without sign-in details or cached data';
 
   @override
-  String get webdavDirectory => 'WebDAV directory URL';
+  String get webdavDirectory => 'Sync folder URL';
 
   @override
-  String get webdavDirectoryHint =>
-      'Enter a sync directory URL; missing folders are created when uploading.';
+  String get webdavDirectoryHint => 'Uploads create missing folders';
 
   @override
-  String get webdavUsername => 'WebDAV username';
+  String get webdavUsername => 'Username';
 
   @override
   String get webdavSave => 'Test and save';
 
   @override
-  String get webdavSaved => 'WebDAV configuration saved';
+  String get webdavSaved => 'Connected and saved settings';
 
   @override
   String get webdavUpload => 'Upload to WebDAV';
@@ -1700,22 +1683,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webdavDownload => 'Download and replace local data';
 
   @override
-  String get webdavUploaded => 'Sync data uploaded';
+  String get webdavUploaded => 'Backup uploaded';
 
   @override
   String get webdavDownloaded => 'Settings and course records restored';
 
   @override
   String get webdavCreateDescription =>
-      'Upload current settings and course records to this directory?';
+      'Upload this device’s settings and all accounts’ custom courses and hidden classes to this folder?';
 
   @override
   String get webdavUploadDescription =>
-      'Replace the remote backup with this device’s current data?';
+      'Replace the remote backup below with this device’s settings and course records for all accounts?';
 
   @override
   String get webdavDownloadDescription =>
-      'Replace local settings and every account’s custom and hidden course records with this backup while keeping login sessions?';
+      'Replace local settings and all accounts’ custom courses and hidden classes with this backup? You’ll stay signed in.';
 
   @override
   String get webdavRemoteUpdated => 'Backup time';
@@ -1724,17 +1707,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webdavCustomCourses => 'Custom courses';
 
   @override
-  String get webdavHiddenCourses => 'Hidden course records';
+  String get webdavHiddenCourses => 'Hidden classes';
 
   @override
-  String get webdavNotFound =>
-      'Upload a backup to create the remote sync file.';
+  String get webdavNotFound => 'No backup in this folder. Upload one first.';
 
   @override
   String get webdavCancel => 'Cancel';
 
   @override
-  String get webdavConfirm => 'Confirm';
+  String get webdavConfirm => 'Replace remote backup';
 
   @override
   String get cultivatePlan => 'Curriculum plan';
@@ -1831,11 +1813,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Search your app store for China Construction Bank.';
 
   @override
-  String get reminderXiaomiNotice => 'System restriction notice';
+  String get reminderXiaomiNotice => 'Xiaomi may block reminders';
 
   @override
   String get reminderXiaomiDescription =>
-      'MIUI / HyperOS restricts background local notifications, so this feature is unavailable and you may try unlocking the restriction after rooting your device.';
+      'MIUI and HyperOS may block class reminders in the background';
 
   @override
   String get gradesSummaryTitle => 'Semester summary';
@@ -2314,37 +2296,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextCourseWidgetDescription =>
-      'See your next class or weekly timetable on the home screen';
-
-  @override
-  String get nextCourseWidgetAdd => 'Add to home screen';
-
-  @override
-  String get nextCourseWidgetAddDescription =>
-      'Add the selected course widget to your home screen';
+      'See your next class or this week’s timetable';
 
   @override
   String get nextCourseWidgetPinGuidance =>
-      'Confirm the addition in your launcher\'s system prompt. If no prompt appears, long-press the home screen and add it from the widget list.';
+      'If no prompt appears, touch and hold the home screen and choose Widgets';
 
   @override
   String get nextCourseWidgetPinPermissionHint =>
-      'If MIUI / HyperOS blocks adding widgets, check the home screen shortcuts permission in App info, if available.';
+      'On MIUI or HyperOS, check the home screen shortcuts permission in App info if available';
 
   @override
   String get nextCourseWidgetPinSettings => 'Open App info';
 
   @override
   String get nextCourseWidgetPinRequested =>
-      'The add request was sent to your launcher. Confirm it in the system prompt. If no prompt appears, long-press the home screen and add it from the widget list.';
+      'Confirm the system prompt to add the widget';
 
   @override
   String get nextCourseWidgetPinFailed =>
-      'Could not request a widget. Try again or add it from your launcher\'s widget list.';
+      'Couldn’t add the widget. Try again or add it from the home screen’s widget list.';
 
   @override
   String get nextCourseWidgetPinUnavailable =>
-      'This launcher cannot add widgets directly. Long-press the home screen and add it from the widget list.';
+      'This launcher can’t add widgets directly. Touch and hold the home screen, then choose Widgets.';
 
   @override
   String get nextCourseWidgetRefresh => 'Refresh from academic services';
@@ -2357,8 +2332,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextCourseWidgetUpdated => 'Widget updated';
 
   @override
-  String get nextCourseWidgetFailed =>
-      'Could not update the widget. Try again.';
+  String get nextCourseWidgetFailed => 'Couldn’t update the widget';
 
   @override
   String get nextCourseWidgetPrivacy =>
@@ -2366,7 +2340,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextCourseWidgetMissing =>
-      'Refresh your calendar and current term timetable first.';
+      'Refresh the academic calendar and this semester’s timetable';
 
   @override
   String get nextCourseWidgetUnsupported =>
@@ -2395,7 +2369,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String widgetAddVariant(String variant) {
-    return 'Add $variant widget';
+    return 'Add $variant widget to home screen';
   }
 
   @override
@@ -2406,45 +2380,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in daily to update your cached timetable and home screen widgets.';
 
   @override
-  String get widgetSyncTime => 'Automatic refresh time';
+  String get widgetSyncTime => 'Update time';
 
   @override
-  String get widgetSyncLastSuccess => 'Last successful refresh';
+  String get widgetSyncLastSuccess => 'Last successful update';
 
   @override
-  String get widgetSyncNever => 'No successful online refresh yet';
+  String get widgetSyncNever => 'No successful updates yet';
 
   @override
-  String get widgetSyncNext => 'Next automatic refresh';
+  String get widgetSyncNext => 'Next automatic update';
 
   @override
-  String get widgetSyncFailed =>
-      'Online refresh failed. Your existing cache is still available; try again.';
+  String get widgetSyncFailed => 'Update failed. Using your saved timetable.';
 
   @override
   String get calendarSync => 'Calendar sync';
 
   @override
   String get calendarSyncDescription =>
-      'Write your timetable to the system calendar';
+      'Sync classes and optional exams to your device calendar';
 
   @override
   String get calendarSyncScope =>
-      'Includes current and upcoming terms, custom courses, schedule changes, and optional exams. Hidden sessions are excluded.';
+      'Sync regular and custom classes for the current and upcoming semesters. Hidden classes are skipped. Exams are optional.';
 
   @override
-  String get calendarSyncEnabled => 'Sync to system calendar';
+  String get calendarSyncEnabled => 'Sync timetable to device calendar';
 
   @override
   String get calendarSyncPausedHint =>
-      'Turning this off keeps events already synced.';
+      'Previously synced events stay in your calendar';
 
   @override
   String get calendarSyncPermission => 'Calendar access';
 
   @override
   String get calendarSyncPermissionRequired =>
-      'Allow calendar read and write access first.';
+      'Allow read and write access to your calendar';
 
   @override
   String get calendarSyncTime => 'Daily sync time';
@@ -2460,7 +2433,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarSyncFailed =>
-      'Sync didn\'t finish. Check your connection and calendar access, then retry.';
+      'Calendar sync failed. Check your connection and calendar access.';
 
   @override
   String calendarSyncResult(int inserted, int updated, int deleted) {
@@ -2475,26 +2448,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarSyncReadPurpose =>
-      'Compare previously synced course events';
+      'Check previously synced classes and exams';
 
   @override
   String get calendarSyncWritePurpose =>
-      'Add, update and remove courses and exams in the dedicated calendar';
+      'Add, update and delete classes and exams in the app’s calendar';
 
   @override
   String get calendarSyncClear => 'Delete all app events';
 
   @override
   String get calendarSyncClearHint =>
-      'Delete courses and exams created by FZU Assistant for all accounts on this device and turn off calendar sync. Independently added events and other calendars are kept.';
+      'This turns off calendar sync and deletes class and exam events created by FZU Assistant for all accounts on this device. Events you added separately and other calendars are kept.';
 
   @override
   String get calendarSyncCleared =>
-      'App events deleted and calendar sync turned off.';
+      'App events deleted and calendar sync turned off';
 
   @override
   String get calendarSyncClearFailed =>
-      'Event cleanup did not finish. Check calendar access and retry.';
+      'Some events may remain. Check calendar access and try again.';
 
   @override
   String get calendarSyncStartHint =>
@@ -2507,7 +2480,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarSyncOff => 'Sync is off';
 
   @override
-  String get calendarSyncPending => 'Changes waiting to sync';
+  String get calendarSyncPending => 'Changes pending';
 
   @override
   String get calendarSyncSaved => 'Saved. Changes apply at the next sync.';
@@ -2516,22 +2489,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarSyncSaving => 'Saving settings…';
 
   @override
-  String get calendarSyncSaveFailed => 'Couldn\'t save settings. Try again.';
+  String get calendarSyncSaveFailed => 'Couldn’t save settings. Try again.';
 
   @override
-  String get calendarSyncLoadFailed => 'Couldn\'t read sync status. Try again.';
+  String get calendarSyncLoadFailed => 'Couldn’t load sync status';
 
   @override
   String get calendarSyncScheduleFailed =>
-      'Automatic sync isn\'t scheduled yet. Try again.';
+      'Couldn’t schedule updates. Check exact alarm access.';
 
   @override
   String calendarSyncOccurrences(int count) {
-    return 'Covers $count class sessions and exams';
+    return 'Classes and exams · $count';
   }
 
   @override
-  String get calendarSyncNoChanges => 'No changes in this sync';
+  String get calendarSyncNoChanges => 'No changes';
 
   @override
   String get calendarSyncSharedTime => 'Time shared with home screen widgets';
@@ -2567,7 +2540,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarSyncCalendarPurpose =>
-      'Read and update events created by this app';
+      'Read and update events created by FZU Assistant';
 
   @override
   String get calendarSyncAlarmPurpose =>
@@ -2578,15 +2551,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarSyncRecurrenceHint =>
-      'Regular classes use recurring events. Changes, cancellations, and hidden sessions affect only the relevant occurrence. Syncing again doesn\'t add duplicates.';
+      'Classes use recurring events. Changes and cancellations affect only the dates involved. Syncing again won’t create duplicates.';
 
   @override
   String get calendarSyncPauseHelp =>
-      'Turning off sync or signing out stops updates and keeps existing events. Use the action at the bottom of this page to remove all events created by the app.';
+      'Turning off sync or signing out keeps existing events. You can delete them at the bottom of this page.';
 
   @override
   String get calendarSyncClearSummary =>
-      'Remove synced events for all accounts and turn off sync';
+      'Affects all accounts on this device and turns off calendar sync';
 
   @override
   String get calendarSyncClearConfirm => 'Delete events';
@@ -2595,19 +2568,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarSyncClearing => 'Deleting events…';
 
   @override
-  String get calendarExport => 'Export to calendar';
+  String get calendarExport => 'Export calendar file';
 
   @override
   String get calendarExportDescription =>
-      'Export cached courses and exams as a calendar file';
+      'Save your timetable and exams as an .ics file';
 
   @override
   String get calendarExportSnapshot =>
-      'Uses Beijing time and includes your custom courses, adjustments and hidden sessions. Export again after timetable changes.';
+      'Events use Beijing time and include custom classes and schedule changes. Hidden classes are excluded. Export again when your timetable changes.';
 
   @override
   String get calendarExportMissingData =>
-      'Refresh your calendar and timetable on the Home tab first.';
+      'Refresh the academic calendar and timetable on the home screen';
 
   @override
   String get calendarExportIncludeExams => 'Include exams';
@@ -2630,11 +2603,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String calendarExportSkippedExams(int count) {
-    return '$count exams could not be parsed and were skipped.';
+    return 'Skipped $count unreadable exam entries';
   }
 
   @override
-  String get calendarExportSave => 'Export calendar file';
+  String get calendarExportSave => 'Export file';
 
   @override
   String get calendarExportBusy => 'Exporting…';
@@ -2727,33 +2700,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDeleteMessage =>
-      'This theme will be removed. If it is active, the preset palette will be restored.';
+      'If you’re using this theme, deleting it restores the default colors.';
 
   @override
   String get themeUntitled => 'New theme';
 
   @override
-  String get themeEmpty => 'Create your own palette or import a shared theme.';
+  String get themeEmpty => 'No custom themes yet';
 
   @override
-  String get themeImportHelp =>
-      'Import theme packages with background images or theme JSON files';
+  String get themeImportHelp => 'Supports .fzutheme, .zip and .json files';
 
   @override
-  String get themeImported => 'Theme imported. Tap it to apply.';
+  String get themeImported => 'Theme imported. Select it to apply.';
 
   @override
   String get themeExported => 'Theme package exported';
 
   @override
   String get themePackageHelp =>
-      'The package contains both palettes, styles and background images';
+      'Includes light and dark colors, styles and background images';
 
   @override
   String get themeEdit => 'Edit theme';
-
-  @override
-  String get themeBasicInfo => 'Basic information';
 
   @override
   String get themeName => 'Theme name';
@@ -2771,12 +2740,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSourceSystem => 'Phone wallpaper colors';
 
   @override
-  String get themeSourceSystemHelp =>
-      'Use dynamic colors provided by the system';
-
-  @override
   String get themeSourceSystemUnavailable =>
-      'Dynamic colors are unavailable on this system';
+      'Dynamic colors are unavailable on this device';
 
   @override
   String get themeSourceImage => 'App wallpaper colors';
@@ -2788,11 +2753,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeCustomSeed => 'Custom color';
 
   @override
-  String get themeReplacePalette => 'Regenerate colors?';
+  String get themeReplacePalette => 'Replace colors';
 
   @override
   String themeReplacePaletteMessage(String appearance) {
-    return 'Replace the $appearance theme colors and keep the background and timetable styles';
+    return 'Replace the colors for $appearance mode? Your background and timetable styles will be kept.';
   }
 
   @override
@@ -2814,10 +2779,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSurfaceOpacity => 'Panel opacity';
 
   @override
-  String get themeCourseStyle => 'Timetable and cards';
+  String get themeCourseStyle => 'Course cards';
 
   @override
-  String get themeCoursePalette => 'Course card palette';
+  String get themeCoursePalette => 'Course palette';
 
   @override
   String get themeCoursePaletteCustom => 'Custom';
@@ -2829,7 +2794,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeCoursePaletteAdd => 'Add color';
 
   @override
-  String get themeCoursePaletteFromWallpaper => 'Generate from wallpaper';
+  String get themeCoursePaletteFromWallpaper => 'Use app wallpaper colors';
 
   @override
   String themeCoursePaletteRemove(int index) {
@@ -2865,22 +2830,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeResetColor => 'Reset to default';
 
   @override
-  String get themeColorHex => 'Color value';
+  String get themeColorHex => 'Hex color';
 
   @override
-  String get themeColorHexHelp => 'Enter #RRGGBB or #AARRGGBB';
+  String get themeColorHexHelp => '#RRGGBB or #AARRGGBB';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'Timetable theme preview';
 
   @override
   String get themeSaveApply => 'Save and apply';
 
   @override
-  String get themeUnsavedTitle => 'Discard changes?';
-
-  @override
-  String get themeUnsavedMessage => 'Your unsaved theme changes will be lost.';
+  String get themeUnsavedTitle => 'Discard unsaved theme changes?';
 
   @override
   String get themeDiscard => 'Discard changes';
@@ -2892,10 +2854,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSaved => 'Theme saved and applied';
 
   @override
-  String get themeNameRequired => 'Enter a theme name of 1–80 characters';
+  String get themeNameRequired => 'Enter a theme name of 1 to 80 characters';
 
   @override
-  String get themeColorInvalid => 'Enter a valid hexadecimal color';
+  String get themeColorInvalid => 'Enter 6 or 8 hex digits';
 
   @override
   String get themeImageHelp =>
@@ -2976,17 +2938,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get courseLiveUpdatesDescription =>
-      'Show course progress, then the next class in the same morning, afternoon or evening';
+      'Track class progress and see what’s next during breaks';
 
   @override
   String get courseLiveUpdatesEnabled => 'Course Live Updates';
 
   @override
   String get courseLiveUpdatesRule =>
-      'After the last class of the morning, afternoon or evening, send an end notification';
+      'Get a notification after the last class of each morning, afternoon and evening';
 
   @override
-  String get courseLiveUpdatesFailed => 'Could not update course Live Updates';
+  String get courseLiveUpdatesFailed =>
+      'Couldn’t update live class notifications';
 
   @override
   String get courseLiveInProgress => 'Class in progress';

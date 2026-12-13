@@ -46,10 +46,8 @@ class AndroidPermissionsPage extends HookWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             SettingsSection(
-              title: l10n.settingsAppSection,
               child: ListTile(
                 title: Text(l10n.appPermissionSettings),
-                subtitle: Text(l10n.permissionManagementDescription),
                 trailing: const Icon(Icons.open_in_new),
                 onTap: () => open(),
               ),

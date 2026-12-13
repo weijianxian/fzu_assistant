@@ -82,7 +82,6 @@ class CourseReminderSettingsPage extends HookWidget {
               subtitle: Text(l10n.reminderXiaomiDescription),
             ),
           SettingsSection.list(
-            title: l10n.settingsReminderSection,
             children: [
               SettingSwitchTile.controlled(
                 title: Text(l10n.courseReminderTitle),
@@ -150,6 +149,7 @@ class CourseReminderSettingsPage extends HookWidget {
               ),
               SettingsPermissionTile(
                 title: l10n.reminderExactPermission,
+                purpose: l10n.permissionPurposeAlarms,
                 granted: permissions.value?['exact'],
                 onTap: busy.value
                     ? null

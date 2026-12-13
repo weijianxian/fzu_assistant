@@ -13,49 +13,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get welcomeTitle => '欢迎使用福大助手';
 
   @override
-  String get welcomeDescription => '从课程表出发，查看学业信息与校园服务';
+  String get welcomeSchedule => '按周查看课程和考试';
 
   @override
-  String get welcomeSchedule => '按周查看课程、考试与校历';
+  String get welcomeToolbox => '查成绩、找空教室、预约座位';
 
   @override
-  String get welcomeToolbox => '查询成绩、空教室和更多教务信息';
+  String get welcomeCampusCode => '统一认证后可出示消费码和入馆码';
 
   @override
-  String get welcomeCampusCode => '登录统一身份认证后使用校园码';
+  String get welcomeThemeTitle => '设置外观';
 
   @override
-  String get welcomeThemeTitle => '选一个你喜欢的配色吧';
+  String get welcomePreferencesTitle => '课表与网页';
 
   @override
-  String get welcomeThemeDescription => '之后再自定义';
-
-  @override
-  String get welcomePreferencesTitle => '按你的习惯显示课表';
-
-  @override
-  String get welcomePreferencesDescription => '这些选项之后也能在课表设置中修改';
-
-  @override
-  String get welcomePlatformTitle => '选择平台功能';
-
-  @override
-  String get welcomeAndroidDescription => 'Android 的特殊功能，后续可以在设置里修改';
-
-  @override
-  String get welcomeWindowsDescription => 'Windows 的特殊功能，后续可以在设置里修改';
+  String get welcomePlatformTitle => '后台运行与通知';
 
   @override
   String get welcomeLoginTitle => '登录教务系统';
 
   @override
-  String get welcomeLoginDescription => '登录后即可查看课程表与学业信息';
+  String get welcomeSignedInDescription => '设置完成';
 
   @override
-  String get welcomeSignedInDescription => '已经登录，继续进入应用';
-
-  @override
-  String get welcomeMascotBlink => '让小人眨眼';
+  String get welcomeMascotBlink => '让吉祥物眨眼';
 
   @override
   String get welcomeReminderHelp => '提醒需通知与精确闹钟权限；登录后根据课表安排';
@@ -70,47 +52,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String get welcomeNext => '继续';
 
   @override
-  String get welcomeFinish => '开始使用';
+  String get welcomeFinish => '查看课表';
 
   @override
-  String get welcomeSaveFailed => '操作未完成，请重试';
+  String get welcomeSaveFailed => '设置保存失败，请重试';
 
   @override
   String get webdavSchemaVersion => '数据格式版本';
 
   @override
-  String get webdavAppVersion => '备份创建 App 版本';
+  String get webdavAppVersion => '备份时的应用版本';
 
   @override
-  String get webdavAppVersionUnknown => '旧备份未记录';
+  String get webdavAppVersionUnknown => '未记录';
 
   @override
   String get webdavHistory => '历史快照';
 
   @override
-  String get webdavHistoryDescription => '查看同步历史，选择快照预览并恢复到本机';
+  String get webdavHistoryDescription => '预览和恢复远端快照';
 
   @override
-  String get webdavHistoryEmpty => '暂时没有历史快照';
+  String get webdavHistoryEmpty => '暂无可恢复的快照';
 
   @override
-  String get webdavHistoryRestore => '恢复此快照';
+  String get webdavHistoryRestore => '恢复到本机';
 
   @override
   String get webdavHistoryRestoreDescription =>
-      '用此快照恢复本地设置及所有账号的课程记录？恢复前会保留本机恢复点，远端当前同步文件保持原样，可手动上传恢复后的数据。';
+      '用此快照覆盖本机设置和所有账号的课程记录？恢复前会保存本机恢复点。要更新远端备份，请手动上传。';
 
   @override
   String get webdavLocalRecovery => '本机恢复点';
 
   @override
-  String get webdavLocalRecoveryDescription => '上次恢复前的本地设置和课程记录';
+  String get webdavLocalRecoveryDescription => '上次恢复前的设置和课程记录';
 
   @override
-  String get webdavHistorySaved => '保存的同步快照';
+  String get webdavHistorySaved => '同步快照';
 
   @override
-  String get webdavHistoryPrevious => '覆盖前的远端快照';
+  String get webdavHistoryPrevious => '覆盖前的远端备份';
 
   @override
   String get webdavHistoryRecordedAt => '快照保存时间';
@@ -122,38 +104,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get windowsNotificationsDescription => '明日课程与课程实况通知';
 
   @override
-  String get windowsNotificationsHelp =>
-      '保持应用运行即可接收提醒；启用“关闭窗口后继续运行”后可在托盘接收，彻底退出后停止';
+  String get windowsNotificationsHelp => '接收通知需保持应用运行，可开启“关闭窗口后继续运行”';
 
   @override
-  String get windowsNotificationsSystemHint => '通知横幅和声音由 Windows 通知设置及勿扰模式控制';
+  String get windowsNotificationsSystemHint => '横幅和声音由 Windows 通知设置和勿扰模式控制';
 
   @override
   String get windowsCourseStages => '课程实况通知';
 
   @override
-  String get windowsCourseStagesDescription => '课前预告、连续课程进度、课间下节课与时段结束提醒';
+  String get windowsCourseStagesDescription => '预告下节课、显示课程进度，并在时段结束时提醒';
 
   @override
   String get windowsNotificationsSystemSettings => 'Windows 通知设置';
 
   @override
-  String get windowsNotificationsRefresh => '刷新提醒计划';
+  String get windowsNotificationsRefresh => '刷新通知计划';
 
   @override
-  String get windowsNotificationsNext => '下次明日课程提醒';
+  String get windowsNotificationsNext => '下次提醒';
 
   @override
   String get windowsBackground => '后台运行';
 
   @override
-  String get windowsBackgroundDescription => '关闭窗口后驻留托盘，随时恢复或退出';
+  String get windowsBackgroundDescription => '关闭窗口后在托盘接收课程通知';
 
   @override
   String get windowsBackgroundCloseToTray => '关闭窗口后继续运行';
-
-  @override
-  String get windowsBackgroundCloseToTrayDescription => '关闭窗口时保留托盘图标和课程通知';
 
   @override
   String get windowsBackgroundHelp => '点击托盘图标恢复窗口，右键菜单可显示窗口或退出应用';
@@ -189,10 +167,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSemesterSection => '学期';
 
   @override
-  String get settingsDisplaySection => '显示设置';
-
-  @override
-  String get settingsGeneralSection => '通用';
+  String get settingsDisplaySection => '深浅色模式';
 
   @override
   String get settingsSyncSection => '同步设置';
@@ -213,43 +188,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRefreshSection => '课表更新';
 
   @override
-  String get settingsAutoSyncSection => '自动同步';
-
-  @override
   String get settingsManualSyncSection => '手动同步';
 
   @override
   String get settingsExportSection => '导出设置';
 
   @override
-  String get settingsReminderSection => '提醒设置';
-
-  @override
   String get scheduleSync => '夜间自动更新课表';
 
   @override
-  String get scheduleSyncDescription => '更新课表、桌面小组件和已开启同步的系统日历';
+  String get scheduleSyncDescription => '同时更新小组件和已开启同步的日历';
 
   @override
-  String get scheduleSyncAutomaticDescription => '每天定时更新课表、小组件与已开启同步的日历';
+  String get scheduleSyncAlarmPurpose => '仅自动更新需要此权限，可随时手动同步';
 
   @override
-  String get scheduleSyncAlarmPurpose => '自动同步需要此权限，手动同步不受影响';
-
-  @override
-  String get scheduleSyncUpdated => '课表已同步，小组件和已开启同步的系统日历已更新。';
+  String get scheduleSyncUpdated => '课表已更新';
 
   @override
   String get scheduleSyncUnsupported => '夜间自动更新课表仅支持 Android。';
 
   @override
-  String get hiddenCourseManagement => '不展示课程管理';
+  String get hiddenCourseManagement => '已隐藏的课程';
 
   @override
-  String get customCourseManagement => '自定义课程管理';
-
-  @override
-  String get academicCachedSession => '教务连接失败，正在展示历史缓存，请重试以获取最新数据。';
+  String get academicCachedSession => '无法连接教务系统，当前显示缓存数据';
 
   @override
   String get accountManagement => '账号管理';
@@ -268,7 +231,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accountAcademicLogoutDescription =>
-      '将从本机移除当前账号的登录凭据、教务缓存和统一认证会话，保留自定义课程和隐藏记录。';
+      '本机将清除当前账号的登录凭据和教务缓存，并退出统一认证、一码通和学习中心。自定义课程和隐藏记录会保留。';
 
   @override
   String get accountAdd => '添加账号';
@@ -289,17 +252,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String accountRemoveDescription(String account) {
-    return '移除 $account 的本机登录凭据、教务缓存和统一认证会话？自定义课程和隐藏记录会保留。';
+    return '从本机移除 $account 的登录凭据、教务缓存和统一认证会话。自定义课程和隐藏记录会保留。';
   }
 
   @override
-  String get accountLoginRequired => '请重新登录此账号';
+  String get accountLoginRequired => '重新登录教务账号';
 
   @override
   String get accountSwitching => '正在切换账号';
 
   @override
-  String get campusSwipeHint => '上下滑动切换消费码和入馆码';
+  String get campusSwipeHint => '上滑查看入馆码';
 
   @override
   String get campusCode => '一码通';
@@ -311,7 +274,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get campusLibraryCode => '入馆码';
 
   @override
-  String get campusLibraryCodeHint => '请将二维码或条形码对准图书馆闸机扫码处。';
+  String get campusLibraryCodeHint => '在图书馆闸机扫描二维码或条形码';
 
   @override
   String get appName => '福大助手';
@@ -348,7 +311,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String loadingFailed(String error) {
-    return '加载失败: $error';
+    return '加载失败，$error';
   }
 
   @override
@@ -378,13 +341,70 @@ class AppLocalizationsZh extends AppLocalizations {
   String get getCaptcha => '获取验证码';
 
   @override
+  String get refreshCaptcha => '刷新验证码';
+
+  @override
+  String get accountSignInAndSwitch => '登录并切换账号';
+
+  @override
+  String get academicReconnectFailed => '仍无法连接教务系统，请稍后重试';
+
+  @override
+  String get scheduleInstructor => '教师';
+
+  @override
+  String get scheduleLocation => '地点';
+
+  @override
+  String get scheduleCredits => '学分';
+
+  @override
+  String get scheduleExamTime => '考试时间';
+
+  @override
+  String get scheduleNotes => '备注';
+
+  @override
+  String get scheduleCourseType => '课程类型';
+
+  @override
+  String get scheduleAssessment => '考核方式';
+
+  @override
+  String get scheduleSyllabus => '教学大纲';
+
+  @override
+  String get scheduleTeachingPlan => '授课计划';
+
+  @override
+  String get accountAcademicLogout => '退出教务账号';
+
+  @override
+  String get webViewSsoFailed => '无法在网页中登录统一认证';
+
+  @override
+  String get editorFormatJson => '格式化 JSON';
+
+  @override
+  String get accountListFailed => '无法读取已保存的账号';
+
+  @override
+  String get connectionFailed => '无法连接服务器，请检查网络后重试';
+
+  @override
+  String get requestTimedOut => '请求超时，请重试';
+
+  @override
+  String get requestFailed => '暂时无法完成请求，请稍后重试';
+
+  @override
   String get login => '登录';
 
   @override
   String get loginValidationError => '请输入学号、密码和验证码';
 
   @override
-  String get captchaFetchFailed => '验证码加载失败，请点击获取验证码重试';
+  String get captchaFetchFailed => '验证码加载失败，请重新获取';
 
   @override
   String weekN(int week) {
@@ -395,10 +415,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get thisWeek => '本周';
 
   @override
-  String get noScheduleData => '暂无课程数据';
+  String get noScheduleData => '暂无课表';
 
   @override
-  String get scheduleRefreshFailed => '课表刷新失败，当前显示本地课程';
+  String get scheduleRefreshFailed => '课表刷新失败，仍显示已保存的课程';
 
   @override
   String get monday => '周一';
@@ -437,7 +457,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeSettings => '外观设置';
 
   @override
-  String get themeSettingsSubtitle => '界面风格、深浅色模式与自定义主题';
+  String get themeSettingsSubtitle => '深浅色模式、界面风格与主题';
 
   @override
   String get settings => '设置';
@@ -446,28 +466,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeSettings => '课表设置';
 
   @override
-  String get homeSettingsSubtitle => '管理学期、课表显示与自定义课程';
+  String get homeSettingsSubtitle => '学期、课程管理与课表显示';
 
   @override
   String get generalSettings => '一般设置';
 
   @override
-  String get generalSettingsSubtitle => '语言与网页增强';
+  String get generalSettingsSubtitle => '语言与网页排版';
 
   @override
   String get advancedSettings => '高级设置';
 
   @override
-  String get advancedSettingsSubtitle => 'GitHub 下载代理配置';
+  String get advancedSettingsSubtitle => 'GitHub 下载代理';
 
   @override
   String get githubProxy => 'GitHub 代理';
 
   @override
-  String get githubProxyEnabled => '启用 GitHub 代理';
-
-  @override
-  String get githubProxyDescription => '更新包和 GitHub 资源下载会使用代理';
+  String get githubProxyDescription => '用于下载应用更新和 GitHub 资源';
 
   @override
   String get githubProxyBaseUrl => '代理地址';
@@ -477,13 +494,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '填写 GitHub 下载代理地址，例如 https://gh-proxy.org/。';
 
   @override
-  String get webEnhancement => '网页增强';
-
-  @override
-  String get siteInjection => '注入网页样式';
-
-  @override
-  String get siteInjectionDescription => '优化内置网页的排版与阅读体验';
+  String get webEnhancement => '优化网页排版';
 
   @override
   String get about => '关于';
@@ -611,19 +622,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get interfaceStyleClassic => '经典列表';
 
   @override
-  String get interfaceStyleClassicDescription => '平铺展示，简洁紧凑';
+  String get interfaceStyleClassicDescription => '平铺显示各项';
 
   @override
   String get interfaceStyleCards => '卡片分组';
 
   @override
-  String get interfaceStyleCardsDescription => '相关设置分组，行间保留间隙';
+  String get interfaceStyleCardsDescription => '同组各行间留有间隙';
 
   @override
   String get interfaceStyleContinuousCards => '连续卡片';
 
   @override
-  String get interfaceStyleContinuousCardsDescription => '同组设置连成完整卡片，内部无分隔';
+  String get interfaceStyleContinuousCardsDescription => '同组各行连成一张卡片';
 
   @override
   String get themeDynamic => '动态取色';
@@ -656,27 +667,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeBrown => '棕色';
 
   @override
-  String get noCalendarData => '暂无校历数据';
+  String get noCalendarData => '暂无校历';
 
   @override
   String academicYearTerm(String startYear, String endYear, String term) {
-    return '$startYear-$endYear 学年  第$term学期';
+    return '$startYear–$endYear 学年 第$term学期';
   }
 
   @override
   String get current => '当前';
 
   @override
-  String get noScheduleEvents => '暂无日程数据';
+  String get noScheduleEvents => '本学期暂无日程';
 
   @override
-  String get appDescription => '福州大学一站式校园助手 —— 课表、成绩、考试、校历，开箱即用。';
+  String get openSourceUrl => '在 GitHub 查看源码';
 
   @override
-  String get openSourceUrl => '开源地址';
-
-  @override
-  String get contributors => '贡献名单';
+  String get contributors => '贡献者';
 
   @override
   String commitCount(int count) {
@@ -739,19 +747,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openInBrowser => '在浏览器中打开';
 
   @override
-  String get webView => '网页浏览';
+  String get webView => '网页';
 
   @override
-  String get webViewDisableCssInjection => '关闭 CSS 注入';
+  String get webViewDisableCssInjection => '关闭网页优化';
 
   @override
-  String get webViewEnableCssInjection => '开启 CSS 注入';
+  String get webViewEnableCssInjection => '开启网页优化';
 
   @override
-  String get webViewInjectionRefreshPrompt => '切换 CSS 注入需要刷新当前网页，确定继续吗？';
+  String get webViewInjectionRefreshPrompt => '刷新后生效，未提交的内容可能丢失。';
 
   @override
-  String get sslWarning => 'SSL 证书验证已跳过，请注意网页安全';
+  String get sslWarning => '无法验证网站证书，已取消连接';
 
   @override
   String get refresh => '刷新';
@@ -766,7 +774,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copied => '已复制';
 
   @override
-  String get clearCookies => '清除Cookie';
+  String get clearCookies => '清除所有网页 Cookie';
 
   @override
   String get selectSemester => '选择学期';
@@ -781,52 +789,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get newVersionAvailable => '发现新版本';
 
   @override
-  String get releaseNotes => '更新日志';
-
-  @override
   String get skipThisVersion => '跳过此版本';
 
   @override
-  String get skipUpdatesPermanently => '永久跳过';
+  String get skipUpdatesPermanently => '不再提醒更新';
 
   @override
-  String get downloadUpdate => '前往下载';
+  String get downloadUpdate => '打开下载页';
 
   @override
   String get installUpdate => '下载并安装';
 
   @override
-  String get updateNoCompatiblePackage => '未找到适配当前设备的安装包，已打开下载页面';
+  String get updateNoCompatiblePackage => '没有适合此设备的安装包，正在打开下载页';
 
   @override
-  String get updateInstallPermissionRequired => '请允许安装未知来源应用后，再点击下载并安装';
+  String get updateInstallPermissionRequired => '允许安装未知来源应用后，重试“下载并安装”';
 
   @override
   String get updateDownloadFailed => '下载更新失败';
 
   @override
-  String get updateInstallFailed => '打开安装器失败';
+  String get updateInstallFailed => '无法打开安装程序';
 
   @override
-  String get updateOpeningInstaller => '打开安装器';
+  String get updateOpeningInstaller => '正在打开安装程序';
 
   @override
-  String get alreadyLatest => '已是最新版本';
+  String get alreadyLatest => '未发现新版本';
 
   @override
-  String get updateCheckFailed => '检查更新失败';
+  String get updateCheckFailed => '检查更新失败，请稍后重试';
 
   @override
   String get showExamOnSchedule => '在课表中显示考试';
 
   @override
-  String get showExamOnScheduleDescription => '把考试安排显示在对应日期的课程表里';
+  String get west2AdjustmentsEnabled => '西二在线调休安排';
 
   @override
-  String get west2AdjustmentsEnabled => '从 west2 获取调课数据';
-
-  @override
-  String get west2AdjustmentsDescription => '从西二在线补充全校调休安排，数据请以教务通知为准';
+  String get west2AdjustmentsDescription => '补充全校调休安排，以教务通知为准';
 
   @override
   String get autoAdjustCourse => '自动调课';
@@ -1062,19 +1064,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skipCourseSession => '我不想上';
 
   @override
-  String get skipCourseSessionDescription => '仅隐藏本周这一次课，可在课表设置中恢复。';
+  String get skipCourseSessionDescription => '仅隐藏这次课，可在课表设置中恢复';
 
   @override
   String get hiddenCourseSessions => '不展示的课';
 
   @override
-  String get hiddenCourseSessionsDescription => '恢复课表中已隐藏的单次课程';
+  String get hiddenCourseSessionsDescription => '恢复当前账号隐藏的课次';
 
   @override
-  String get noHiddenCourseSessions => '暂无不展示的课';
+  String get noHiddenCourseSessions => '暂无隐藏的课程';
 
   @override
-  String get restoreCourseSession => '恢复展示';
+  String get restoreCourseSession => '恢复这次课';
 
   @override
   String get restoreAllCourseSessions => '全部恢复';
@@ -1086,7 +1088,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ssoLogin => '统一身份认证登录';
 
   @override
-  String get ssoLoginDescription => '使用独立的统一认证账号登录校园服务，密码不在本机保存。';
+  String get ssoLoginDescription => '请使用学校统一认证账号，应用不会保存密码';
 
   @override
   String get ssoSmsVerification => '短信验证';
@@ -1098,7 +1100,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ssoSmsSending => '发送中';
 
   @override
-  String get ssoSmsRateLimited => '验证码发送频率过快，请在倒计时结束后重试';
+  String get ssoSmsRateLimited => '发送过于频繁，请在倒计时结束后重试';
 
   @override
   String get ssoResendSms => '重发';
@@ -1128,10 +1130,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ssoLogout => '退出统一认证';
 
   @override
-  String get ssoLogoutDescription => '退出统一认证、一码通和学习中心，保留教务登录。';
+  String get ssoLogoutDescription => '一码通和学习中心也会退出，教务账号仍保持登录。';
 
   @override
-  String get ssoSessionExpired => '学习中心登录已过期，请重新登录后重试操作。';
+  String get ssoSessionExpired => '登录已过期，请重新登录后重试';
 
   @override
   String get learningReserve => '预约座位';
@@ -1280,7 +1282,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get courseReminderTitle => '明日课程提醒';
 
   @override
-  String get courseReminderDescription => '每天提醒明天最早的课程，无课时提醒休息';
+  String get courseReminderDescription => '提醒明天的第一节课，无课时也会通知';
 
   @override
   String get courseReminderUnknown => '暂时无法确认明天的课程，请打开应用刷新课表和校历。';
@@ -1311,34 +1313,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reminderExactPermission => '精确闹钟权限';
 
   @override
-  String get reminderPermissionGranted => '已允许，点击管理系统权限';
+  String get reminderPermissionGranted => '已允许';
 
   @override
-  String get reminderPermissionDenied => '未允许，点击前往系统设置';
+  String get reminderPermissionDenied => '未允许';
 
   @override
   String get reminderPermissionLoading => '正在读取权限';
 
   @override
-  String get reminderFailed => '提醒设置失败，请检查权限后重试。';
+  String get reminderFailed => '无法设置提醒，请检查权限';
 
   @override
   String get permissionManagement => '权限管理';
 
   @override
-  String get permissionManagementSubtitle => '查看应用需要的权限和授权状态';
+  String get permissionManagementSubtitle => '查看权限用途和授权状态';
 
   @override
-  String get permissionManagementDescription => '查看权限用途、授权状态并管理应用权限';
+  String get permissionManagementDescription => '在系统设置中查看权限详情';
 
   @override
-  String get appPermissionSettings => '应用系统设置';
+  String get appPermissionSettings => '打开系统应用设置';
 
   @override
-  String get permissionSettingsFailed => '无法打开系统权限设置，请重试。';
+  String get permissionSettingsFailed => '无法打开系统设置';
 
   @override
-  String get permissionLoadFailed => '无法读取应用权限，请重试。';
+  String get permissionLoadFailed => '无法读取权限状态';
 
   @override
   String get permissionAllowed => '已允许';
@@ -1356,25 +1358,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionInstall => '安装时权限';
 
   @override
-  String get reminderNotificationStyle => '锁屏与通知样式';
+  String get reminderNotificationStyle => '通知样式';
 
   @override
-  String get reminderNotificationStyleDescription => '管理课程提醒的锁屏显示、声音与横幅';
+  String get reminderNotificationStyleDescription => '锁屏显示、声音与横幅';
 
   @override
-  String get permissionPurposeNotifications => '发送课程与定时任务通知';
+  String get permissionPurposeNotifications => '发送课程提醒和定时通知';
 
   @override
-  String get permissionPurposeLiveUpdates => '在状态栏和锁屏突出显示正在进行的课程';
+  String get permissionPurposeLiveUpdates => '在状态栏和锁屏显示课程进度';
 
   @override
-  String get permissionPurposeAlarms => '按设定时间执行后台任务';
+  String get permissionPurposeAlarms => '按时发送课程通知或更新课表';
 
   @override
   String get permissionPurposeCamera => '扫描学习中心签到二维码';
 
   @override
-  String get permissionPurposeLocation => '向晚点名网页提供当前位置以校验签到范围';
+  String get permissionPurposeLocation => '向晚点名网页提供位置，核验签到范围';
 
   @override
   String get permissionNameCoarseLocation => '大致位置';
@@ -1386,19 +1388,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionPurposeInstall => '安装应用更新';
 
   @override
-  String get permissionPurposeInternet => '联网获取课表、成绩和校园服务数据';
+  String get permissionPurposeInternet => '获取课表、成绩和校园服务数据';
 
   @override
-  String get permissionPurposeWake => '后台任务执行时保持设备唤醒';
+  String get permissionPurposeWake => '让设备在后台任务期间保持唤醒';
 
   @override
-  String get permissionPurposeBoot => '设备重启后恢复定时任务';
+  String get permissionPurposeBoot => '重启后恢复提醒和自动更新';
 
   @override
   String get courseReminderSettings => '早课提醒';
-
-  @override
-  String get courseReminderSettingsSubtitle => '每天晚上提醒明天最早的课程';
 
   @override
   String get permissionNameNotifications => '通知';
@@ -1428,7 +1427,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get thirdPartyServices => '第三方服务';
 
   @override
-  String get thirdPartyDescription => '管理西二在线调休补充与历年卷服务';
+  String get thirdPartyDescription => '西二在线的调休安排与历年卷';
 
   @override
   String get thirdPartyDisabled => '尚未启用，请前往第三方服务设置';
@@ -1482,10 +1481,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customCourses => '自定义课程';
 
   @override
-  String get customCoursesDescription => '管理当前账号各学期的自定义课程';
+  String get customCoursesDescription => '按学期管理当前账号的课程';
 
   @override
-  String get customCoursesEmpty => '当前学期暂无自定义课程';
+  String get customCoursesEmpty => '本学期暂无自定义课程';
 
   @override
   String get customCourseAdd => '添加课程';
@@ -1539,22 +1538,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customCourseNameRequired => '请输入课程名称';
 
   @override
-  String get customCourseTermHint => '六位学期编号，例如 202601';
+  String get customCourseTermHint => '6 位学期编号，如 202601';
 
   @override
-  String get customCourseTermInvalid => '请输入六位学期编号';
+  String get customCourseTermInvalid => '输入 6 位学期编号';
 
   @override
   String get customCourseRangeInvalid => '结束周或结束节次不能早于起始值';
 
   @override
-  String get customCourseLoginRequired => '请先登录教务账号后管理课程';
+  String get customCourseLoginRequired => '登录教务账号后即可管理课程';
 
   @override
-  String get webdavAutoSync => '每次打开自动同步';
+  String get webdavAutoSync => '打开或返回应用时自动同步';
 
   @override
-  String get webdavAutoSyncDescription => '在启动或返回应用时自动同步，两端都有改动时请手动选择';
+  String get webdavAutoSyncDescription => '两端都有改动时，需手动选择上传或下载';
 
   @override
   String get webdavAutoSyncConflict => '两端数据不同，请前往 WebDAV 手动上传或下载。';
@@ -1572,28 +1571,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webdavTestDescription => '测试会自动创建缺失目录，并临时写入、读取及删除一个文件。';
 
   @override
-  String get webdavConnectionValid => '连接有效，目录可读写且测试文件已清理。';
+  String get webdavConnectionValid => '目录可读写，测试文件已删除';
 
   @override
   String get webdavSync => 'WebDAV 同步';
 
   @override
-  String get webdavDescription => '通过 WebDAV 同步设置及课程记录，不含登录信息与缓存';
+  String get webdavDescription => '同步设置和课程记录，不含登录信息和缓存';
 
   @override
-  String get webdavDirectory => 'WebDAV 目录地址';
+  String get webdavDirectory => '同步目录地址';
 
   @override
-  String get webdavDirectoryHint => '填写同步目录地址，上传时会自动创建缺失的文件夹。';
+  String get webdavDirectoryHint => '上传时自动创建缺失的目录';
 
   @override
-  String get webdavUsername => 'WebDAV 用户名';
+  String get webdavUsername => '用户名';
 
   @override
   String get webdavSave => '测试并保存';
 
   @override
-  String get webdavSaved => 'WebDAV 配置已保存';
+  String get webdavSaved => '连接成功，设置已保存';
 
   @override
   String get webdavUpload => '上传到 WebDAV';
@@ -1602,19 +1601,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webdavDownload => '下载并覆盖本地';
 
   @override
-  String get webdavUploaded => '同步数据已上传';
+  String get webdavUploaded => '备份已上传';
 
   @override
   String get webdavDownloaded => '设置和课程记录已恢复';
 
   @override
-  String get webdavCreateDescription => '将当前设置和课程记录上传到此目录？';
+  String get webdavCreateDescription => '将本机设置和所有账号的自定义课程、隐藏课次上传到此目录？';
 
   @override
-  String get webdavUploadDescription => '用当前设备的数据覆盖远端备份？';
+  String get webdavUploadDescription => '用本机设置和所有账号的课程记录覆盖以下远端备份？';
 
   @override
-  String get webdavDownloadDescription => '用备份覆盖本地设置和所有账号的自定义及隐藏课程记录，保留登录状态？';
+  String get webdavDownloadDescription => '用此备份覆盖本机设置和所有账号的自定义课程、隐藏课次？登录状态会保留。';
 
   @override
   String get webdavRemoteUpdated => '备份时间';
@@ -1623,16 +1622,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webdavCustomCourses => '自定义课程数';
 
   @override
-  String get webdavHiddenCourses => '隐藏课程记录数';
+  String get webdavHiddenCourses => '已隐藏课次';
 
   @override
-  String get webdavNotFound => '远端没有同步文件，请先上传';
+  String get webdavNotFound => '此目录暂无备份，请先上传';
 
   @override
   String get webdavCancel => '取消';
 
   @override
-  String get webdavConfirm => '确认';
+  String get webdavConfirm => '覆盖远端备份';
 
   @override
   String get cultivatePlan => '培养计划';
@@ -1723,11 +1722,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get utilityDownloadFailed => '无法打开下载页面，请前往应用商店搜索中国建设银行';
 
   @override
-  String get reminderXiaomiNotice => '系统限制提醒';
+  String get reminderXiaomiNotice => '小米系统可能拦截提醒';
 
   @override
-  String get reminderXiaomiDescription =>
-      '由于 MIUI / HyperOS 限制了应用在后台推送本地通知，该功能不可用，您可尝试在 root 后解锁此限制。';
+  String get reminderXiaomiDescription => 'MIUI 和 HyperOS 可能限制后台通知，导致早课提醒无法送达';
 
   @override
   String get gradesSummaryTitle => '学期汇总';
@@ -2158,34 +2156,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nextCourseWidgetSettings => '桌面小组件';
 
   @override
-  String get nextCourseWidgetDescription => '在桌面查看下一节课或本周课表';
+  String get nextCourseWidgetDescription => '查看下一节课或本周课表';
 
   @override
-  String get nextCourseWidgetAdd => '添加到桌面';
-
-  @override
-  String get nextCourseWidgetAddDescription => '将所选课程小组件添加到桌面';
-
-  @override
-  String get nextCourseWidgetPinGuidance =>
-      '请在桌面的系统提示中确认添加；若未出现提示，可长按桌面，从小组件列表添加。';
+  String get nextCourseWidgetPinGuidance => '未出现确认提示时，长按桌面，从小组件列表添加';
 
   @override
   String get nextCourseWidgetPinPermissionHint =>
-      'MIUI / HyperOS 若限制添加，可在应用信息中检查“桌面快捷方式”授权（若有）。';
+      '在 MIUI 或 HyperOS 上，可在应用信息中检查“桌面快捷方式”权限（若有）';
 
   @override
   String get nextCourseWidgetPinSettings => '打开应用信息';
 
   @override
-  String get nextCourseWidgetPinRequested =>
-      '已提交桌面添加请求，请在系统确认中选择添加。若没有提示，请长按桌面，从小组件列表添加。';
+  String get nextCourseWidgetPinRequested => '请在系统提示中确认添加';
 
   @override
-  String get nextCourseWidgetPinFailed => '无法请求添加小组件，请重试或从桌面的小组件列表添加。';
+  String get nextCourseWidgetPinFailed => '添加失败，请重试或从桌面的小组件列表添加';
 
   @override
-  String get nextCourseWidgetPinUnavailable => '当前桌面不支持直接添加，请长按桌面，从小组件列表添加。';
+  String get nextCourseWidgetPinUnavailable => '当前桌面不支持直接添加，请长按桌面，从小组件列表添加';
 
   @override
   String get nextCourseWidgetRefresh => '立即联网更新';
@@ -2197,13 +2187,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nextCourseWidgetUpdated => '小组件已更新';
 
   @override
-  String get nextCourseWidgetFailed => '小组件更新失败，请重试。';
+  String get nextCourseWidgetFailed => '小组件更新失败';
 
   @override
   String get nextCourseWidgetPrivacy => '桌面会显示课程名称、时间和地点，退出教务账号后清空。';
 
   @override
-  String get nextCourseWidgetMissing => '请先刷新校历和当前学期课表。';
+  String get nextCourseWidgetMissing => '请刷新校历和本学期课表';
 
   @override
   String get nextCourseWidgetUnsupported => '桌面小组件暂仅支持 Android。';
@@ -2231,7 +2221,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String widgetAddVariant(String variant) {
-    return '添加 $variant 小组件';
+    return '将 $variant 小组件添加到桌面';
   }
 
   @override
@@ -2241,40 +2231,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get widgetSyncDescription => '每天登录教务处，更新本地课表和桌面小组件。';
 
   @override
-  String get widgetSyncTime => '自动更新时间';
+  String get widgetSyncTime => '更新时间';
 
   @override
   String get widgetSyncLastSuccess => '上次成功更新';
 
   @override
-  String get widgetSyncNever => '尚未成功联网更新';
+  String get widgetSyncNever => '尚未成功更新';
 
   @override
   String get widgetSyncNext => '下次自动更新';
 
   @override
-  String get widgetSyncFailed => '联网更新失败，继续使用已有缓存，请重试。';
+  String get widgetSyncFailed => '更新失败，继续使用本地课表';
 
   @override
   String get calendarSync => '日历同步';
 
   @override
-  String get calendarSyncDescription => '将课表写入系统日历';
+  String get calendarSyncDescription => '将课程同步到系统日历，可包含考试';
 
   @override
-  String get calendarSyncScope => '同步当前和临近学期的课程、自定义课程、调课及可选考试。隐藏的课次不会写入日历。';
+  String get calendarSyncScope => '同步当前和临近学期的课程及自定义课程，跳过隐藏课次。可选择包含考试。';
 
   @override
-  String get calendarSyncEnabled => '同步到系统日历';
+  String get calendarSyncEnabled => '同步课表到系统日历';
 
   @override
-  String get calendarSyncPausedHint => '关闭后，已同步的日程会保留。';
+  String get calendarSyncPausedHint => '已同步的日程仍保留在日历中';
 
   @override
   String get calendarSyncPermission => '日历权限';
 
   @override
-  String get calendarSyncPermissionRequired => '请先授予日历读写权限。';
+  String get calendarSyncPermissionRequired => '请允许读取和写入日历';
 
   @override
   String get calendarSyncTime => '每日同步时间';
@@ -2289,7 +2279,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendarSyncLastSuccess => '上次同步成功';
 
   @override
-  String get calendarSyncFailed => '同步未完成，请检查网络和日历权限后重试。';
+  String get calendarSyncFailed => '日历同步失败，请检查网络和日历权限';
 
   @override
   String calendarSyncResult(int inserted, int updated, int deleted) {
@@ -2303,23 +2293,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendarSyncWritePermission => '写入日历';
 
   @override
-  String get calendarSyncReadPurpose => '比对已同步的课程日程';
+  String get calendarSyncReadPurpose => '核对已同步的课程和考试';
 
   @override
-  String get calendarSyncWritePurpose => '新增、更新和删除专属日历中的课程与考试';
+  String get calendarSyncWritePurpose => '在专属日历中添加、更新和删除课程与考试';
 
   @override
   String get calendarSyncClear => '删除本应用全部日程';
 
   @override
   String get calendarSyncClearHint =>
-      '删除本机所有账号由福大助手创建的课程和考试，并关闭日历同步。手动添加的独立日程和其他日历不受影响。';
+      '将关闭日历同步，并删除福大助手为本机所有账号创建的课程和考试日程。手动添加的独立日程和其他日历会保留。';
 
   @override
-  String get calendarSyncCleared => '已删除本应用日程并关闭日历同步。';
+  String get calendarSyncCleared => '已删除日程并关闭日历同步';
 
   @override
-  String get calendarSyncClearFailed => '日程清理未完成，请检查日历权限后重试。';
+  String get calendarSyncClearFailed => '日程未全部删除，请检查日历权限后重试';
 
   @override
   String get calendarSyncStartHint => '开启后，将课表写入系统日历。';
@@ -2334,27 +2324,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendarSyncPending => '设置待同步';
 
   @override
-  String get calendarSyncSaved => '设置已保存，下次同步时应用。';
+  String get calendarSyncSaved => '已保存，下次同步时生效';
 
   @override
   String get calendarSyncSaving => '正在保存设置…';
 
   @override
-  String get calendarSyncSaveFailed => '设置未能保存，请重试。';
+  String get calendarSyncSaveFailed => '无法保存设置，请重试';
 
   @override
-  String get calendarSyncLoadFailed => '暂时无法读取同步状态，请重试。';
+  String get calendarSyncLoadFailed => '无法读取同步状态';
 
   @override
-  String get calendarSyncScheduleFailed => '自动同步尚未安排，请重试。';
+  String get calendarSyncScheduleFailed => '无法安排自动更新，请检查精确闹钟权限';
 
   @override
   String calendarSyncOccurrences(int count) {
-    return '覆盖 $count 次课程与考试';
+    return '课程和考试共 $count 次';
   }
 
   @override
-  String get calendarSyncNoChanges => '本次没有变更';
+  String get calendarSyncNoChanges => '本次无变更';
 
   @override
   String get calendarSyncSharedTime => '与桌面小组件共用时间';
@@ -2387,7 +2377,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendarSyncNotAllowed => '未允许';
 
   @override
-  String get calendarSyncCalendarPurpose => '用于读写本应用创建的日程';
+  String get calendarSyncCalendarPurpose => '读写福大助手创建的日程';
 
   @override
   String get calendarSyncAlarmPurpose => '用于在设定时间自动同步';
@@ -2396,15 +2386,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendarSyncHelp => '同步说明';
 
   @override
-  String get calendarSyncRecurrenceHint =>
-      '常规课程使用系统重复日程。调课、停课和隐藏只调整对应课次，重复同步不会重复添加。';
+  String get calendarSyncRecurrenceHint => '课程会生成重复日程。调课和停课只影响对应课次，再次同步不会重复添加。';
 
   @override
-  String get calendarSyncPauseHelp =>
-      '关闭同步或退出账号会停止更新，已经写入的日程保留。可以在本页底部删除本应用创建的全部日程。';
+  String get calendarSyncPauseHelp => '关闭同步或退出账号后，已有日程会保留。可在本页底部删除。';
 
   @override
-  String get calendarSyncClearSummary => '删除所有账号的已同步日程，并关闭同步';
+  String get calendarSyncClearSummary => '涉及本机所有账号，同时关闭日历同步';
 
   @override
   String get calendarSyncClearConfirm => '删除日程';
@@ -2413,17 +2401,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendarSyncClearing => '正在删除日程…';
 
   @override
-  String get calendarExport => '导出到日历';
+  String get calendarExport => '导出日历文件';
 
   @override
-  String get calendarExportDescription => '将缓存课程与考试导出为日历文件';
+  String get calendarExportDescription => '将本地课表和考试导出为 .ics 文件';
 
   @override
-  String get calendarExportSnapshot =>
-      '使用北京时间，包含自定义课程、调课和隐藏记录的处理结果；课表变化后需重新导出。';
+  String get calendarExportSnapshot => '日程采用北京时间，包含自定义课程和调课，不含隐藏课次。课表变更后需重新导出。';
 
   @override
-  String get calendarExportMissingData => '请先在首页刷新校历和课表。';
+  String get calendarExportMissingData => '先在首页刷新校历和课表';
 
   @override
   String get calendarExportIncludeExams => '包含考试';
@@ -2446,11 +2433,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String calendarExportSkippedExams(int count) {
-    return '$count 条考试安排无法解析，已跳过。';
+    return '已跳过 $count 条无法识别的考试安排';
   }
 
   @override
-  String get calendarExportSave => '导出日历文件';
+  String get calendarExportSave => '导出文件';
 
   @override
   String get calendarExportBusy => '正在导出…';
@@ -2540,31 +2527,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeDelete => '删除主题';
 
   @override
-  String get themeDeleteMessage => '删除后将移除此主题；当前正在使用时恢复默认色卡。';
+  String get themeDeleteMessage => '如果正在使用此主题，删除后将恢复默认配色。';
 
   @override
   String get themeUntitled => '新主题';
 
   @override
-  String get themeEmpty => '创建自己的配色，或导入他人分享的主题。';
+  String get themeEmpty => '暂无自定义主题';
 
   @override
-  String get themeImportHelp => '导入包含背景图片的主题包或主题 JSON 文件';
+  String get themeImportHelp => '支持 .fzutheme、.zip 和 .json 文件';
 
   @override
-  String get themeImported => '主题已导入，点击即可应用。';
+  String get themeImported => '主题已导入，选择后即可应用';
 
   @override
   String get themeExported => '主题包已导出';
 
   @override
-  String get themePackageHelp => '主题包包含亮暗配色、样式和背景图片';
+  String get themePackageHelp => '包含浅色和深色配色、样式及背景图';
 
   @override
   String get themeEdit => '编辑主题';
-
-  @override
-  String get themeBasicInfo => '基础信息';
 
   @override
   String get themeName => '主题名称';
@@ -2582,13 +2566,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeSourceSystem => '手机壁纸取色';
 
   @override
-  String get themeSourceSystemHelp => '使用系统提供的动态配色';
+  String get themeSourceSystemUnavailable => '此设备不支持动态配色';
 
   @override
-  String get themeSourceSystemUnavailable => '当前系统不支持动态配色';
-
-  @override
-  String get themeSourceImage => 'App 壁纸取色';
+  String get themeSourceImage => '应用壁纸取色';
 
   @override
   String get themeSourceSeed => '自选主题色';
@@ -2597,11 +2578,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeCustomSeed => '自定义颜色';
 
   @override
-  String get themeReplacePalette => '重新生成配色？';
+  String get themeReplacePalette => '替换配色';
 
   @override
   String themeReplacePaletteMessage(String appearance) {
-    return '将替换$appearance的主题配色，保留背景与课表样式';
+    return '替换$appearance模式的配色？背景和课表样式会保留。';
   }
 
   @override
@@ -2623,10 +2604,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeSurfaceOpacity => '面板不透明度';
 
   @override
-  String get themeCourseStyle => '课表与卡片';
+  String get themeCourseStyle => '课程卡片';
 
   @override
-  String get themeCoursePalette => '课程卡片色卡';
+  String get themeCoursePalette => '课程色卡';
 
   @override
   String get themeCoursePaletteCustom => '自定义';
@@ -2638,7 +2619,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeCoursePaletteAdd => '新增颜色';
 
   @override
-  String get themeCoursePaletteFromWallpaper => '从壁纸生成';
+  String get themeCoursePaletteFromWallpaper => '从应用壁纸取色';
 
   @override
   String themeCoursePaletteRemove(int index) {
@@ -2674,22 +2655,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeResetColor => '恢复默认';
 
   @override
-  String get themeColorHex => '颜色值';
+  String get themeColorHex => '十六进制颜色';
 
   @override
-  String get themeColorHexHelp => '支持 #RRGGBB 或 #AARRGGBB';
+  String get themeColorHexHelp => '#RRGGBB 或 #AARRGGBB';
 
   @override
-  String get themePreview => '预览';
+  String get themePreview => '课表主题预览';
 
   @override
   String get themeSaveApply => '保存并应用';
 
   @override
-  String get themeUnsavedTitle => '放弃修改？';
-
-  @override
-  String get themeUnsavedMessage => '未保存的主题修改将丢失。';
+  String get themeUnsavedTitle => '放弃未保存的主题修改？';
 
   @override
   String get themeDiscard => '放弃修改';
@@ -2701,10 +2679,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeSaved => '主题已保存并应用';
 
   @override
-  String get themeNameRequired => '请输入 1 至 80 个字符的主题名称';
+  String get themeNameRequired => '主题名称需为 1 至 80 个字符';
 
   @override
-  String get themeColorInvalid => '请输入有效的十六进制颜色';
+  String get themeColorInvalid => '输入 6 位或 8 位十六进制数';
 
   @override
   String get themeImageHelp => '分别设置浅色和深色背景图片';
@@ -2778,16 +2756,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get courseLiveUpdatesSubtitle => '课程进度、下节课与时段结束提醒';
 
   @override
-  String get courseLiveUpdatesDescription => '上课时显示课程进度，课间提醒同一时段的下节课';
+  String get courseLiveUpdatesDescription => '上课时显示进度，课间显示下一节课';
 
   @override
   String get courseLiveUpdatesEnabled => '课程实况通知';
 
   @override
-  String get courseLiveUpdatesRule => '上午、下午或晚上的最后一门课结束后，直接发送结束通知';
+  String get courseLiveUpdatesRule => '上午、下午和晚上的最后一节课结束时会收到通知';
 
   @override
-  String get courseLiveUpdatesFailed => '无法更新课程实况通知';
+  String get courseLiveUpdatesFailed => '无法更新课程实况';
 
   @override
   String get courseLiveInProgress => '上课中';

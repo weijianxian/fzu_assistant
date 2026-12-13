@@ -6,6 +6,7 @@ import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/campus_code.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
@@ -81,7 +82,7 @@ class CampusCodePage extends HookWidget {
           payCode.value = null;
         }
       } catch (e) {
-        if (current()) error.value = e.toString();
+        if (current()) error.value = userErrorMessage(e, l10n);
       } finally {
         if (generation.value == request) busy.value = false;
         if (current()) {
@@ -149,7 +150,11 @@ class CampusCodePage extends HookWidget {
     return TickerMode(
       enabled: active,
       child: AppScaffold(
-        appBar: AppBar(title: Text(l10n.campusCode)),
+        appBar: AppBar(
+          title: Text(
+            selected.value == 0 ? l10n.campusPayCode : l10n.campusLibraryCode,
+          ),
+        ),
         floatingActionButton:
             needsLogin.value || (loading.value && user.value == null)
             ? null
@@ -237,20 +242,13 @@ class _CodePanel extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    library ? l10n.campusLibraryCode : l10n.campusPayCode,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 12),
-                  if (needsLogin) ...[
-                    Text(l10n.ssoLoginDescription),
-                    const SizedBox(height: 16),
+                  if (needsLogin)
                     FilledButton.icon(
                       onPressed: onLogin,
                       icon: const Icon(Icons.login),
                       label: Text(l10n.ssoLogin),
-                    ),
-                  ] else ...[
+                    )
+                  else ...[
                     Text(
                       user == null ? '' : '${user!.name}  ${user!.account}',
                       style: Theme.of(context).textTheme.titleMedium,

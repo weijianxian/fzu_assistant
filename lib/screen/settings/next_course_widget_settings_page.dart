@@ -85,7 +85,6 @@ class NextCourseWidgetSettingsPage extends HookWidget {
             ListTile(title: Text(l10n.nextCourseWidgetUnsupported))
           else ...[
             SettingsSection.list(
-              title: l10n.nextCourseWidgetAdd,
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -116,7 +115,6 @@ class NextCourseWidgetSettingsPage extends HookWidget {
                   title: Text(
                     l10n.widgetAddVariant(_variantTitle(variant.value, l10n)),
                   ),
-                  subtitle: Text(l10n.nextCourseWidgetAddDescription),
                   trailing: const Icon(Icons.add),
                   onTap: working ? null : addWidget,
                 ),
@@ -138,7 +136,6 @@ class NextCourseWidgetSettingsPage extends HookWidget {
             if (missing || failed || operationFailed.value) ...[
               const SettingsDivider(),
               SettingsSection.list(
-                title: l10n.settingsSyncSection,
                 children: [
                   if (missing)
                     ListTile(

@@ -6,6 +6,7 @@ import 'package:re_highlight/languages/json.dart';
 import 'package:re_highlight/styles/atom-one-light.dart';
 import 'package:fzu_assistant/common/widget/layout/app_scaffold.dart';
 import 'package:fzu_assistant/common/widget/layout/app_scroll_view.dart';
+import 'package:fzu_assistant/l10n/app_localizations.dart';
 
 class EditorPage extends StatelessWidget {
   final String title;
@@ -29,7 +30,7 @@ class EditorPage extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.format_align_left),
-            tooltip: 'Format JSON',
+            tooltip: AppLocalizations.of(context)!.editorFormatJson,
             onPressed: () {
               try {
                 final obj = jsonDecode(controller.text);
@@ -40,6 +41,7 @@ class EditorPage extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.save),
+            tooltip: MaterialLocalizations.of(context).saveButtonLabel,
             onPressed: () async {
               final ok = await onSave(controller.text);
               if (context.mounted && ok) {

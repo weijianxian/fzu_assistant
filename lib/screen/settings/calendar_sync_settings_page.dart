@@ -214,9 +214,9 @@ class CalendarSyncSettingsPage extends HookWidget {
     }
 
     useEffect(() {
-      unawaited(reload());
+      if (!nightlyStatus.running && !ready.value) unawaited(reload());
       return null;
-    }, []);
+    }, [nightlyStatus.running]);
     useEffect(() {
       pendingChanges.value = false;
       return null;
@@ -305,7 +305,6 @@ class CalendarSyncSettingsPage extends HookWidget {
                 SettingSwitchTile.controlled(
                   key: const Key('calendar-sync-enabled'),
                   title: Text(l10n.calendarSyncEnabled),
-                  subtitle: Text(l10n.calendarSyncDescription),
                   value: status.enabled,
                   onChanged: canEdit
                       ? (value) => unawaited(setEnabled(value))
@@ -319,7 +318,7 @@ class CalendarSyncSettingsPage extends HookWidget {
                         ? l10n.calendarSyncSaving
                         : l10n.reminderPermissionLoading,
                   ),
-                if (ready.value || failure != null) ...[
+                if (ready.value || syncing || failure != null) ...[
                   const AppDivider(height: 1, indent: 16, endIndent: 16),
                   SettingsStatus(
                     title: summaryTitle,

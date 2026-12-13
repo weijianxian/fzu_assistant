@@ -4,6 +4,7 @@ import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/utils/semester_utils.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
@@ -37,7 +38,7 @@ class HomeSettingsPage extends HookWidget {
         settings.termsKey.value = termInfo.terms;
       } catch (e) {
         if (!context.mounted) return;
-        termsError.value = e.toString();
+        termsError.value = userErrorMessage(e, l10n);
       }
       if (!context.mounted) return;
       termsLoading.value = false;
@@ -65,7 +66,7 @@ class HomeSettingsPage extends HookWidget {
                 ),
               ChevronListTile(
                 leading: const Icon(Icons.event_note_outlined),
-                title: Text(l10n.customCourseManagement),
+                title: Text(l10n.customCourses),
                 subtitle: Text(l10n.customCoursesDescription),
                 onTap: () => context.pushNamed(AppRoutes.customCourses),
               ),
@@ -78,7 +79,6 @@ class HomeSettingsPage extends HookWidget {
             ],
           ),
           SettingsSection.list(
-            title: l10n.settingsSemesterSection,
             children: [
               if (termsLoading.value)
                 const Padding(
@@ -95,6 +95,7 @@ class HomeSettingsPage extends HookWidget {
                 ListTile(
                   title: Text(termsError.value!),
                   trailing: IconButton(
+                    tooltip: l10n.retry,
                     icon: const Icon(Icons.refresh),
                     onPressed: loadTerms,
                   ),
@@ -102,7 +103,7 @@ class HomeSettingsPage extends HookWidget {
               else
                 SettingsChoiceTile<String>(
                   leading: const Icon(Icons.calendar_month_outlined),
-                  title: l10n.selectSemester,
+                  title: l10n.settingsSemesterSection,
                   value: selected,
                   choices: [
                     SettingsChoice(value: '', label: l10n.autoSemester),
@@ -129,7 +130,6 @@ class HomeSettingsPage extends HookWidget {
               SettingSwitchTile(
                 notifier: settings.showExamOnSchedule,
                 title: Text(l10n.showExamOnSchedule),
-                subtitle: Text(l10n.showExamOnScheduleDescription),
               ),
               SettingSwitchTile(
                 notifier: settings.autoAdjustCourse,

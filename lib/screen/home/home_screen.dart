@@ -185,7 +185,7 @@ class HomeScreen extends HookWidget {
                           if (!ok) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(l10n.academicCachedSession),
+                                content: Text(l10n.academicReconnectFailed),
                               ),
                             );
                           }

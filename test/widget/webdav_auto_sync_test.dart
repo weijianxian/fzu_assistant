@@ -13,13 +13,17 @@ class _Service extends WebDavSyncService {
   int calls = 0;
   WebDavAutoSyncResult result = WebDavAutoSyncResult.unchanged;
   Completer<WebDavAutoSyncResult>? pending;
+  late bool Function() canApplyDownload;
   bool fail = false;
 
   @override
   Future<WebDavAutoSyncResult> autoSync({
-    required void Function(WebDavSnapshot) apply,
+    AppSettings? settings,
+    void Function(WebDavSnapshot)? apply,
+    bool Function()? canApply,
   }) async {
     calls++;
+    canApplyDownload = canApply!;
     if (fail) throw Exception('private connection details');
     return pending?.future ?? result;
   }
@@ -237,6 +241,26 @@ void main() {
     expect(find.text(l10n.webdavAutoSyncFailed), findsOneWidget);
     expect(find.textContaining('private connection details'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a disposed sync host rejects an in-flight download', (
+    tester,
+  ) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final settings = AppSettings();
+    final service = _Service()..pending = Completer<WebDavAutoSyncResult>();
+    addTearDown(settings.dispose);
+    addTearDown(() => service.dio.close(force: true));
+    await tester.pumpWidget(
+      _app(settings: settings, ready: Future.value(), service: service),
+    );
+    await tester.pump();
+    expect(service.calls, 1);
+    expect(service.canApplyDownload(), isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(service.canApplyDownload(), isFalse);
+    service.pending!.complete(WebDavAutoSyncResult.skipped);
+    await tester.pump();
   });
 
   testWidgets('disposing while settings load does not start synchronization', (

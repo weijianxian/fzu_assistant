@@ -40,7 +40,7 @@ class PlatformSettingsSection extends StatelessWidget {
           ChevronListTile(
             leading: const Icon(Icons.notifications_active_outlined),
             title: Text(l10n.courseReminderSettings),
-            subtitle: Text(l10n.courseReminderSettingsSubtitle),
+            subtitle: Text(l10n.courseReminderDescription),
             onTap: () => context.pushNamed(AppRoutes.courseReminderSettings),
           ),
           ChevronListTile(
@@ -72,7 +72,7 @@ class PlatformSettingsSection extends StatelessWidget {
           ChevronListTile(
             leading: const Icon(Icons.notifications_active_outlined),
             title: Text(l10n.courseReminderSettings),
-            subtitle: Text(l10n.courseReminderSettingsSubtitle),
+            subtitle: Text(l10n.courseReminderDescription),
             onTap: () => context.pushNamed(AppRoutes.windowsNotifications),
           ),
           ChevronListTile(

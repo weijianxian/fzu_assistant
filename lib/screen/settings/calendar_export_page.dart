@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/hooks/use_async_data.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/calendar_export.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
@@ -64,7 +65,7 @@ class CalendarExportPage extends HookWidget {
         );
       }
     } catch (error) {
-      buildError = l10n.loadingFailed(error.toString());
+      buildError = l10n.loadingFailed(userErrorMessage(error, l10n));
     }
     Future<void> action(Future<void> Function() run) async {
       if (busy.value) return;
@@ -74,7 +75,7 @@ class CalendarExportPage extends HookWidget {
         await run();
       } catch (error) {
         if (context.mounted) {
-          failure.value = l10n.loadingFailed(error.toString());
+          failure.value = l10n.loadingFailed(userErrorMessage(error, l10n));
         }
       } finally {
         if (context.mounted) busy.value = false;
@@ -93,10 +94,7 @@ class CalendarExportPage extends HookWidget {
         child: AppListView(
           padding: const EdgeInsets.symmetric(vertical: 8),
           children: [
-            AppInfoCard(
-              title: Text(l10n.calendarExportDescription),
-              subtitle: Text(l10n.calendarExportSnapshot),
-            ),
+            AppInfoCard(title: Text(l10n.calendarExportSnapshot)),
             if (data != null && result != null) ...[
               SettingsSection(
                 title: l10n.settingsExportSection,
@@ -195,7 +193,9 @@ class CalendarExportPage extends HookWidget {
                                 Uri.file(saved.path),
                                 mode: LaunchMode.externalApplication,
                               );
-                        if (!opened) throw StateError(l10n.papersOpenFailed);
+                        if (!opened && context.mounted) {
+                          failure.value = l10n.downloadActionFailed;
+                        }
                       }),
               ),
               if (!Platform.isLinux)

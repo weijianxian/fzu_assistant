@@ -83,6 +83,20 @@ void main() {
     expect(service.status.value.reminder, 15);
   });
 
+  testWidgets('手动同步中进入日历同步页，结束后自动读取设置并允许编辑', (tester) async {
+    final calendar = _CalendarService();
+    final nightly = _NightlyService();
+    nightly.status.value = const WidgetSyncStatus(running: true);
+    await _pumpPage(tester, 'zh', calendar, nightly, InterfaceStyle.classic);
+    SwitchListTile toggle() =>
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile).first);
+    expect(toggle().onChanged, isNull);
+    nightly.status.value = const WidgetSyncStatus(failed: true);
+    await tester.pumpAndSettle();
+    expect(toggle().onChanged, isNotNull);
+    expect(calendar.syncCalls, 0);
+  });
+
   for (final style in InterfaceStyle.values) {
     group(style.name, () {
       for (final language in ['zh', 'en']) {
@@ -265,10 +279,11 @@ void main() {
           expect(
             find.descendant(
               of: find.byKey(const Key('calendar-sync-enabled')),
-              matching: find.text(l10n.calendarSyncDescription),
+              matching: find.text(l10n.calendarSyncEnabled),
             ),
             findsOneWidget,
           );
+          expect(find.text(l10n.calendarSyncDescription), findsNothing);
           final reminder = find.byKey(const Key('calendar-sync-reminder'));
           await tester.ensureVisible(reminder);
           await tester.tap(reminder);

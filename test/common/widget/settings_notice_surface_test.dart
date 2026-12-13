@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/screen/settings/course_reminder_settings_page.dart';
-import 'package:fzu_assistant/screen/settings/third_party_settings_page.dart';
+import 'package:fzu_assistant/screen/settings/next_course_widget_settings_page.dart';
 import 'package:fzu_assistant/service/app_themes.dart';
 import 'package:fzu_assistant/service/course_reminder_service.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
@@ -541,7 +541,7 @@ void main() {
   );
 
   testWidgets(
-    'third party introduction uses an info card with themed wallpaper opacity',
+    'widget pinning guidance uses an info card with themed wallpaper opacity',
     (tester) async {
       _viewport(tester);
       SharedPreferences.setMockInitialValues({});
@@ -562,16 +562,16 @@ void main() {
                   theme,
                   AppSettingsProvider(
                     settings: settings,
-                    child: const ThirdPartySettingsPage(),
+                    child: const NextCourseWidgetSettingsPage(),
                   ),
                 ),
               );
               await tester.pumpAndSettle();
               final context = tester.element(
-                find.byType(ThirdPartySettingsPage),
+                find.byType(NextCourseWidgetSettingsPage),
               );
               final message = find.text(
-                AppLocalizations.of(context)!.thirdPartyDescription,
+                AppLocalizations.of(context)!.nextCourseWidgetPinGuidance,
               );
               expect(find.byType(AppInfoCard), findsOneWidget);
               await _expectInfoCardSurface(tester, message, theme);
@@ -582,5 +582,6 @@ void main() {
       }
       await tester.pumpWidget(const SizedBox.shrink());
     },
+    variant: TargetPlatformVariant({TargetPlatform.android}),
   );
 }

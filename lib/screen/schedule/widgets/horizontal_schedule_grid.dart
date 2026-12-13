@@ -4,8 +4,8 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:fzu_assistant/common/widget/layout/app_scroll_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:fzu_assistant/common/utils/course_sessions.dart';
 import 'package:fzu_assistant/constants/breakpoints.dart';
+import 'package:fzu_assistant/constants/course_periods.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/service/theme_visuals.dart';
 
@@ -24,19 +24,14 @@ class HorizontalScheduleMetrics {
   double get width => end(maxCoursePeriod - 1);
 
   double? timeOffset(int minutes, {bool clampToSchedule = false}) {
-    int parse(String time) {
-      final parts = time.split(':');
-      return int.parse(parts[0]) * 60 + int.parse(parts[1]);
-    }
-
     for (var i = 0; i < maxCoursePeriod; i++) {
-      final from = parse(coursePeriodTimes[i].$1);
-      final to = parse(coursePeriodTimes[i].$2);
+      final from = coursePeriodMinutes[i].start;
+      final to = coursePeriodMinutes[i].end;
       if (minutes >= from && minutes <= to) {
         return start(i) + (minutes - from) / (to - from) * periodWidth;
       }
       if (i + 1 < maxCoursePeriod) {
-        final next = parse(coursePeriodTimes[i + 1].$1);
+        final next = coursePeriodMinutes[i + 1].start;
         if (minutes > to && minutes < next) {
           return end(i) +
               (minutes - to) / (next - to) * (start(i + 1) - end(i));
@@ -44,7 +39,7 @@ class HorizontalScheduleMetrics {
       }
     }
     if (clampToSchedule) {
-      return minutes < parse(coursePeriodTimes.first.$1) ? 0 : width;
+      return minutes < coursePeriodMinutes.first.start ? 0 : width;
     }
     return null;
   }

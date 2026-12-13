@@ -2,6 +2,7 @@ import 'package:fzu_assistant/common/widget/layout/app_scroll_view.dart';
 import 'package:fzu_assistant/common/widget/layout/app_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/student_info.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
@@ -18,6 +19,7 @@ class ProfilePage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final username = useState<String?>(null);
     final info = useState<StudentInfo?>(null);
     final loading = useState(true);
@@ -32,7 +34,7 @@ class ProfilePage extends HookWidget {
         arguments: WebViewArgs(
           url:
               'https://jwcjwxt2.fzu.edu.cn:81/jcxx/xsxx/StudentInformation.aspx?id=$id',
-          title: AppLocalizations.of(context)!.profileInfo,
+          title: l10n.profileInfo,
           injectCookies: true,
         ),
       );
@@ -51,7 +53,7 @@ class ProfilePage extends HookWidget {
           })
           .catchError((e) {
             if (!context.mounted) return;
-            error.value = e.toString();
+            error.value = userErrorMessage(e, l10n);
             loading.value = false;
           });
       return null;
@@ -60,11 +62,7 @@ class ProfilePage extends HookWidget {
     final body = loading.value
         ? const Center(child: CircularProgressIndicator())
         : error.value != null
-        ? Center(
-            child: Text(
-              AppLocalizations.of(context)!.loadingFailed(error.value ?? ''),
-            ),
-          )
+        ? Center(child: Text(l10n.loadingFailed(error.value ?? '')))
         : _buildContent(context, info.value!, username.value, handleAvatarTap);
 
     if (!showAppBar) {
@@ -79,7 +77,7 @@ class ProfilePage extends HookWidget {
       return body;
     }
     return AppScaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context)!.profileInfo)),
+      appBar: AppBar(title: Text(l10n.profileInfo)),
       body: body,
     );
   }
@@ -96,12 +94,14 @@ class ProfilePage extends HookWidget {
       children: [
         const SizedBox(height: 32),
         Center(
-          child: GestureDetector(
+          child: InkWell(
             onTap: onAvatarTap,
+            customBorder: const CircleBorder(),
             child: CircleAvatar(
               radius: 48,
               child: Text(
                 info.name.isNotEmpty ? info.name[0] : '?',
+                semanticsLabel: l10n.profileInfo,
                 style: const TextStyle(fontSize: 36),
               ),
             ),
@@ -116,14 +116,15 @@ class ProfilePage extends HookWidget {
             ),
           ),
         ),
-        Center(
-          child: Text(
-            username ?? '',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+        if (username != null && username.isNotEmpty)
+          Center(
+            child: Text(
+              username,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
-        ),
         const SizedBox(height: 24),
         AppSection.list(
           children: [

@@ -217,84 +217,81 @@ class _UpdateSheetContentState extends State<_UpdateSheetContent> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          Text(
-            l10n.releaseNotes,
-            style: textTheme.labelLarge?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: SelectionArea(
-              child: MarkdownBody(
-                data: widget.release.body.isEmpty ? '-' : widget.release.body,
-                styleSheet: MarkdownStyleSheet(
-                  a: TextStyle(color: colorScheme.primary),
-                  h4: textTheme.bodyLarge,
-                  h5: textTheme.bodyLarge,
-                  h6: textTheme.bodyLarge,
-                  blockquote: textTheme.bodyMedium,
-                  img: textTheme.bodyMedium,
-                  checkbox: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.primary,
-                  ),
-                  listBullet: textTheme.bodyMedium,
-                  tableHead: textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  tableBody: textTheme.bodyMedium,
-                  tableBorder: TableBorder.all(
-                    color: colorScheme.outlineVariant,
-                  ),
-                  codeblockDecoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                  horizontalRuleDecoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: colorScheme.outlineVariant),
+          if (widget.release.body.trim().isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.5,
+                ),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: SelectionArea(
+                child: MarkdownBody(
+                  data: widget.release.body,
+                  styleSheet: MarkdownStyleSheet(
+                    a: TextStyle(color: colorScheme.primary),
+                    h4: textTheme.bodyLarge,
+                    h5: textTheme.bodyLarge,
+                    h6: textTheme.bodyLarge,
+                    blockquote: textTheme.bodyMedium,
+                    img: textTheme.bodyMedium,
+                    checkbox: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.primary,
                     ),
-                  ),
-                  tableColumnWidth: FixedColumnWidth(
-                    kUpdateTableColumnWidth *
-                        MediaQuery.textScalerOf(context).scale(14) /
-                        14,
-                  ),
-                  tableScrollbarThumbVisibility: true,
-                  p: textTheme.bodyMedium?.copyWith(height: 1.6),
-                  h1: textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  h2: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  h3: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  code: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    backgroundColor: colorScheme.surfaceContainerHighest,
-                  ),
-                  blockquoteDecoration: BoxDecoration(
-                    border: Border(
-                      left: BorderSide(
-                        color: colorScheme.outlineVariant,
-                        width: 4,
+                    listBullet: textTheme.bodyMedium,
+                    tableHead: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                    tableBody: textTheme.bodyMedium,
+                    tableBorder: TableBorder.all(
+                      color: colorScheme.outlineVariant,
+                    ),
+                    codeblockDecoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    horizontalRuleDecoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: colorScheme.outlineVariant),
+                      ),
+                    ),
+                    tableColumnWidth: FixedColumnWidth(
+                      kUpdateTableColumnWidth *
+                          MediaQuery.textScalerOf(context).scale(14) /
+                          14,
+                    ),
+                    tableScrollbarThumbVisibility: true,
+                    p: textTheme.bodyMedium?.copyWith(height: 1.6),
+                    h1: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    h2: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    h3: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    code: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      backgroundColor: colorScheme.surfaceContainerHighest,
+                    ),
+                    blockquoteDecoration: BoxDecoration(
+                      border: Border(
+                        left: BorderSide(
+                          color: colorScheme.outlineVariant,
+                          width: 4,
+                        ),
                       ),
                     ),
                   ),
+                  onTapLink: (text, href, title) => _openMarkdownLink(href),
                 ),
-                onTapLink: (text, href, title) => _openMarkdownLink(href),
               ),
             ),
-          ),
+          ],
           const SizedBox(height: 16),
           OverflowBar(
             alignment: MainAxisAlignment.end,
@@ -320,11 +317,12 @@ class _UpdateSheetContentState extends State<_UpdateSheetContent> {
                       },
                 child: Text(l10n.skipUpdatesPermanently),
               ),
-              TextButton.icon(
-                onPressed: _isDownloading ? null : _openReleasePage,
-                icon: const Icon(Icons.open_in_new, size: 18),
-                label: Text(l10n.openInBrowser),
-              ),
+              if (_canInstallInApp)
+                TextButton.icon(
+                  onPressed: _isDownloading ? null : _openReleasePage,
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: Text(l10n.openInBrowser),
+                ),
             ],
           ),
         ],

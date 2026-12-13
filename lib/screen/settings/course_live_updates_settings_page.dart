@@ -74,7 +74,6 @@ class CourseLiveUpdatesSettingsPage extends HookWidget {
             children: [
               SettingSwitchTile.controlled(
                 title: Text(l10n.courseLiveUpdatesEnabled),
-                subtitle: Text(l10n.courseLiveUpdatesSubtitle),
                 value: enabled,
                 onChanged: busy.value
                     ? null
@@ -111,6 +110,7 @@ class CourseLiveUpdatesSettingsPage extends HookWidget {
               ),
               SettingsPermissionTile(
                 title: l10n.reminderExactPermission,
+                purpose: l10n.permissionPurposeAlarms,
                 granted: permissions.value?['exact'],
                 onTap: busy.value
                     ? null
@@ -122,6 +122,7 @@ class CourseLiveUpdatesSettingsPage extends HookWidget {
               ),
               SettingsPermissionTile(
                 title: l10n.permissionNameLiveUpdates,
+                purpose: l10n.permissionPurposeLiveUpdates,
                 granted: promoted.value,
                 onTap: busy.value
                     ? null

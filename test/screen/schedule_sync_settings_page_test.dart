@@ -56,11 +56,28 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (!sync.status.value.running) await tester.pumpAndSettle();
     return AppLocalizations.of(
       tester.element(find.byType(ScheduleSyncSettingsPage)),
     )!;
   }
+
+  testWidgets('同步中重新进入夜间更新页，结束后加载设置而不重复同步', (tester) async {
+    sync.status.value = const WidgetSyncStatus(running: true);
+    await open(tester);
+    expect(sync.reconciles, 0);
+    sync.status.value = const WidgetSyncStatus();
+    await tester.pumpAndSettle();
+    expect(sync.reconciles, 1);
+    expect(calendar.loads, 1);
+    expect(sync.refreshes, 0);
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
+      isNotNull,
+    );
+    await tester.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
+  });
 
   for (final style in InterfaceStyle.values) {
     for (final language in ['zh', 'en']) {

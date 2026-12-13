@@ -56,9 +56,6 @@ class _WindowsBackgroundSettingsPageState
                 children: [
                   SettingSwitchTile.controlled(
                     title: Text(l10n.windowsBackgroundCloseToTray),
-                    subtitle: Text(
-                      l10n.windowsBackgroundCloseToTrayDescription,
-                    ),
                     secondary: const Icon(Icons.desktop_windows_outlined),
                     value: _service.enabled,
                     onChanged: !_service.initialized || _service.busy

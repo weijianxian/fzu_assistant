@@ -3,6 +3,7 @@ import 'package:fzu_assistant/service/custom_course_store.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/utils/context_ext.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/exam_room.dart';
@@ -67,15 +68,16 @@ class SchedulePage extends HookWidget {
           west2AdjustmentsEnabled: settings.useWest2Adjustments,
         );
         if (!isLatest()) return;
-        final fm = await service.getFirstMondayForTerm(term);
-        if (!isLatest()) return;
+        // 手选学期已有课表时，即使校历缺失或暂时无法补齐，也能先查看课程。
         courses.value = schedule.courses;
         examRooms.value = schedule.exams;
         currentLoadedTerm.value = term;
-        if (service.cachedTerms.isNotEmpty) {
+        if (!schedule.fromCache && service.cachedTerms.isNotEmpty) {
           settings.termsKey.value = service.cachedTerms;
         }
 
+        final fm = await service.getFirstMondayForTerm(term);
+        if (!isLatest()) return;
         firstMonday.value = fm;
         final week = fm == null ? 1 : CourseService.getWeekFromFirstMonday(fm);
         currentWeek.value = week;
@@ -92,13 +94,18 @@ class SchedulePage extends HookWidget {
         }
       } catch (e) {
         if (!isLatest()) return;
-        error.value = e.toString();
+        error.value = userErrorMessage(e, l10n);
       } finally {
         if (isLatest()) loading.value = false;
       }
     }
 
     Future<void> initialize() async {
+      final selected = settings.selectedSemesterKey.value;
+      if (selected.isNotEmpty) {
+        await refresh(selected, refreshCached: true);
+        return;
+      }
       final serial = ++refreshSerial.value;
       bool isLatest() =>
           context.mounted &&
@@ -110,12 +117,13 @@ class SchedulePage extends HookWidget {
         final cal = await academic.loadOrFetchCalendar();
         if (!isLatest()) return;
         currentTerm.value = AcademicService.getCurrentTermFromCalendar(cal);
-        final selected = settings.selectedSemesterKey.value;
-        final target = selected.isNotEmpty ? selected : currentTerm.value;
-        if (target.isEmpty) throw const FormatException('未获取到有效学期');
-        await refresh(target, refreshCached: true);
+        if (currentTerm.value.isEmpty) {
+          error.value = l10n.unknownSemester;
+          return;
+        }
+        await refresh(currentTerm.value, refreshCached: true);
       } catch (e) {
-        if (isLatest()) error.value = e.toString();
+        if (isLatest()) error.value = userErrorMessage(e, l10n);
       } finally {
         if (isLatest()) loading.value = false;
       }
@@ -155,10 +163,10 @@ class SchedulePage extends HookWidget {
         currentLoadedTerm.value = null;
         displayWeek.value = 1;
         openingWeek.value = null;
-        if (currentTerm.value.isEmpty) {
+        if (target.isEmpty) {
           initialize();
         } else {
-          refresh(target, useCache: selected.isEmpty);
+          refresh(target, refreshCached: true);
         }
       }
 
@@ -216,15 +224,13 @@ class SchedulePage extends HookWidget {
       arguments: CustomCourseEditArgs(term: displayTerm),
     );
     Future<void> refreshActiveTerm() async {
-      if (currentTerm.value.isEmpty) {
+      final selected = settings.selectedSemesterKey.value;
+      final target = selected.isNotEmpty ? selected : currentTerm.value;
+      if (target.isEmpty) {
         await initialize();
         return;
       }
-      final selected = settings.selectedSemesterKey.value;
-      await refresh(
-        selected.isNotEmpty ? selected : currentTerm.value,
-        useCache: false,
-      );
+      await refresh(target, useCache: false);
     }
 
     final body = _ScheduleBody(

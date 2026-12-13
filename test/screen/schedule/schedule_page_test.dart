@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +28,42 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fixtures/reminder_channel.dart';
 import '../../service/api/exam_rooms_fetch_test.dart' show ExamAdapter;
+
+class _SemesterAdapter extends ExamAdapter {
+  Completer<ResponseBody>? pending;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (options.uri.path.endsWith('/xl.asp')) {
+      requests.add(options);
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'calendar offline',
+      );
+    }
+    if (!this.fail && options.uri.path.endsWith('/xkjg_list.aspx')) {
+      if (options.method == 'GET') {
+        requests.add(options);
+        return htmlResponse('''
+          <select id="ContentPlaceHolder1_DDL_xnxq">
+            <option value="202601">2026秋</option>
+            <option value="202502">2026春</option>
+          </select>
+        ''');
+      }
+      if (options.data[r'ctl00$ContentPlaceHolder1$DDL_xnxq'] == '202502') {
+        requests.add(options);
+        return pending?.future ??
+            htmlResponse(page.replaceFirst('高等数学', '春季新课程'));
+      }
+    }
+    return super.fetch(options, requestStream, cancelFuture);
+  }
+}
 
 Widget _app(
   AppSettings settings, {
@@ -148,10 +186,11 @@ void main() {
   Future<ExamAdapter> prepareOnlineSchedule(
     WidgetTester tester, {
     bool keepCourses = false,
+    ExamAdapter? fixture,
   }) async {
     mockReminderChannel();
     final api = ApiClient.instance;
-    final adapter = ExamAdapter();
+    final adapter = fixture ?? ExamAdapter();
     final original = api.dio.httpClientAdapter;
     api.dio.interceptors.remove(offline);
     api.dio.httpClientAdapter = adapter;
@@ -172,6 +211,99 @@ void main() {
     adapter.requests.clear();
     return adapter;
   }
+
+  Future<(_SemesterAdapter, AppSettings)> prepareSemesterSwitch(
+    WidgetTester tester,
+  ) async {
+    _viewport(tester, const Size(390, 844));
+    final adapter = _SemesterAdapter();
+    await prepareOnlineSchedule(tester, fixture: adapter);
+    final settings = AppSettings();
+    addTearDown(settings.dispose);
+    final cache = ApiClient.instance.captureSession().cache;
+    await tester.runAsync(
+      () => CacheHelper.saveForKey(cache.courses, '202502', {
+        'courses': [
+          {'name': '春季缓存课'},
+        ],
+      }),
+    );
+    return (adapter, settings);
+  }
+
+  testWidgets('在线态断网切换学期保留该学期的缓存课表，重试更新所选学期', (tester) async {
+    final (adapter, settings) = await prepareSemesterSwitch(tester);
+    await tester.pumpWidget(_app(settings));
+    await tester.pumpAndSettle();
+    ScheduleGrid grid() =>
+        tester.widget<ScheduleGrid>(find.byType(ScheduleGrid).first);
+    expect(grid().courses.single.name, '高等数学');
+    adapter.requests.clear();
+    adapter.fail = true;
+    settings.selectedSemesterKey.value = '202502';
+    await tester.pumpAndSettle();
+    expect(ApiClient.instance.usingCachedSession.value, isFalse);
+    expect(grid().term, '202502');
+    expect(grid().courses.single.name, '春季缓存课');
+    expect(grid().examRooms.single.courseName, '春季缓存课');
+    expect(find.textContaining('课表刷新失败'), findsOneWidget);
+    expect(adapter.requests.single.method, 'GET');
+
+    adapter.fail = false;
+    adapter.requests.clear();
+    await tester.tap(find.text('重试'));
+    await tester.pumpAndSettle();
+    expect(adapter.requests.map((r) => r.method), ['GET', 'POST']);
+    expect(find.text('重试'), findsNothing);
+    expect(grid().term, '202502');
+    expect(grid().courses.single.name, '春季新课程');
+    expect(grid().examRooms.single.courseName, '春季新课程');
+  });
+
+  testWidgets('自动学期缺少校历时仍可手动切到有缓存的学期', (tester) async {
+    final (adapter, settings) = await prepareSemesterSwitch(tester);
+    await tester.runAsync(
+      () => CacheHelper.removeAll([SpKeys.cacheSchoolCalendar]),
+    );
+    await tester.pumpWidget(_app(settings));
+    await tester.pumpAndSettle();
+    expect(find.text('重试'), findsOneWidget);
+    expect(find.byType(ScheduleGrid), findsNothing);
+    adapter.fail = true;
+    settings.selectedSemesterKey.value = '202502';
+    await tester.pumpAndSettle();
+    final grid = tester.widget<ScheduleGrid>(find.byType(ScheduleGrid).first);
+    expect(grid.term, '202502');
+    expect(grid.courses.single.name, '春季缓存课');
+    expect(grid.firstMonday, isNull);
+    expect(find.text('重试'), findsOneWidget);
+  });
+
+  testWidgets('切换学期先展示缓存，较早的学期请求晚到也不能覆盖当前选择', (tester) async {
+    final (adapter, settings) = await prepareSemesterSwitch(tester);
+    await tester.pumpWidget(_app(settings));
+    await tester.pumpAndSettle();
+    final pending = adapter.pending = Completer<ResponseBody>();
+    settings.selectedSemesterKey.value = '202502';
+    await tester.pumpAndSettle();
+    expect(
+      adapter.requests.last.data[r'ctl00$ContentPlaceHolder1$DDL_xnxq'],
+      '202502',
+    );
+    ScheduleGrid grid() =>
+        tester.widget<ScheduleGrid>(find.byType(ScheduleGrid).first);
+    expect(grid().courses.single.name, '春季缓存课');
+    settings.selectedSemesterKey.value = '202601';
+    await tester.pumpAndSettle();
+    pending.complete(
+      adapter.htmlResponse(adapter.page.replaceFirst('高等数学', '迟到的春季课')),
+    );
+    await tester.pumpAndSettle();
+    expect(grid().term, '202601');
+    expect(grid().courses.single.name, '高等数学');
+    expect(grid().examRooms.single.courseName, '高等数学');
+    expect(find.text('重试'), findsNothing);
+  });
 
   testWidgets('首页冷启动与缓存后台刷新每次只取一份选课结果', (tester) async {
     _viewport(tester, const Size(390, 844));
@@ -203,7 +335,7 @@ void main() {
     );
     await tester.pumpWidget(_app(settings));
     await tester.pumpAndSettle();
-    expect(find.text('暂无课程数据'), findsOneWidget);
+    expect(find.text('暂无课表'), findsOneWidget);
     adapter.requests.clear();
     await tester.timedDragFrom(
       const Offset(180, 170),
@@ -372,7 +504,7 @@ void main() {
     addTearDown(() => ApiClient.instance.usingCachedSession.value = false);
     await tester.pumpWidget(_app(settings, child: const HomeScreen()));
     await tester.pumpAndSettle();
-    expect(find.textContaining('正在展示历史缓存'), findsOneWidget);
+    expect(find.textContaining('当前显示缓存数据'), findsOneWidget);
     expect(find.text('重试'), findsOneWidget);
     expect(find.textContaining('数学'), findsWidgets);
     expect(tester.takeException(), isNull);
@@ -405,7 +537,7 @@ void main() {
             final banner = tester.getRect(find.byType(MaterialBanner));
             expect(banner.top, 0);
             expect(
-              tester.getRect(find.textContaining('正在展示历史缓存')).top,
+              tester.getRect(find.textContaining('当前显示缓存数据')).top,
               greaterThanOrEqualTo(insets.top),
             );
             return banner.bottom;

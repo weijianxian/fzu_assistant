@@ -20,6 +20,7 @@ import '../service/webdav_test_server.dart';
 
 const _captureWebDav = bool.fromEnvironment('WEBDAV_CAPTURE');
 final _captureKey = GlobalKey();
+final _zh = lookupAppLocalizations(const Locale('zh'));
 
 Widget _captureBuilder(BuildContext context, Widget? child) =>
     _captureWebDav ? RepaintBoundary(key: _captureKey, child: child!) : child!;
@@ -57,6 +58,8 @@ class _Service extends WebDavSyncService {
   int saves = 0;
   int connectionTests = 0;
   WebDavConfig? testedConfig;
+  final reads = <WebDavConfig>[];
+  bool missingBackup = false;
   Completer<void>? pendingTest;
   Object? testError;
 
@@ -98,8 +101,14 @@ class _Service extends WebDavSyncService {
   @override
   Future<WebDavSnapshot> exportSnapshot() async => snapshot;
   @override
-  Future<WebDavRemote> readRemote(WebDavConfig config) async =>
-      WebDavRemote(snapshot: snapshot, etag: '"old"');
+  Future<WebDavRemote> readRemote(WebDavConfig config) async {
+    reads.add(config);
+    return WebDavRemote(
+      snapshot: missingBackup ? null : snapshot,
+      etag: '"old"',
+    );
+  }
+
   @override
   Future<void> upload(
     WebDavConfig config,
@@ -113,15 +122,19 @@ class _Service extends WebDavSyncService {
   Future<void> restore(
     WebDavSnapshot snapshot, {
     WebDavSnapshot? expectedLocal,
+    AppSettings? settings,
     void Function(WebDavSnapshot)? apply,
     bool Function()? canApply,
+    WebDavConfig? syncedWith,
   }) async {
     restores++;
     await super.restore(
       snapshot,
       expectedLocal: expectedLocal,
+      settings: settings,
       apply: apply,
       canApply: canApply,
+      syncedWith: syncedWith,
     );
   }
 }
@@ -469,7 +482,7 @@ void main() {
     expect(service.connectionTests, 1);
     service.pendingTest!.complete();
     await tester.pumpAndSettle();
-    expect(find.text('连接有效，目录可读写且测试文件已清理。'), findsOneWidget);
+    expect(find.text(_zh.webdavConnectionValid), findsOneWidget);
     expect(service.saves, 0);
     expect(service.uploads, 0);
     expect(service.restores, 0);
@@ -519,6 +532,70 @@ void main() {
     settings.dispose();
     service.dio.close(force: true);
   });
+
+  for (final upload in [true, false]) {
+    testWidgets(
+      'cancelling ${upload ? 'upload' : 'download'} keeps the automatic sync target',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({
+          'webdav_directory': 'https://saved.example/dav/',
+          'webdav_username': 'saved-user',
+          'webdav_auto_sync': true,
+          'webdav_sync_baseline': 'saved-baseline',
+        });
+        FlutterSecureStorage.setMockInitialValues({
+          'fzu_webdav_password': 'saved-password',
+        });
+        final settings = AppSettings();
+        final service = _Service()..missingBackup = upload;
+        addTearDown(settings.dispose);
+        addTearDown(() => service.dio.close(force: true));
+        await tester.pumpWidget(
+          AppSettingsProvider(
+            settings: settings,
+            child: MaterialApp(
+              locale: const Locale('zh'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: WebDavSettingsPage(service: service),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final fields = find.byType(TextField);
+        await tester.enterText(fields.at(0), 'https://draft.example/dav/');
+        await tester.enterText(fields.at(1), 'draft-user');
+        await tester.enterText(fields.at(2), 'draft-password');
+        final button = find.byIcon(
+          upload ? Icons.cloud_upload_outlined : Icons.cloud_download_outlined,
+        );
+        await revealWidget(tester, button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(service.reads.single.directory, 'https://draft.example/dav/');
+        await tester.tap(find.widgetWithText(TextButton, _zh.webdavCancel));
+        await tester.pumpAndSettle();
+
+        expect(service.saves, 0);
+        expect(service.uploads, 0);
+        expect(service.restores, 0);
+        final sp = await SharedPreferences.getInstance();
+        expect(sp.getString('webdav_sync_baseline'), 'saved-baseline');
+        service.missingBackup = false;
+        expect(
+          await service.autoSync(apply: (_) => fail('Unexpected restore')),
+          WebDavAutoSyncResult.unchanged,
+        );
+        expect(service.reads.last.directory, 'https://saved.example/dav/');
+        expect(service.reads.last.username, 'saved-user');
+        expect(service.reads.last.password, 'saved-password');
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
 
   testWidgets(
     'automatic sync saves config when enabled and can be disabled with invalid input',
@@ -687,7 +764,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.textContaining('自定义课程数'), findsOneWidget);
+      expect(find.textContaining(_zh.webdavCustomCourses), findsOneWidget);
+      expect(find.text(_zh.webdavUploadDescription), findsOneWidget);
+      expect(
+        find.widgetWithText(FilledButton, _zh.webdavConfirm),
+        findsOneWidget,
+      );
       expect(service.uploads, 0);
       await tester.pump(const Duration(seconds: 2));
       expect(service.uploads, 0);
@@ -705,7 +787,8 @@ void main() {
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(service.restores, 0);
       expect(settings.themeModeKey.value, 'system');
-      await tester.tap(find.widgetWithText(FilledButton, '确认'));
+      expect(find.text(_zh.webdavDownloadDescription), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, _zh.webdavDownload));
       await tester.pumpAndSettle();
       expect(service.restores, 1);
       expect(settings.themeModeKey.value, 'dark');
@@ -809,7 +892,11 @@ Future<void> _historyPreviewFlow(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.text('数据格式版本: 1'), findsOneWidget);
-    expect(find.text('备份创建 App 版本: 旧备份未记录'), findsOneWidget);
+    expect(
+      find.text('${_zh.webdavAppVersion}: ${_zh.webdavAppVersionUnknown}'),
+      findsOneWidget,
+    );
+    expect(find.text(_zh.webdavHistoryRestoreDescription), findsOneWidget);
   }
 
   await previewLegacy();
@@ -818,7 +905,7 @@ Future<void> _historyPreviewFlow(WidgetTester tester) async {
   await tester.pumpAndSettle();
   expect(settings.themeModeKey.value, 'dark');
   await previewLegacy();
-  await tester.tap(find.widgetWithText(FilledButton, '确认'));
+  await tester.tap(find.widgetWithText(FilledButton, _zh.webdavHistoryRestore));
   await tester.pumpAndSettle();
   expect(settings.themeModeKey.value, 'light');
   expect(preferences.getString(SpKeys.themeMode), 'light');
@@ -870,7 +957,7 @@ Future<void> _localRecoveryFlow(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 300));
   expect(find.byType(AlertDialog), findsOneWidget);
   expect(preferences.getString('webdav_directory'), isNull);
-  await tester.tap(find.widgetWithText(FilledButton, '确认'));
+  await tester.tap(find.widgetWithText(FilledButton, _zh.webdavHistoryRestore));
   await tester.pumpAndSettle();
   expect(settings.themeModeKey.value, 'dark');
   expect(preferences.getString(SpKeys.themeMode), 'dark');

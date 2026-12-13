@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -170,7 +172,16 @@ flutter upgrade
         expect(scroll.position.maxScrollExtent, greaterThan(0));
         scroll.position.jumpTo(scroll.position.maxScrollExtent);
         await tester.pumpAndSettle();
-        for (final label in ['跳过此版本', '永久跳过', '在浏览器中打开']) {
+        final canInstall = Platform.isAndroid || Platform.isWindows;
+        expect(
+          find.text('在浏览器中打开'),
+          canInstall ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.widgetWithText(FilledButton, canInstall ? '下载并安装' : '打开下载页'),
+          findsOneWidget,
+        );
+        for (final label in ['跳过此版本', '不再提醒更新', if (canInstall) '在浏览器中打开']) {
           final action = tester.getRect(find.text(label));
           expect(
             action.top,

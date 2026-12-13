@@ -39,11 +39,10 @@ class AdvancedSettingsPage extends HookWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           SettingsSection.list(
-            title: l10n.githubProxy,
             children: [
               SettingSwitchTile(
                 notifier: settings.githubProxyEnabled,
-                title: Text(l10n.githubProxyEnabled),
+                title: Text(l10n.githubProxy),
                 subtitle: Text(l10n.githubProxyDescription),
               ),
               Padding(

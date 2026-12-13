@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/screen/settings/theme/theme_schedule_preview.dart';
 import 'package:fzu_assistant/screen/settings/theme/theme_section.dart';
@@ -130,9 +131,8 @@ class ThemeEditorPage extends HookWidget {
 
     void showError(Object error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.loadingFailed(error.toString()))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(userErrorMessage(error, l10n))));
     }
 
     Future<bool> confirmPalette(Brightness brightness) async {
@@ -144,7 +144,7 @@ class ThemeEditorPage extends HookWidget {
       return await showDialog<bool>(
             context: context,
             builder: (dialogContext) => AlertDialog(
-              title: Text(l10n.themeReplacePalette),
+              semanticLabel: l10n.themeReplacePalette,
               content: Text(l10n.themeReplacePaletteMessage(target)),
               actions: [
                 TextButton(
@@ -154,7 +154,7 @@ class ThemeEditorPage extends HookWidget {
                 FilledButton(
                   key: const ValueKey('theme-palette-confirm'),
                   onPressed: () => Navigator.of(dialogContext).pop(true),
-                  child: Text(l10n.learningConfirm),
+                  child: Text(l10n.themeReplacePalette),
                 ),
               ],
             ),
@@ -194,7 +194,6 @@ class ThemeEditorPage extends HookWidget {
           context: context,
           builder: (dialogContext) => AlertDialog(
             title: Text(l10n.themeUnsavedTitle),
-            content: Text(l10n.themeUnsavedMessage),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -509,7 +508,6 @@ class ThemeEditorPage extends HookWidget {
                     ),
                     SettingsSection.list(
                       key: const ValueKey('theme-basic-info-section'),
-                      title: l10n.themeBasicInfo,
                       children: [
                         Padding(
                           padding: const EdgeInsets.all(16),
@@ -634,11 +632,9 @@ class ThemeEditorPage extends HookWidget {
                             value: 'system',
                             enabled: systemColorsAvailable,
                             title: Text(l10n.themeSourceSystem),
-                            subtitle: Text(
-                              systemColorsAvailable
-                                  ? l10n.themeSourceSystemHelp
-                                  : l10n.themeSourceSystemUnavailable,
-                            ),
+                            subtitle: systemColorsAvailable
+                                ? null
+                                : Text(l10n.themeSourceSystemUnavailable),
                           ),
                           if (variant.backgroundImagePath != null)
                             SettingsRadioTile<String>(

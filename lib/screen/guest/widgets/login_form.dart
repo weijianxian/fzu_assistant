@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:fzu_assistant/common/widget/feedback/app_info_card.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/common/widget/input/password_field.dart';
 import 'package:fzu_assistant/common/widget/layout/app_section.dart';
 import 'package:fzu_assistant/common/widget/selection/saved_accounts.dart';
@@ -98,7 +98,7 @@ class LoginForm extends HookWidget {
       final password = passwordController.text.trim();
       final captcha = captchaController.text.trim();
       if (username.isEmpty || password.isEmpty || captcha.isEmpty) {
-        errorMessage.value = AppLocalizations.of(context)!.loginValidationError;
+        errorMessage.value = l10n.loginValidationError;
         return;
       }
 
@@ -125,7 +125,7 @@ class LoginForm extends HookWidget {
         }
       } catch (e) {
         if (!context.mounted) return;
-        errorMessage.value = e.toString().replaceFirst('Exception: ', '');
+        errorMessage.value = userErrorMessage(e, l10n);
         await refreshCaptcha();
       } finally {
         if (context.mounted) {
@@ -147,7 +147,9 @@ class LoginForm extends HookWidget {
       onTap: isLoading.value ? null : refreshCaptcha,
       child: Semantics(
         button: true,
-        label: l10n.getCaptcha,
+        label: captchaImage.value == null
+            ? l10n.getCaptcha
+            : l10n.refreshCaptcha,
         excludeSemantics: true,
         child: Container(
           width: 120,
@@ -250,7 +252,13 @@ class LoginForm extends HookWidget {
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(l10n.login),
+                    : Text(
+                        adding
+                            ? l10n.accountSignInAndSwitch
+                            : onAuthenticated == null
+                            ? l10n.welcomeLoginTitle
+                            : l10n.login,
+                      ),
               ),
             ),
           ],
@@ -263,8 +271,6 @@ class LoginForm extends HookWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (initialAccount != null)
-            AppInfoCard(title: Text(l10n.accountLoginRequired)),
           if (!adding && onAuthenticated == null)
             SavedAccounts(service: accounts, busy: isLoading),
           form,

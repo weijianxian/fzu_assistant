@@ -93,8 +93,11 @@ class WebDavSnapshot {
   final int schemaVersion;
   final WebDavAppVersion? appVersion;
 
-  /// Timestamps and JSON key ordering do not represent changes to user data.
-  String get fingerprint {
+  // Neither released schema identifies the owner of selected_semester. Use
+  // the original automatic value so existing default baselines still match.
+  late final String fingerprint = _fingerprint('');
+
+  String _fingerprint(String semester) {
     Object? canonical(Object? value) {
       if (value is Map) {
         final keys = value.keys.cast<String>().toList()..sort();
@@ -106,6 +109,7 @@ class WebDavSnapshot {
 
     final content = {
       ...values,
+      SpKeys.selectedSemester: semester,
       for (final key in [
         CustomCourseStore.storageKey,
         SpKeys.hiddenCourseSessions,
@@ -507,6 +511,9 @@ class WebDavSyncService {
       )
       .toString();
 
+  String _baseline(WebDavConfig config, WebDavSnapshot snapshot) =>
+      jsonEncode({'target': _target(config), 'content': snapshot.fingerprint});
+
   Future<void> rememberSynced(
     WebDavConfig config,
     WebDavSnapshot snapshot,
@@ -514,20 +521,27 @@ class WebDavSyncService {
     final isCurrent = captureValidity();
     final sp = await SharedPreferences.getInstance();
     _checkCurrent(isCurrent);
-    if (!await sp.setString(
-      _baselineKey,
-      jsonEncode({'target': _target(config), 'content': snapshot.fingerprint}),
-    )) {
-      throw Exception('无法保存同步记录');
+    final before = sp.get(_baselineKey);
+    try {
+      if (!await sp.setString(_baselineKey, _baseline(config, snapshot))) {
+        throw Exception('无法保存同步记录');
+      }
+      _checkCurrent(isCurrent);
+    } catch (_) {
+      await _writeAll(sp, {_baselineKey: before});
+      rethrow;
     }
   }
 
   Future<WebDavAutoSyncResult> autoSync({
-    required void Function(WebDavSnapshot) apply,
+    AppSettings? settings,
+    void Function(WebDavSnapshot)? apply,
+    bool Function()? canApply,
   }) async {
     if (_operationActive) return WebDavAutoSyncResult.skipped;
     return exclusive(() async {
-      final isCurrent = captureValidity();
+      final valid = captureValidity();
+      bool isCurrent() => valid() && (canApply?.call() ?? true);
       try {
         if (!await loadAutoSyncEnabled() || !isCurrent()) {
           return WebDavAutoSyncResult.skipped;
@@ -565,25 +579,30 @@ class WebDavSyncService {
           await rememberSynced(config, local);
           return WebDavAutoSyncResult.uploaded;
         }
-        if (baseline == null ||
-            (baseline != local.fingerprint && baseline != other.fingerprint)) {
+        if (baseline == null) return WebDavAutoSyncResult.conflict;
+        // Older baselines hashed the unscoped semester. Accept them only if
+        // the full old digest can be reconstructed from one of the two copies.
+        final semesters = {
+          sp.get(SpKeys.selectedSemester),
+          other.values[SpKeys.selectedSemester],
+        }.whereType<String>().where((value) => value.isNotEmpty);
+        bool matchesBaseline(WebDavSnapshot snapshot) =>
+            snapshot.fingerprint == baseline ||
+            semesters.any((term) => snapshot._fingerprint(term) == baseline);
+        final localUnchanged = matchesBaseline(local);
+        if (!localUnchanged && !matchesBaseline(other)) {
           return WebDavAutoSyncResult.conflict;
         }
-        if (local.fingerprint == baseline) {
-          try {
-            await restore(
-              other,
-              expectedLocal: local,
-              apply: apply,
-              canApply: isCurrent,
-            );
-          } on WebDavLocalChanged {
-            return isCurrent()
-                ? WebDavAutoSyncResult.conflict
-                : WebDavAutoSyncResult.skipped;
-          }
+        if (localUnchanged) {
+          await restore(
+            other,
+            expectedLocal: local,
+            settings: settings,
+            apply: apply,
+            canApply: isCurrent,
+            syncedWith: config,
+          );
           if (!isCurrent()) return WebDavAutoSyncResult.skipped;
-          await rememberSynced(config, other);
           return WebDavAutoSyncResult.downloaded;
         }
         // Existing files need a strong validator to prevent racing another device.
@@ -603,17 +622,22 @@ class WebDavSyncService {
   }
 
   Future<WebDavSnapshot> exportSnapshot() async {
+    // Read the preferences together after awaiting external metadata so that a
+    // concurrent edit cannot be lost during the last pre-restore check.
+    final appVersion = await _appVersion();
     final sp = await SharedPreferences.getInstance();
     final values = <String, Object>{
+      // Both released schemas require this field but do not identify its owner.
       for (final entry in defaults.entries)
-        entry.key: sp.get(entry.key) ?? entry.value,
+        entry.key: entry.key == SpKeys.selectedSemester
+            ? ''
+            : sp.get(entry.key) ?? entry.value,
     };
     // Migrate consent in the exported copy as well; never reset an existing allow.
     if (!sp.containsKey(SpKeys.west2AdjustmentsAccess) &&
         sp.getBool(SpKeys.west2AdjustmentsEnabled) == true) {
       values[SpKeys.west2AdjustmentsAccess] = FeatureAccess.allow.name;
     }
-    final appVersion = await _appVersion();
     return WebDavSnapshot.fromJson({
       'format': format,
       'schemaVersion': WebDavSnapshot.currentSchemaVersion,
@@ -1185,12 +1209,25 @@ class WebDavSyncService {
   Future<void> restore(
     WebDavSnapshot snapshot, {
     WebDavSnapshot? expectedLocal,
+    AppSettings? settings,
     void Function(WebDavSnapshot)? apply,
     bool Function()? canApply,
+    WebDavConfig? syncedWith,
   }) => _withOperation(() async {
     final valid = captureValidity();
-    bool isCurrent() => valid() && (canApply?.call() ?? true);
     final checked = WebDavSnapshot.fromJson(snapshot.toJson());
+    final updates = <String, Object?>{
+      for (final entry in checked.values.entries)
+        if (entry.key != SpKeys.selectedSemester) entry.key: entry.value,
+      SpKeys.activeCustomTheme: null,
+      // History and offline restores require a new explicit sync choice.
+      _baselineKey: syncedWith == null ? null : _baseline(syncedWith, checked),
+    };
+    final edited = settings?.captureLocalEdits();
+    bool isCurrent() =>
+        valid() &&
+        (canApply?.call() ?? true) &&
+        (edited == null || !updates.keys.any(edited));
     await CustomCourseStore.instance.restoreFromSync(() async {
       final sp = await SharedPreferences.getInstance();
       final previous = await exportSnapshot();
@@ -1199,49 +1236,57 @@ class WebDavSyncService {
           previous.fingerprint != expectedLocal.fingerprint) {
         throw WebDavLocalChanged();
       }
-      final before = {for (final key in defaults.keys) key: sp.get(key)};
-      final baseline = sp.getString(_baselineKey);
-      // This recovery point contains the same whitelist as a remote backup.
-      // Keep it before importing, including on read-only WebDAV servers.
-      if (!await sp.setString(
-        _localRecoveryKey,
-        jsonEncode(previous.toJson()),
-      )) {
-        throw Exception('无法保存恢复前的本地快照');
-      }
-      _checkCurrent(isCurrent);
-      // Recheck data after saving the recovery point and while holding the
-      // custom-course queue; no user edit may be hidden by a confirmation.
-      final latest = await exportSnapshot();
-      if (latest.fingerprint != previous.fingerprint) {
-        throw WebDavLocalChanged();
-      }
-      _checkCurrent(isCurrent);
+      final rollback = <String, Object?>{
+        _localRecoveryKey: sp.get(_localRecoveryKey),
+      };
       try {
-        // SP updates its cache synchronously; apply notifiers in the same turn,
-        // before waiting for disk writes, to preserve subsequent user edits.
-        final writes = [
-          sp.remove(_baselineKey),
-          for (final entry in checked.values.entries)
-            _write(sp, entry.key, entry.value),
-        ];
-        apply?.call(checked);
-        if ((await Future.wait(writes)).any((saved) => !saved)) {
-          throw Exception('无法保存同步设置');
+        if (!await sp.setString(
+          _localRecoveryKey,
+          jsonEncode(previous.toJson()),
+        )) {
+          throw Exception('无法保存恢复前的本地快照');
         }
         _checkCurrent(isCurrent);
-      } catch (_) {
-        final rollback = [
-          for (final entry in before.entries)
-            _write(sp, entry.key, entry.value),
-        ];
-        apply?.call(previous);
-        await Future.wait(rollback);
-        if (baseline != null) {
-          await sp.setString(_baselineKey, baseline);
-        } else {
-          await sp.remove(_baselineKey);
+        final latest = await exportSnapshot();
+        if (latest.fingerprint != previous.fingerprint) {
+          throw WebDavLocalChanged();
         }
+        _checkCurrent(isCurrent);
+        // With no older recovery, keep the first valid pre-import copy if the
+        // import itself fails. Otherwise restore the exact prior recovery.
+        if (rollback[_localRecoveryKey] == null) {
+          rollback.remove(_localRecoveryKey);
+        }
+        for (final key in updates.keys) {
+          rollback[key] = sp.get(key);
+        }
+        await _writeAll(sp, updates);
+        _checkCurrent(isCurrent);
+        if (updates.entries.any((entry) => sp.get(entry.key) != entry.value)) {
+          throw WebDavLocalChanged();
+        }
+        if (apply != null) {
+          try {
+            apply(checked);
+            _checkCurrent(isCurrent);
+          } catch (_) {
+            apply(previous);
+            rethrow;
+          }
+        }
+        // There is no await between accepting the stored values and notifying
+        // the UI. A rejected callback never changes the selected local theme.
+        if (settings != null) applyWebDavSettings(settings, checked);
+      } catch (_) {
+        // Keep edits made while disk writes were pending. Only undo values
+        // still owned by this import, plus its recovery point and baseline.
+        rollback.removeWhere((key, before) {
+          if (key == _localRecoveryKey || key == _baselineKey) return false;
+          final current = sp.get(key);
+          return edited?.call(key) == true ||
+              (current != updates[key] && current != before);
+        });
+        await _writeAll(sp, rollback);
         rethrow;
       }
     });
@@ -1253,12 +1298,23 @@ class WebDavSyncService {
     return raw == null ? null : WebDavSnapshot.fromJson(jsonDecode(raw));
   }
 
-  static Future<bool> _write(SharedPreferences sp, String key, Object? value) =>
-      WidgetPreferenceBridge.write(sp, key, value);
+  static Future<void> _writeAll(
+    SharedPreferences sp,
+    Map<String, Object?> values,
+  ) async {
+    final saved = await Future.wait([
+      for (final entry in values.entries)
+        WidgetPreferenceBridge.write(sp, entry.key, entry.value),
+    ]);
+    if (saved.contains(false)) throw Exception('无法保存同步设置');
+  }
 }
 
-/// Apply already validated data without binding a second set of SP listeners.
-void applyWebDavSettings(AppSettings settings, WebDavSnapshot snapshot) {
+/// The service has already committed these values, including the theme choice.
+void applyWebDavSettings(AppSettings settings, WebDavSnapshot snapshot) =>
+    settings.applyStoredValues(() => _applySettings(settings, snapshot));
+
+void _applySettings(AppSettings settings, WebDavSnapshot snapshot) {
   final values = snapshot.values;
   settings.west2AdjustmentsAccess.value = FeatureAccess.parse(
     values[SpKeys.west2AdjustmentsAccess] as String,
@@ -1272,8 +1328,6 @@ void applyWebDavSettings(AppSettings settings, WebDavSnapshot snapshot) {
     values[SpKeys.interfaceStyle] as String,
   );
   settings.localeKey.value = values[SpKeys.localeKey] as String;
-  settings.selectedSemesterKey.value =
-      values[SpKeys.selectedSemester] as String;
   settings.siteInjectionEnabled.value =
       values[SpKeys.siteInjectionEnabled] as bool;
   settings.showExamOnSchedule.value = values[SpKeys.showExamOnSchedule] as bool;

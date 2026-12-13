@@ -11,12 +11,13 @@ class SettingsPage extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final showPlatform = PlatformSettingsSection.supported;
     return AppScaffold(
       appBar: AppBar(title: Text(l10n.settings)),
       body: AppListView(
         children: [
           SettingsSection.list(
-            title: l10n.settingsAppSection,
+            title: showPlatform ? l10n.settingsAppSection : null,
             children: [
               ChevronListTile(
                 leading: const Icon(Icons.home_outlined),
@@ -56,7 +57,7 @@ class SettingsPage extends HookWidget {
               ),
             ],
           ),
-          if (PlatformSettingsSection.supported) ...[
+          if (showPlatform) ...[
             const SettingsDivider(),
             const PlatformSettingsSection(),
           ],

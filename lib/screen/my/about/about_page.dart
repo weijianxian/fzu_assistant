@@ -115,8 +115,9 @@ class _AboutPageState extends State<AboutPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppScaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context)!.about)),
+      appBar: AppBar(title: Text(l10n.about)),
       body: AppListView(
         children: [
           const SizedBox(height: 32),
@@ -143,7 +144,7 @@ class _AboutPageState extends State<AboutPage> {
           const SizedBox(height: 12),
           Center(
             child: Text(
-              'FZU Assistant',
+              l10n.appName,
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
@@ -157,15 +158,11 @@ class _AboutPageState extends State<AboutPage> {
               ),
             ),
           const SizedBox(height: 24),
-          AppInfoCard(
-            title: Text(AppLocalizations.of(context)!.appDescription),
-          ),
           AppSection.list(
             children: [
               ListTile(
                 leading: const Icon(Icons.code),
-                title: Text(AppLocalizations.of(context)!.openSourceUrl),
-                subtitle: const Text('github.com/weijianxian/fzu_assistant'),
+                title: Text(l10n.openSourceUrl),
                 trailing: const Icon(Icons.open_in_new, size: 20),
                 onTap: () => launchUrl(
                   Uri.parse('https://github.com/weijianxian/fzu_assistant'),
@@ -174,7 +171,7 @@ class _AboutPageState extends State<AboutPage> {
               ),
               ListTile(
                 leading: const Icon(Icons.system_update),
-                title: Text(AppLocalizations.of(context)!.checkForUpdates),
+                title: Text(l10n.checkForUpdates),
                 trailing: _isChecking
                     ? const SizedBox(
                         width: 20,
@@ -187,7 +184,7 @@ class _AboutPageState extends State<AboutPage> {
             ],
           ),
           AppSection.list(
-            title: AppLocalizations.of(context)!.contributors,
+            title: l10n.contributors,
             children: [
               if (_contributors.isEmpty)
                 const Padding(
@@ -208,10 +205,7 @@ class _AboutPageState extends State<AboutPage> {
                       backgroundImage: NetworkImage(c.avatar),
                     ),
                     title: Text(c.name),
-                    subtitle: Text(
-                      AppLocalizations.of(context)!
-                          .commitCount(c.contributions),
-                    ),
+                    subtitle: Text(l10n.commitCount(c.contributions)),
                     onTap: () => launchUrl(
                       Uri.parse('https://github.com/${c.name}'),
                       mode: LaunchMode.externalApplication,

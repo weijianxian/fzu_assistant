@@ -224,7 +224,8 @@ void main() {
       tester.widget<TextField>(find.byType(TextField).at(1)).obscureText,
       isFalse,
     );
-    expect(find.text('请重新登录此账号'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, '重新登录教务账号'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '登录并切换账号'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('20230001'), findsOneWidget);
@@ -283,12 +284,14 @@ void main() {
         );
         await tester.tap(logout);
         await tester.pumpAndSettle();
+        expect(find.widgetWithText(AlertDialog, '退出统一认证'), findsOneWidget);
+        expect(find.textContaining('教务账号仍保持登录'), findsOneWidget);
         await tester.tap(find.text('取消'));
         await tester.pumpAndSettle();
         expect(service.logoutCalls, 0);
         await tester.tap(logout);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('确定'));
+        await tester.tap(find.widgetWithText(FilledButton, '退出登录'));
         await tester.pumpAndSettle();
         expect(service.logoutCalls, 1);
         expect(find.text('20230001'), findsOneWidget);

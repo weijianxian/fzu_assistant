@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/hooks/use_async_data.dart';
 import 'package:fzu_assistant/common/utils/semester_utils.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/custom_course.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
@@ -100,8 +101,9 @@ class CustomCoursesPage extends HookWidget {
         await api.remove(course);
       } catch (error) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(error.toString())));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(userErrorMessage(error, l10n))),
+          );
         }
       } finally {
         if (context.mounted) busy.value = false;
@@ -109,7 +111,7 @@ class CustomCoursesPage extends HookWidget {
     }
 
     return AppScaffold(
-      appBar: AppBar(title: Text(l10n.customCourseManagement)),
+      appBar: AppBar(title: Text(l10n.customCourses)),
       body: Column(
         children: [
           if (selectableTerms.isNotEmpty)
@@ -133,7 +135,6 @@ class CustomCoursesPage extends HookWidget {
                 },
               ),
             ),
-          AppInfoCard(title: Text(l10n.customCoursesDescription)),
           Expanded(
             child: status.loading
                 ? const Center(child: CircularProgressIndicator())
@@ -294,8 +295,9 @@ class CustomCourseEditPage extends HookWidget {
         if (context.mounted) Navigator.of(context).pop();
       } catch (error) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(error.toString())));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(userErrorMessage(error, l10n))),
+          );
         }
       } finally {
         if (context.mounted) busy.value = false;
@@ -333,7 +335,6 @@ class CustomCourseEditPage extends HookWidget {
             padding: const EdgeInsets.symmetric(vertical: 8),
             children: [
               AppSection(
-                title: l10n.customCourses,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -357,7 +358,7 @@ class CustomCourseEditPage extends HookWidget {
                         maxLength: 6,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: l10n.selectSemester,
+                          labelText: l10n.settingsSemesterSection,
                           hintText: l10n.customCourseTermHint,
                         ),
                         validator: (value) =>

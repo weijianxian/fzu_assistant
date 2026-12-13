@@ -101,71 +101,41 @@ abstract class AppLocalizations {
   /// **'欢迎使用福大助手'**
   String get welcomeTitle;
 
-  /// No description provided for @welcomeDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'从课程表出发，查看学业信息与校园服务'**
-  String get welcomeDescription;
-
   /// No description provided for @welcomeSchedule.
   ///
   /// In zh, this message translates to:
-  /// **'按周查看课程、考试与校历'**
+  /// **'按周查看课程和考试'**
   String get welcomeSchedule;
 
   /// No description provided for @welcomeToolbox.
   ///
   /// In zh, this message translates to:
-  /// **'查询成绩、空教室和更多教务信息'**
+  /// **'查成绩、找空教室、预约座位'**
   String get welcomeToolbox;
 
   /// No description provided for @welcomeCampusCode.
   ///
   /// In zh, this message translates to:
-  /// **'登录统一身份认证后使用校园码'**
+  /// **'统一认证后可出示消费码和入馆码'**
   String get welcomeCampusCode;
 
   /// No description provided for @welcomeThemeTitle.
   ///
   /// In zh, this message translates to:
-  /// **'选一个你喜欢的配色吧'**
+  /// **'设置外观'**
   String get welcomeThemeTitle;
-
-  /// No description provided for @welcomeThemeDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'之后再自定义'**
-  String get welcomeThemeDescription;
 
   /// No description provided for @welcomePreferencesTitle.
   ///
   /// In zh, this message translates to:
-  /// **'按你的习惯显示课表'**
+  /// **'课表与网页'**
   String get welcomePreferencesTitle;
-
-  /// No description provided for @welcomePreferencesDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'这些选项之后也能在课表设置中修改'**
-  String get welcomePreferencesDescription;
 
   /// No description provided for @welcomePlatformTitle.
   ///
   /// In zh, this message translates to:
-  /// **'选择平台功能'**
+  /// **'后台运行与通知'**
   String get welcomePlatformTitle;
-
-  /// No description provided for @welcomeAndroidDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'Android 的特殊功能，后续可以在设置里修改'**
-  String get welcomeAndroidDescription;
-
-  /// No description provided for @welcomeWindowsDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'Windows 的特殊功能，后续可以在设置里修改'**
-  String get welcomeWindowsDescription;
 
   /// No description provided for @welcomeLoginTitle.
   ///
@@ -173,22 +143,16 @@ abstract class AppLocalizations {
   /// **'登录教务系统'**
   String get welcomeLoginTitle;
 
-  /// No description provided for @welcomeLoginDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'登录后即可查看课程表与学业信息'**
-  String get welcomeLoginDescription;
-
   /// No description provided for @welcomeSignedInDescription.
   ///
   /// In zh, this message translates to:
-  /// **'已经登录，继续进入应用'**
+  /// **'设置完成'**
   String get welcomeSignedInDescription;
 
   /// No description provided for @welcomeMascotBlink.
   ///
   /// In zh, this message translates to:
-  /// **'让小人眨眼'**
+  /// **'让吉祥物眨眼'**
   String get welcomeMascotBlink;
 
   /// No description provided for @welcomeReminderHelp.
@@ -218,13 +182,13 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeFinish.
   ///
   /// In zh, this message translates to:
-  /// **'开始使用'**
+  /// **'查看课表'**
   String get welcomeFinish;
 
   /// No description provided for @welcomeSaveFailed.
   ///
   /// In zh, this message translates to:
-  /// **'操作未完成，请重试'**
+  /// **'设置保存失败，请重试'**
   String get welcomeSaveFailed;
 
   /// No description provided for @webdavSchemaVersion.
@@ -236,13 +200,13 @@ abstract class AppLocalizations {
   /// No description provided for @webdavAppVersion.
   ///
   /// In zh, this message translates to:
-  /// **'备份创建 App 版本'**
+  /// **'备份时的应用版本'**
   String get webdavAppVersion;
 
   /// No description provided for @webdavAppVersionUnknown.
   ///
   /// In zh, this message translates to:
-  /// **'旧备份未记录'**
+  /// **'未记录'**
   String get webdavAppVersionUnknown;
 
   /// No description provided for @webdavHistory.
@@ -254,25 +218,25 @@ abstract class AppLocalizations {
   /// No description provided for @webdavHistoryDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查看同步历史，选择快照预览并恢复到本机'**
+  /// **'预览和恢复远端快照'**
   String get webdavHistoryDescription;
 
   /// No description provided for @webdavHistoryEmpty.
   ///
   /// In zh, this message translates to:
-  /// **'暂时没有历史快照'**
+  /// **'暂无可恢复的快照'**
   String get webdavHistoryEmpty;
 
   /// No description provided for @webdavHistoryRestore.
   ///
   /// In zh, this message translates to:
-  /// **'恢复此快照'**
+  /// **'恢复到本机'**
   String get webdavHistoryRestore;
 
   /// No description provided for @webdavHistoryRestoreDescription.
   ///
   /// In zh, this message translates to:
-  /// **'用此快照恢复本地设置及所有账号的课程记录？恢复前会保留本机恢复点，远端当前同步文件保持原样，可手动上传恢复后的数据。'**
+  /// **'用此快照覆盖本机设置和所有账号的课程记录？恢复前会保存本机恢复点。要更新远端备份，请手动上传。'**
   String get webdavHistoryRestoreDescription;
 
   /// No description provided for @webdavLocalRecovery.
@@ -284,19 +248,19 @@ abstract class AppLocalizations {
   /// No description provided for @webdavLocalRecoveryDescription.
   ///
   /// In zh, this message translates to:
-  /// **'上次恢复前的本地设置和课程记录'**
+  /// **'上次恢复前的设置和课程记录'**
   String get webdavLocalRecoveryDescription;
 
   /// No description provided for @webdavHistorySaved.
   ///
   /// In zh, this message translates to:
-  /// **'保存的同步快照'**
+  /// **'同步快照'**
   String get webdavHistorySaved;
 
   /// No description provided for @webdavHistoryPrevious.
   ///
   /// In zh, this message translates to:
-  /// **'覆盖前的远端快照'**
+  /// **'覆盖前的远端备份'**
   String get webdavHistoryPrevious;
 
   /// No description provided for @webdavHistoryRecordedAt.
@@ -320,13 +284,13 @@ abstract class AppLocalizations {
   /// No description provided for @windowsNotificationsHelp.
   ///
   /// In zh, this message translates to:
-  /// **'保持应用运行即可接收提醒；启用“关闭窗口后继续运行”后可在托盘接收，彻底退出后停止'**
+  /// **'接收通知需保持应用运行，可开启“关闭窗口后继续运行”'**
   String get windowsNotificationsHelp;
 
   /// No description provided for @windowsNotificationsSystemHint.
   ///
   /// In zh, this message translates to:
-  /// **'通知横幅和声音由 Windows 通知设置及勿扰模式控制'**
+  /// **'横幅和声音由 Windows 通知设置和勿扰模式控制'**
   String get windowsNotificationsSystemHint;
 
   /// No description provided for @windowsCourseStages.
@@ -338,7 +302,7 @@ abstract class AppLocalizations {
   /// No description provided for @windowsCourseStagesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'课前预告、连续课程进度、课间下节课与时段结束提醒'**
+  /// **'预告下节课、显示课程进度，并在时段结束时提醒'**
   String get windowsCourseStagesDescription;
 
   /// No description provided for @windowsNotificationsSystemSettings.
@@ -350,13 +314,13 @@ abstract class AppLocalizations {
   /// No description provided for @windowsNotificationsRefresh.
   ///
   /// In zh, this message translates to:
-  /// **'刷新提醒计划'**
+  /// **'刷新通知计划'**
   String get windowsNotificationsRefresh;
 
   /// No description provided for @windowsNotificationsNext.
   ///
   /// In zh, this message translates to:
-  /// **'下次明日课程提醒'**
+  /// **'下次提醒'**
   String get windowsNotificationsNext;
 
   /// No description provided for @windowsBackground.
@@ -368,7 +332,7 @@ abstract class AppLocalizations {
   /// No description provided for @windowsBackgroundDescription.
   ///
   /// In zh, this message translates to:
-  /// **'关闭窗口后驻留托盘，随时恢复或退出'**
+  /// **'关闭窗口后在托盘接收课程通知'**
   String get windowsBackgroundDescription;
 
   /// No description provided for @windowsBackgroundCloseToTray.
@@ -376,12 +340,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'关闭窗口后继续运行'**
   String get windowsBackgroundCloseToTray;
-
-  /// No description provided for @windowsBackgroundCloseToTrayDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'关闭窗口时保留托盘图标和课程通知'**
-  String get windowsBackgroundCloseToTrayDescription;
 
   /// No description provided for @windowsBackgroundHelp.
   ///
@@ -452,14 +410,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDisplaySection.
   ///
   /// In zh, this message translates to:
-  /// **'显示设置'**
+  /// **'深浅色模式'**
   String get settingsDisplaySection;
-
-  /// No description provided for @settingsGeneralSection.
-  ///
-  /// In zh, this message translates to:
-  /// **'通用'**
-  String get settingsGeneralSection;
 
   /// No description provided for @settingsSyncSection.
   ///
@@ -497,12 +449,6 @@ abstract class AppLocalizations {
   /// **'课表更新'**
   String get settingsRefreshSection;
 
-  /// No description provided for @settingsAutoSyncSection.
-  ///
-  /// In zh, this message translates to:
-  /// **'自动同步'**
-  String get settingsAutoSyncSection;
-
   /// No description provided for @settingsManualSyncSection.
   ///
   /// In zh, this message translates to:
@@ -515,12 +461,6 @@ abstract class AppLocalizations {
   /// **'导出设置'**
   String get settingsExportSection;
 
-  /// No description provided for @settingsReminderSection.
-  ///
-  /// In zh, this message translates to:
-  /// **'提醒设置'**
-  String get settingsReminderSection;
-
   /// No description provided for @scheduleSync.
   ///
   /// In zh, this message translates to:
@@ -530,25 +470,19 @@ abstract class AppLocalizations {
   /// No description provided for @scheduleSyncDescription.
   ///
   /// In zh, this message translates to:
-  /// **'更新课表、桌面小组件和已开启同步的系统日历'**
+  /// **'同时更新小组件和已开启同步的日历'**
   String get scheduleSyncDescription;
-
-  /// No description provided for @scheduleSyncAutomaticDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'每天定时更新课表、小组件与已开启同步的日历'**
-  String get scheduleSyncAutomaticDescription;
 
   /// No description provided for @scheduleSyncAlarmPurpose.
   ///
   /// In zh, this message translates to:
-  /// **'自动同步需要此权限，手动同步不受影响'**
+  /// **'仅自动更新需要此权限，可随时手动同步'**
   String get scheduleSyncAlarmPurpose;
 
   /// No description provided for @scheduleSyncUpdated.
   ///
   /// In zh, this message translates to:
-  /// **'课表已同步，小组件和已开启同步的系统日历已更新。'**
+  /// **'课表已更新'**
   String get scheduleSyncUpdated;
 
   /// No description provided for @scheduleSyncUnsupported.
@@ -560,19 +494,13 @@ abstract class AppLocalizations {
   /// No description provided for @hiddenCourseManagement.
   ///
   /// In zh, this message translates to:
-  /// **'不展示课程管理'**
+  /// **'已隐藏的课程'**
   String get hiddenCourseManagement;
-
-  /// No description provided for @customCourseManagement.
-  ///
-  /// In zh, this message translates to:
-  /// **'自定义课程管理'**
-  String get customCourseManagement;
 
   /// No description provided for @academicCachedSession.
   ///
   /// In zh, this message translates to:
-  /// **'教务连接失败，正在展示历史缓存，请重试以获取最新数据。'**
+  /// **'无法连接教务系统，当前显示缓存数据'**
   String get academicCachedSession;
 
   /// No description provided for @accountManagement.
@@ -608,7 +536,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountAcademicLogoutDescription.
   ///
   /// In zh, this message translates to:
-  /// **'将从本机移除当前账号的登录凭据、教务缓存和统一认证会话，保留自定义课程和隐藏记录。'**
+  /// **'本机将清除当前账号的登录凭据和教务缓存，并退出统一认证、一码通和学习中心。自定义课程和隐藏记录会保留。'**
   String get accountAcademicLogoutDescription;
 
   /// No description provided for @accountAdd.
@@ -644,13 +572,13 @@ abstract class AppLocalizations {
   /// No description provided for @accountRemoveDescription.
   ///
   /// In zh, this message translates to:
-  /// **'移除 {account} 的本机登录凭据、教务缓存和统一认证会话？自定义课程和隐藏记录会保留。'**
+  /// **'从本机移除 {account} 的登录凭据、教务缓存和统一认证会话。自定义课程和隐藏记录会保留。'**
   String accountRemoveDescription(String account);
 
   /// No description provided for @accountLoginRequired.
   ///
   /// In zh, this message translates to:
-  /// **'请重新登录此账号'**
+  /// **'重新登录教务账号'**
   String get accountLoginRequired;
 
   /// No description provided for @accountSwitching.
@@ -662,7 +590,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusSwipeHint.
   ///
   /// In zh, this message translates to:
-  /// **'上下滑动切换消费码和入馆码'**
+  /// **'上滑查看入馆码'**
   String get campusSwipeHint;
 
   /// No description provided for @campusCode.
@@ -686,7 +614,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusLibraryCodeHint.
   ///
   /// In zh, this message translates to:
-  /// **'请将二维码或条形码对准图书馆闸机扫码处。'**
+  /// **'在图书馆闸机扫描二维码或条形码'**
   String get campusLibraryCodeHint;
 
   /// appName
@@ -758,7 +686,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadingFailed.
   ///
   /// In zh, this message translates to:
-  /// **'加载失败: {error}'**
+  /// **'加载失败，{error}'**
   String loadingFailed(String error);
 
   /// noData
@@ -809,6 +737,120 @@ abstract class AppLocalizations {
   /// **'获取验证码'**
   String get getCaptcha;
 
+  /// No description provided for @refreshCaptcha.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新验证码'**
+  String get refreshCaptcha;
+
+  /// No description provided for @accountSignInAndSwitch.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录并切换账号'**
+  String get accountSignInAndSwitch;
+
+  /// No description provided for @academicReconnectFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'仍无法连接教务系统，请稍后重试'**
+  String get academicReconnectFailed;
+
+  /// No description provided for @scheduleInstructor.
+  ///
+  /// In zh, this message translates to:
+  /// **'教师'**
+  String get scheduleInstructor;
+
+  /// No description provided for @scheduleLocation.
+  ///
+  /// In zh, this message translates to:
+  /// **'地点'**
+  String get scheduleLocation;
+
+  /// No description provided for @scheduleCredits.
+  ///
+  /// In zh, this message translates to:
+  /// **'学分'**
+  String get scheduleCredits;
+
+  /// No description provided for @scheduleExamTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'考试时间'**
+  String get scheduleExamTime;
+
+  /// No description provided for @scheduleNotes.
+  ///
+  /// In zh, this message translates to:
+  /// **'备注'**
+  String get scheduleNotes;
+
+  /// No description provided for @scheduleCourseType.
+  ///
+  /// In zh, this message translates to:
+  /// **'课程类型'**
+  String get scheduleCourseType;
+
+  /// No description provided for @scheduleAssessment.
+  ///
+  /// In zh, this message translates to:
+  /// **'考核方式'**
+  String get scheduleAssessment;
+
+  /// No description provided for @scheduleSyllabus.
+  ///
+  /// In zh, this message translates to:
+  /// **'教学大纲'**
+  String get scheduleSyllabus;
+
+  /// No description provided for @scheduleTeachingPlan.
+  ///
+  /// In zh, this message translates to:
+  /// **'授课计划'**
+  String get scheduleTeachingPlan;
+
+  /// No description provided for @accountAcademicLogout.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出教务账号'**
+  String get accountAcademicLogout;
+
+  /// No description provided for @webViewSsoFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法在网页中登录统一认证'**
+  String get webViewSsoFailed;
+
+  /// No description provided for @editorFormatJson.
+  ///
+  /// In zh, this message translates to:
+  /// **'格式化 JSON'**
+  String get editorFormatJson;
+
+  /// No description provided for @accountListFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取已保存的账号'**
+  String get accountListFailed;
+
+  /// No description provided for @connectionFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法连接服务器，请检查网络后重试'**
+  String get connectionFailed;
+
+  /// No description provided for @requestTimedOut.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求超时，请重试'**
+  String get requestTimedOut;
+
+  /// No description provided for @requestFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法完成请求，请稍后重试'**
+  String get requestFailed;
+
   /// login
   ///
   /// In zh, this message translates to:
@@ -824,7 +866,7 @@ abstract class AppLocalizations {
   /// No description provided for @captchaFetchFailed.
   ///
   /// In zh, this message translates to:
-  /// **'验证码加载失败，请点击获取验证码重试'**
+  /// **'验证码加载失败，请重新获取'**
   String get captchaFetchFailed;
 
   /// No description provided for @weekN.
@@ -842,13 +884,13 @@ abstract class AppLocalizations {
   /// noScheduleData
   ///
   /// In zh, this message translates to:
-  /// **'暂无课程数据'**
+  /// **'暂无课表'**
   String get noScheduleData;
 
   /// No description provided for @scheduleRefreshFailed.
   ///
   /// In zh, this message translates to:
-  /// **'课表刷新失败，当前显示本地课程'**
+  /// **'课表刷新失败，仍显示已保存的课程'**
   String get scheduleRefreshFailed;
 
   /// monday
@@ -926,7 +968,7 @@ abstract class AppLocalizations {
   /// themeSettingsSubtitle
   ///
   /// In zh, this message translates to:
-  /// **'界面风格、深浅色模式与自定义主题'**
+  /// **'深浅色模式、界面风格与主题'**
   String get themeSettingsSubtitle;
 
   /// settings
@@ -944,7 +986,7 @@ abstract class AppLocalizations {
   /// homeSettingsSubtitle
   ///
   /// In zh, this message translates to:
-  /// **'管理学期、课表显示与自定义课程'**
+  /// **'学期、课程管理与课表显示'**
   String get homeSettingsSubtitle;
 
   /// generalSettings
@@ -956,7 +998,7 @@ abstract class AppLocalizations {
   /// generalSettingsSubtitle
   ///
   /// In zh, this message translates to:
-  /// **'语言与网页增强'**
+  /// **'语言与网页排版'**
   String get generalSettingsSubtitle;
 
   /// advancedSettings
@@ -968,7 +1010,7 @@ abstract class AppLocalizations {
   /// advancedSettingsSubtitle
   ///
   /// In zh, this message translates to:
-  /// **'GitHub 下载代理配置'**
+  /// **'GitHub 下载代理'**
   String get advancedSettingsSubtitle;
 
   /// githubProxy
@@ -977,16 +1019,10 @@ abstract class AppLocalizations {
   /// **'GitHub 代理'**
   String get githubProxy;
 
-  /// githubProxyEnabled
-  ///
-  /// In zh, this message translates to:
-  /// **'启用 GitHub 代理'**
-  String get githubProxyEnabled;
-
   /// githubProxyDescription
   ///
   /// In zh, this message translates to:
-  /// **'更新包和 GitHub 资源下载会使用代理'**
+  /// **'用于下载应用更新和 GitHub 资源'**
   String get githubProxyDescription;
 
   /// githubProxyBaseUrl
@@ -1004,20 +1040,8 @@ abstract class AppLocalizations {
   /// webEnhancement
   ///
   /// In zh, this message translates to:
-  /// **'网页增强'**
+  /// **'优化网页排版'**
   String get webEnhancement;
-
-  /// siteInjection
-  ///
-  /// In zh, this message translates to:
-  /// **'注入网页样式'**
-  String get siteInjection;
-
-  /// siteInjectionDescription
-  ///
-  /// In zh, this message translates to:
-  /// **'优化内置网页的排版与阅读体验'**
-  String get siteInjectionDescription;
 
   /// about
   ///
@@ -1256,7 +1280,7 @@ abstract class AppLocalizations {
   /// No description provided for @interfaceStyleClassicDescription.
   ///
   /// In zh, this message translates to:
-  /// **'平铺展示，简洁紧凑'**
+  /// **'平铺显示各项'**
   String get interfaceStyleClassicDescription;
 
   /// No description provided for @interfaceStyleCards.
@@ -1268,7 +1292,7 @@ abstract class AppLocalizations {
   /// No description provided for @interfaceStyleCardsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'相关设置分组，行间保留间隙'**
+  /// **'同组各行间留有间隙'**
   String get interfaceStyleCardsDescription;
 
   /// No description provided for @interfaceStyleContinuousCards.
@@ -1280,7 +1304,7 @@ abstract class AppLocalizations {
   /// No description provided for @interfaceStyleContinuousCardsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'同组设置连成完整卡片，内部无分隔'**
+  /// **'同组各行连成一张卡片'**
   String get interfaceStyleContinuousCardsDescription;
 
   /// themeDynamic
@@ -1346,13 +1370,13 @@ abstract class AppLocalizations {
   /// noCalendarData
   ///
   /// In zh, this message translates to:
-  /// **'暂无校历数据'**
+  /// **'暂无校历'**
   String get noCalendarData;
 
   /// No description provided for @academicYearTerm.
   ///
   /// In zh, this message translates to:
-  /// **'{startYear}-{endYear} 学年  第{term}学期'**
+  /// **'{startYear}–{endYear} 学年 第{term}学期'**
   String academicYearTerm(String startYear, String endYear, String term);
 
   /// current
@@ -1364,25 +1388,19 @@ abstract class AppLocalizations {
   /// noScheduleEvents
   ///
   /// In zh, this message translates to:
-  /// **'暂无日程数据'**
+  /// **'本学期暂无日程'**
   String get noScheduleEvents;
-
-  /// appDescription
-  ///
-  /// In zh, this message translates to:
-  /// **'福州大学一站式校园助手 —— 课表、成绩、考试、校历，开箱即用。'**
-  String get appDescription;
 
   /// openSourceUrl
   ///
   /// In zh, this message translates to:
-  /// **'开源地址'**
+  /// **'在 GitHub 查看源码'**
   String get openSourceUrl;
 
   /// contributors
   ///
   /// In zh, this message translates to:
-  /// **'贡献名单'**
+  /// **'贡献者'**
   String get contributors;
 
   /// No description provided for @commitCount.
@@ -1496,31 +1514,31 @@ abstract class AppLocalizations {
   /// webView
   ///
   /// In zh, this message translates to:
-  /// **'网页浏览'**
+  /// **'网页'**
   String get webView;
 
   /// WebView overflow menu action to disable page injection
   ///
   /// In zh, this message translates to:
-  /// **'关闭 CSS 注入'**
+  /// **'关闭网页优化'**
   String get webViewDisableCssInjection;
 
   /// WebView overflow menu action to enable page injection
   ///
   /// In zh, this message translates to:
-  /// **'开启 CSS 注入'**
+  /// **'开启网页优化'**
   String get webViewEnableCssInjection;
 
   /// Confirmation before toggling WebView injection and reloading
   ///
   /// In zh, this message translates to:
-  /// **'切换 CSS 注入需要刷新当前网页，确定继续吗？'**
+  /// **'刷新后生效，未提交的内容可能丢失。'**
   String get webViewInjectionRefreshPrompt;
 
-  /// warning shown when SSL certificate verification is bypassed in WebView
+  /// Shown when the browser blocks an unverified site
   ///
   /// In zh, this message translates to:
-  /// **'SSL 证书验证已跳过，请注意网页安全'**
+  /// **'无法验证网站证书，已取消连接'**
   String get sslWarning;
 
   /// refresh
@@ -1550,7 +1568,7 @@ abstract class AppLocalizations {
   /// clearCookies
   ///
   /// In zh, this message translates to:
-  /// **'清除Cookie'**
+  /// **'清除所有网页 Cookie'**
   String get clearCookies;
 
   /// selectSemester
@@ -1577,12 +1595,6 @@ abstract class AppLocalizations {
   /// **'发现新版本'**
   String get newVersionAvailable;
 
-  /// releaseNotes
-  ///
-  /// In zh, this message translates to:
-  /// **'更新日志'**
-  String get releaseNotes;
-
   /// skipThisVersion
   ///
   /// In zh, this message translates to:
@@ -1592,13 +1604,13 @@ abstract class AppLocalizations {
   /// Button text for disabling automatic update prompts permanently
   ///
   /// In zh, this message translates to:
-  /// **'永久跳过'**
+  /// **'不再提醒更新'**
   String get skipUpdatesPermanently;
 
   /// downloadUpdate
   ///
   /// In zh, this message translates to:
-  /// **'前往下载'**
+  /// **'打开下载页'**
   String get downloadUpdate;
 
   /// Button text for downloading and installing an update in app
@@ -1610,13 +1622,13 @@ abstract class AppLocalizations {
   /// Shown when no compatible update package asset is found
   ///
   /// In zh, this message translates to:
-  /// **'未找到适配当前设备的安装包，已打开下载页面'**
+  /// **'没有适合此设备的安装包，正在打开下载页'**
   String get updateNoCompatiblePackage;
 
   /// Shown when Android install permission is required
   ///
   /// In zh, this message translates to:
-  /// **'请允许安装未知来源应用后，再点击下载并安装'**
+  /// **'允许安装未知来源应用后，重试“下载并安装”'**
   String get updateInstallPermissionRequired;
 
   /// Shown when update download fails
@@ -1628,25 +1640,25 @@ abstract class AppLocalizations {
   /// Shown when opening Android installer fails
   ///
   /// In zh, this message translates to:
-  /// **'打开安装器失败'**
+  /// **'无法打开安装程序'**
   String get updateInstallFailed;
 
   /// Shown while opening the Android package installer
   ///
   /// In zh, this message translates to:
-  /// **'打开安装器'**
+  /// **'正在打开安装程序'**
   String get updateOpeningInstaller;
 
   /// alreadyLatest
   ///
   /// In zh, this message translates to:
-  /// **'已是最新版本'**
+  /// **'未发现新版本'**
   String get alreadyLatest;
 
   /// updateCheckFailed
   ///
   /// In zh, this message translates to:
-  /// **'检查更新失败'**
+  /// **'检查更新失败，请稍后重试'**
   String get updateCheckFailed;
 
   /// showExamOnSchedule
@@ -1655,22 +1667,16 @@ abstract class AppLocalizations {
   /// **'在课表中显示考试'**
   String get showExamOnSchedule;
 
-  /// showExamOnScheduleDescription
-  ///
-  /// In zh, this message translates to:
-  /// **'把考试安排显示在对应日期的课程表里'**
-  String get showExamOnScheduleDescription;
-
   /// No description provided for @west2AdjustmentsEnabled.
   ///
   /// In zh, this message translates to:
-  /// **'从 west2 获取调课数据'**
+  /// **'西二在线调休安排'**
   String get west2AdjustmentsEnabled;
 
   /// No description provided for @west2AdjustmentsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'从西二在线补充全校调休安排，数据请以教务通知为准'**
+  /// **'补充全校调休安排，以教务通知为准'**
   String get west2AdjustmentsDescription;
 
   /// autoAdjustCourse
@@ -2084,7 +2090,7 @@ abstract class AppLocalizations {
   /// No description provided for @skipCourseSessionDescription.
   ///
   /// In zh, this message translates to:
-  /// **'仅隐藏本周这一次课，可在课表设置中恢复。'**
+  /// **'仅隐藏这次课，可在课表设置中恢复'**
   String get skipCourseSessionDescription;
 
   /// No description provided for @hiddenCourseSessions.
@@ -2096,19 +2102,19 @@ abstract class AppLocalizations {
   /// No description provided for @hiddenCourseSessionsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'恢复课表中已隐藏的单次课程'**
+  /// **'恢复当前账号隐藏的课次'**
   String get hiddenCourseSessionsDescription;
 
   /// No description provided for @noHiddenCourseSessions.
   ///
   /// In zh, this message translates to:
-  /// **'暂无不展示的课'**
+  /// **'暂无隐藏的课程'**
   String get noHiddenCourseSessions;
 
   /// No description provided for @restoreCourseSession.
   ///
   /// In zh, this message translates to:
-  /// **'恢复展示'**
+  /// **'恢复这次课'**
   String get restoreCourseSession;
 
   /// No description provided for @restoreAllCourseSessions.
@@ -2132,7 +2138,7 @@ abstract class AppLocalizations {
   /// No description provided for @ssoLoginDescription.
   ///
   /// In zh, this message translates to:
-  /// **'使用独立的统一认证账号登录校园服务，密码不在本机保存。'**
+  /// **'请使用学校统一认证账号，应用不会保存密码'**
   String get ssoLoginDescription;
 
   /// No description provided for @ssoSmsVerification.
@@ -2156,7 +2162,7 @@ abstract class AppLocalizations {
   /// No description provided for @ssoSmsRateLimited.
   ///
   /// In zh, this message translates to:
-  /// **'验证码发送频率过快，请在倒计时结束后重试'**
+  /// **'发送过于频繁，请在倒计时结束后重试'**
   String get ssoSmsRateLimited;
 
   /// No description provided for @ssoResendSms.
@@ -2204,13 +2210,13 @@ abstract class AppLocalizations {
   /// No description provided for @ssoLogoutDescription.
   ///
   /// In zh, this message translates to:
-  /// **'退出统一认证、一码通和学习中心，保留教务登录。'**
+  /// **'一码通和学习中心也会退出，教务账号仍保持登录。'**
   String get ssoLogoutDescription;
 
   /// No description provided for @ssoSessionExpired.
   ///
   /// In zh, this message translates to:
-  /// **'学习中心登录已过期，请重新登录后重试操作。'**
+  /// **'登录已过期，请重新登录后重试'**
   String get ssoSessionExpired;
 
   /// No description provided for @learningReserve.
@@ -2486,7 +2492,7 @@ abstract class AppLocalizations {
   /// No description provided for @courseReminderDescription.
   ///
   /// In zh, this message translates to:
-  /// **'每天提醒明天最早的课程，无课时提醒休息'**
+  /// **'提醒明天的第一节课，无课时也会通知'**
   String get courseReminderDescription;
 
   /// No description provided for @courseReminderUnknown.
@@ -2540,13 +2546,13 @@ abstract class AppLocalizations {
   /// No description provided for @reminderPermissionGranted.
   ///
   /// In zh, this message translates to:
-  /// **'已允许，点击管理系统权限'**
+  /// **'已允许'**
   String get reminderPermissionGranted;
 
   /// No description provided for @reminderPermissionDenied.
   ///
   /// In zh, this message translates to:
-  /// **'未允许，点击前往系统设置'**
+  /// **'未允许'**
   String get reminderPermissionDenied;
 
   /// No description provided for @reminderPermissionLoading.
@@ -2558,7 +2564,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderFailed.
   ///
   /// In zh, this message translates to:
-  /// **'提醒设置失败，请检查权限后重试。'**
+  /// **'无法设置提醒，请检查权限'**
   String get reminderFailed;
 
   /// No description provided for @permissionManagement.
@@ -2570,31 +2576,31 @@ abstract class AppLocalizations {
   /// No description provided for @permissionManagementSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'查看应用需要的权限和授权状态'**
+  /// **'查看权限用途和授权状态'**
   String get permissionManagementSubtitle;
 
   /// No description provided for @permissionManagementDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查看权限用途、授权状态并管理应用权限'**
+  /// **'在系统设置中查看权限详情'**
   String get permissionManagementDescription;
 
   /// No description provided for @appPermissionSettings.
   ///
   /// In zh, this message translates to:
-  /// **'应用系统设置'**
+  /// **'打开系统应用设置'**
   String get appPermissionSettings;
 
   /// No description provided for @permissionSettingsFailed.
   ///
   /// In zh, this message translates to:
-  /// **'无法打开系统权限设置，请重试。'**
+  /// **'无法打开系统设置'**
   String get permissionSettingsFailed;
 
   /// No description provided for @permissionLoadFailed.
   ///
   /// In zh, this message translates to:
-  /// **'无法读取应用权限，请重试。'**
+  /// **'无法读取权限状态'**
   String get permissionLoadFailed;
 
   /// No description provided for @permissionAllowed.
@@ -2630,31 +2636,31 @@ abstract class AppLocalizations {
   /// No description provided for @reminderNotificationStyle.
   ///
   /// In zh, this message translates to:
-  /// **'锁屏与通知样式'**
+  /// **'通知样式'**
   String get reminderNotificationStyle;
 
   /// No description provided for @reminderNotificationStyleDescription.
   ///
   /// In zh, this message translates to:
-  /// **'管理课程提醒的锁屏显示、声音与横幅'**
+  /// **'锁屏显示、声音与横幅'**
   String get reminderNotificationStyleDescription;
 
   /// No description provided for @permissionPurposeNotifications.
   ///
   /// In zh, this message translates to:
-  /// **'发送课程与定时任务通知'**
+  /// **'发送课程提醒和定时通知'**
   String get permissionPurposeNotifications;
 
   /// No description provided for @permissionPurposeLiveUpdates.
   ///
   /// In zh, this message translates to:
-  /// **'在状态栏和锁屏突出显示正在进行的课程'**
+  /// **'在状态栏和锁屏显示课程进度'**
   String get permissionPurposeLiveUpdates;
 
   /// No description provided for @permissionPurposeAlarms.
   ///
   /// In zh, this message translates to:
-  /// **'按设定时间执行后台任务'**
+  /// **'按时发送课程通知或更新课表'**
   String get permissionPurposeAlarms;
 
   /// No description provided for @permissionPurposeCamera.
@@ -2666,7 +2672,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionPurposeLocation.
   ///
   /// In zh, this message translates to:
-  /// **'向晚点名网页提供当前位置以校验签到范围'**
+  /// **'向晚点名网页提供位置，核验签到范围'**
   String get permissionPurposeLocation;
 
   /// No description provided for @permissionNameCoarseLocation.
@@ -2690,19 +2696,19 @@ abstract class AppLocalizations {
   /// No description provided for @permissionPurposeInternet.
   ///
   /// In zh, this message translates to:
-  /// **'联网获取课表、成绩和校园服务数据'**
+  /// **'获取课表、成绩和校园服务数据'**
   String get permissionPurposeInternet;
 
   /// No description provided for @permissionPurposeWake.
   ///
   /// In zh, this message translates to:
-  /// **'后台任务执行时保持设备唤醒'**
+  /// **'让设备在后台任务期间保持唤醒'**
   String get permissionPurposeWake;
 
   /// No description provided for @permissionPurposeBoot.
   ///
   /// In zh, this message translates to:
-  /// **'设备重启后恢复定时任务'**
+  /// **'重启后恢复提醒和自动更新'**
   String get permissionPurposeBoot;
 
   /// No description provided for @courseReminderSettings.
@@ -2710,12 +2716,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'早课提醒'**
   String get courseReminderSettings;
-
-  /// No description provided for @courseReminderSettingsSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'每天晚上提醒明天最早的课程'**
-  String get courseReminderSettingsSubtitle;
 
   /// No description provided for @permissionNameNotifications.
   ///
@@ -2774,7 +2774,7 @@ abstract class AppLocalizations {
   /// No description provided for @thirdPartyDescription.
   ///
   /// In zh, this message translates to:
-  /// **'管理西二在线调休补充与历年卷服务'**
+  /// **'西二在线的调休安排与历年卷'**
   String get thirdPartyDescription;
 
   /// No description provided for @thirdPartyDisabled.
@@ -2882,13 +2882,13 @@ abstract class AppLocalizations {
   /// No description provided for @customCoursesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'管理当前账号各学期的自定义课程'**
+  /// **'按学期管理当前账号的课程'**
   String get customCoursesDescription;
 
   /// No description provided for @customCoursesEmpty.
   ///
   /// In zh, this message translates to:
-  /// **'当前学期暂无自定义课程'**
+  /// **'本学期暂无自定义课程'**
   String get customCoursesEmpty;
 
   /// No description provided for @customCourseAdd.
@@ -2996,13 +2996,13 @@ abstract class AppLocalizations {
   /// No description provided for @customCourseTermHint.
   ///
   /// In zh, this message translates to:
-  /// **'六位学期编号，例如 202601'**
+  /// **'6 位学期编号，如 202601'**
   String get customCourseTermHint;
 
   /// No description provided for @customCourseTermInvalid.
   ///
   /// In zh, this message translates to:
-  /// **'请输入六位学期编号'**
+  /// **'输入 6 位学期编号'**
   String get customCourseTermInvalid;
 
   /// No description provided for @customCourseRangeInvalid.
@@ -3014,19 +3014,19 @@ abstract class AppLocalizations {
   /// No description provided for @customCourseLoginRequired.
   ///
   /// In zh, this message translates to:
-  /// **'请先登录教务账号后管理课程'**
+  /// **'登录教务账号后即可管理课程'**
   String get customCourseLoginRequired;
 
   /// No description provided for @webdavAutoSync.
   ///
   /// In zh, this message translates to:
-  /// **'每次打开自动同步'**
+  /// **'打开或返回应用时自动同步'**
   String get webdavAutoSync;
 
   /// No description provided for @webdavAutoSyncDescription.
   ///
   /// In zh, this message translates to:
-  /// **'在启动或返回应用时自动同步，两端都有改动时请手动选择'**
+  /// **'两端都有改动时，需手动选择上传或下载'**
   String get webdavAutoSyncDescription;
 
   /// No description provided for @webdavAutoSyncConflict.
@@ -3062,7 +3062,7 @@ abstract class AppLocalizations {
   /// No description provided for @webdavConnectionValid.
   ///
   /// In zh, this message translates to:
-  /// **'连接有效，目录可读写且测试文件已清理。'**
+  /// **'目录可读写，测试文件已删除'**
   String get webdavConnectionValid;
 
   /// No description provided for @webdavSync.
@@ -3074,25 +3074,25 @@ abstract class AppLocalizations {
   /// No description provided for @webdavDescription.
   ///
   /// In zh, this message translates to:
-  /// **'通过 WebDAV 同步设置及课程记录，不含登录信息与缓存'**
+  /// **'同步设置和课程记录，不含登录信息和缓存'**
   String get webdavDescription;
 
   /// No description provided for @webdavDirectory.
   ///
   /// In zh, this message translates to:
-  /// **'WebDAV 目录地址'**
+  /// **'同步目录地址'**
   String get webdavDirectory;
 
   /// No description provided for @webdavDirectoryHint.
   ///
   /// In zh, this message translates to:
-  /// **'填写同步目录地址，上传时会自动创建缺失的文件夹。'**
+  /// **'上传时自动创建缺失的目录'**
   String get webdavDirectoryHint;
 
   /// No description provided for @webdavUsername.
   ///
   /// In zh, this message translates to:
-  /// **'WebDAV 用户名'**
+  /// **'用户名'**
   String get webdavUsername;
 
   /// No description provided for @webdavSave.
@@ -3104,7 +3104,7 @@ abstract class AppLocalizations {
   /// No description provided for @webdavSaved.
   ///
   /// In zh, this message translates to:
-  /// **'WebDAV 配置已保存'**
+  /// **'连接成功，设置已保存'**
   String get webdavSaved;
 
   /// No description provided for @webdavUpload.
@@ -3122,7 +3122,7 @@ abstract class AppLocalizations {
   /// No description provided for @webdavUploaded.
   ///
   /// In zh, this message translates to:
-  /// **'同步数据已上传'**
+  /// **'备份已上传'**
   String get webdavUploaded;
 
   /// No description provided for @webdavDownloaded.
@@ -3134,19 +3134,19 @@ abstract class AppLocalizations {
   /// No description provided for @webdavCreateDescription.
   ///
   /// In zh, this message translates to:
-  /// **'将当前设置和课程记录上传到此目录？'**
+  /// **'将本机设置和所有账号的自定义课程、隐藏课次上传到此目录？'**
   String get webdavCreateDescription;
 
   /// No description provided for @webdavUploadDescription.
   ///
   /// In zh, this message translates to:
-  /// **'用当前设备的数据覆盖远端备份？'**
+  /// **'用本机设置和所有账号的课程记录覆盖以下远端备份？'**
   String get webdavUploadDescription;
 
   /// No description provided for @webdavDownloadDescription.
   ///
   /// In zh, this message translates to:
-  /// **'用备份覆盖本地设置和所有账号的自定义及隐藏课程记录，保留登录状态？'**
+  /// **'用此备份覆盖本机设置和所有账号的自定义课程、隐藏课次？登录状态会保留。'**
   String get webdavDownloadDescription;
 
   /// No description provided for @webdavRemoteUpdated.
@@ -3164,13 +3164,13 @@ abstract class AppLocalizations {
   /// No description provided for @webdavHiddenCourses.
   ///
   /// In zh, this message translates to:
-  /// **'隐藏课程记录数'**
+  /// **'已隐藏课次'**
   String get webdavHiddenCourses;
 
   /// No description provided for @webdavNotFound.
   ///
   /// In zh, this message translates to:
-  /// **'远端没有同步文件，请先上传'**
+  /// **'此目录暂无备份，请先上传'**
   String get webdavNotFound;
 
   /// No description provided for @webdavCancel.
@@ -3182,7 +3182,7 @@ abstract class AppLocalizations {
   /// No description provided for @webdavConfirm.
   ///
   /// In zh, this message translates to:
-  /// **'确认'**
+  /// **'覆盖远端备份'**
   String get webdavConfirm;
 
   /// No description provided for @cultivatePlan.
@@ -3362,13 +3362,13 @@ abstract class AppLocalizations {
   /// No description provided for @reminderXiaomiNotice.
   ///
   /// In zh, this message translates to:
-  /// **'系统限制提醒'**
+  /// **'小米系统可能拦截提醒'**
   String get reminderXiaomiNotice;
 
   /// No description provided for @reminderXiaomiDescription.
   ///
   /// In zh, this message translates to:
-  /// **'由于 MIUI / HyperOS 限制了应用在后台推送本地通知，该功能不可用，您可尝试在 root 后解锁此限制。'**
+  /// **'MIUI 和 HyperOS 可能限制后台通知，导致早课提醒无法送达'**
   String get reminderXiaomiDescription;
 
   /// No description provided for @gradesSummaryTitle.
@@ -4220,31 +4220,19 @@ abstract class AppLocalizations {
   /// No description provided for @nextCourseWidgetDescription.
   ///
   /// In zh, this message translates to:
-  /// **'在桌面查看下一节课或本周课表'**
+  /// **'查看下一节课或本周课表'**
   String get nextCourseWidgetDescription;
-
-  /// No description provided for @nextCourseWidgetAdd.
-  ///
-  /// In zh, this message translates to:
-  /// **'添加到桌面'**
-  String get nextCourseWidgetAdd;
-
-  /// No description provided for @nextCourseWidgetAddDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'将所选课程小组件添加到桌面'**
-  String get nextCourseWidgetAddDescription;
 
   /// No description provided for @nextCourseWidgetPinGuidance.
   ///
   /// In zh, this message translates to:
-  /// **'请在桌面的系统提示中确认添加；若未出现提示，可长按桌面，从小组件列表添加。'**
+  /// **'未出现确认提示时，长按桌面，从小组件列表添加'**
   String get nextCourseWidgetPinGuidance;
 
   /// No description provided for @nextCourseWidgetPinPermissionHint.
   ///
   /// In zh, this message translates to:
-  /// **'MIUI / HyperOS 若限制添加，可在应用信息中检查“桌面快捷方式”授权（若有）。'**
+  /// **'在 MIUI 或 HyperOS 上，可在应用信息中检查“桌面快捷方式”权限（若有）'**
   String get nextCourseWidgetPinPermissionHint;
 
   /// No description provided for @nextCourseWidgetPinSettings.
@@ -4256,19 +4244,19 @@ abstract class AppLocalizations {
   /// No description provided for @nextCourseWidgetPinRequested.
   ///
   /// In zh, this message translates to:
-  /// **'已提交桌面添加请求，请在系统确认中选择添加。若没有提示，请长按桌面，从小组件列表添加。'**
+  /// **'请在系统提示中确认添加'**
   String get nextCourseWidgetPinRequested;
 
   /// No description provided for @nextCourseWidgetPinFailed.
   ///
   /// In zh, this message translates to:
-  /// **'无法请求添加小组件，请重试或从桌面的小组件列表添加。'**
+  /// **'添加失败，请重试或从桌面的小组件列表添加'**
   String get nextCourseWidgetPinFailed;
 
   /// No description provided for @nextCourseWidgetPinUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'当前桌面不支持直接添加，请长按桌面，从小组件列表添加。'**
+  /// **'当前桌面不支持直接添加，请长按桌面，从小组件列表添加'**
   String get nextCourseWidgetPinUnavailable;
 
   /// No description provided for @nextCourseWidgetRefresh.
@@ -4292,7 +4280,7 @@ abstract class AppLocalizations {
   /// No description provided for @nextCourseWidgetFailed.
   ///
   /// In zh, this message translates to:
-  /// **'小组件更新失败，请重试。'**
+  /// **'小组件更新失败'**
   String get nextCourseWidgetFailed;
 
   /// No description provided for @nextCourseWidgetPrivacy.
@@ -4304,7 +4292,7 @@ abstract class AppLocalizations {
   /// No description provided for @nextCourseWidgetMissing.
   ///
   /// In zh, this message translates to:
-  /// **'请先刷新校历和当前学期课表。'**
+  /// **'请刷新校历和本学期课表'**
   String get nextCourseWidgetMissing;
 
   /// No description provided for @nextCourseWidgetUnsupported.
@@ -4358,7 +4346,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetAddVariant.
   ///
   /// In zh, this message translates to:
-  /// **'添加 {variant} 小组件'**
+  /// **'将 {variant} 小组件添加到桌面'**
   String widgetAddVariant(String variant);
 
   /// No description provided for @widgetSyncEnabled.
@@ -4376,7 +4364,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetSyncTime.
   ///
   /// In zh, this message translates to:
-  /// **'自动更新时间'**
+  /// **'更新时间'**
   String get widgetSyncTime;
 
   /// No description provided for @widgetSyncLastSuccess.
@@ -4388,7 +4376,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetSyncNever.
   ///
   /// In zh, this message translates to:
-  /// **'尚未成功联网更新'**
+  /// **'尚未成功更新'**
   String get widgetSyncNever;
 
   /// No description provided for @widgetSyncNext.
@@ -4400,7 +4388,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetSyncFailed.
   ///
   /// In zh, this message translates to:
-  /// **'联网更新失败，继续使用已有缓存，请重试。'**
+  /// **'更新失败，继续使用本地课表'**
   String get widgetSyncFailed;
 
   /// No description provided for @calendarSync.
@@ -4412,25 +4400,25 @@ abstract class AppLocalizations {
   /// No description provided for @calendarSyncDescription.
   ///
   /// In zh, this message translates to:
-  /// **'将课表写入系统日历'**
+  /// **'将课程同步到系统日历，可包含考试'**
   String get calendarSyncDescription;
 
   /// No description provided for @calendarSyncScope.
   ///
   /// In zh, this message translates to:
-  /// **'同步当前和临近学期的课程、自定义课程、调课及可选考试。隐藏的课次不会写入日历。'**
+  /// **'同步当前和临近学期的课程及自定义课程，跳过隐藏课次。可选择包含考试。'**
   String get calendarSyncScope;
 
   /// No description provided for @calendarSyncEnabled.
   ///
   /// In zh, this message translates to:
-  /// **'同步到系统日历'**
+  /// **'同步课表到系统日历'**
   String get calendarSyncEnabled;
 
   /// No description provided for @calendarSyncPausedHint.
   ///
   /// In zh, this message translates to:
-  /// **'关闭后，已同步的日程会保留。'**
+  /// **'已同步的日程仍保留在日历中'**
   String get calendarSyncPausedHint;
 
   /// No description provided for @calendarSyncPermission.
@@ -4442,7 +4430,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarSyncPermissionRequired.
   ///
   /// In zh, this message translates to:
-  /// **'请先授予日历读写权限。'**
+  /// **'请允许读取和写入日历'**
   String get calendarSyncPermissionRequired;
 
   /// No description provided for @calendarSyncTime.
@@ -4472,7 +4460,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarSyncFailed.
   ///
   /// In zh, this message translates to:
-  /// **'同步未完成，请检查网络和日历权限后重试。'**
+  /// **'日历同步失败，请检查网络和日历权限'**
   String get calendarSyncFailed;
 
   /// No description provided for @calendarSyncResult.
@@ -4496,13 +4484,13 @@ abstract class AppLocalizations {
   /// No description provided for @calendarSyncReadPurpose.
   ///
   /// In zh, this message translates to:
-  /// **'比对已同步的课程日程'**
+  /// **'核对已同步的课程和考试'**
   String get calendarSyncReadPurpose;
 
   /// No description provided for @calendarSyncWritePurpose.
   ///
   /// In zh, this message translates to:
-  /// **'新增、更新和删除专属日历中的课程与考试'**
+  /// **'在专属日历中添加、更新和删除课程与考试'**
   String get calendarSyncWritePurpose;
 
   /// No description provided for @calendarSyncClear.
@@ -4514,19 +4502,19 @@ abstract class AppLocalizations {
   /// No description provided for @calendarSyncClearHint.
   ///
   /// In zh, this message translates to:
-  /// **'删除本机所有账号由福大助手创建的课程和考试，并关闭日历同步。手动添加的独立日程和其他日历不受影响。'**
+  /// **'将关闭日历同步，并删除福大助手为本机所有账号创建的课程和考试日程。手动添加的独立日程和其他日历会保留。'**
   String get calendarSyncClearHint;
 
   /// No description provided for @calendarSyncCleared.
   ///
   /// In zh, this message translates to:
-  /// **'已删除本应用日程并关闭日历同步。'**
+  /// **'已删除日程并关闭日历同步'**
   String get calendarSyncCleared;
 
   /// No description provided for @calendarSyncClearFailed.
   ///
   /// In zh, this message translates to:
-  /// **'日程清理未完成，请检查日历权限后重试。'**
+  /// **'日程未全部删除，请检查日历权限后重试'**
   String get calendarSyncClearFailed;
 
   /// No description provided for @calendarSyncStartHint.
@@ -4556,7 +4544,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarSyncSaved.
   ///
   /// In zh, this message translates to:
-  /// **'设置已保存，下次同步时应用。'**
+  /// **'已保存，下次同步时生效'**
   String get calendarSyncSaved;
 
   /// No description provided for @calendarSyncSaving.
@@ -4568,31 +4556,31 @@ abstract class AppLocalizations {
   /// No description provided for @calendarSyncSaveFailed.
   ///
   /// In zh, this message translates to:
-  /// **'设置未能保存，请重试。'**
+  /// **'无法保存设置，请重试'**
   String get calendarSyncSaveFailed;
 
   /// No description provided for @calendarSyncLoadFailed.
   ///
   /// In zh, this message translates to:
-  /// **'暂时无法读取同步状态，请重试。'**
+  /// **'无法读取同步状态'**
   String get calendarSyncLoadFailed;
 
   /// No description provided for @calendarSyncScheduleFailed.
   ///
   /// In zh, this message translates to:
-  /// **'自动同步尚未安排，请重试。'**
+  /// **'无法安排自动更新，请检查精确闹钟权限'**
   String get calendarSyncScheduleFailed;
 
   /// No description provided for @calendarSyncOccurrences.
   ///
   /// In zh, this message translates to:
-  /// **'覆盖 {count} 次课程与考试'**
+  /// **'课程和考试共 {count} 次'**
   String calendarSyncOccurrences(int count);
 
   /// No description provided for @calendarSyncNoChanges.
   ///
   /// In zh, this message translates to:
-  /// **'本次没有变更'**
+  /// **'本次无变更'**
   String get calendarSyncNoChanges;
 
   /// No description provided for @calendarSyncSharedTime.
@@ -4658,7 +4646,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarSyncCalendarPurpose.
   ///
   /// In zh, this message translates to:
-  /// **'用于读写本应用创建的日程'**
+  /// **'读写福大助手创建的日程'**
   String get calendarSyncCalendarPurpose;
 
   /// No description provided for @calendarSyncAlarmPurpose.
@@ -4676,19 +4664,19 @@ abstract class AppLocalizations {
   /// No description provided for @calendarSyncRecurrenceHint.
   ///
   /// In zh, this message translates to:
-  /// **'常规课程使用系统重复日程。调课、停课和隐藏只调整对应课次，重复同步不会重复添加。'**
+  /// **'课程会生成重复日程。调课和停课只影响对应课次，再次同步不会重复添加。'**
   String get calendarSyncRecurrenceHint;
 
   /// No description provided for @calendarSyncPauseHelp.
   ///
   /// In zh, this message translates to:
-  /// **'关闭同步或退出账号会停止更新，已经写入的日程保留。可以在本页底部删除本应用创建的全部日程。'**
+  /// **'关闭同步或退出账号后，已有日程会保留。可在本页底部删除。'**
   String get calendarSyncPauseHelp;
 
   /// No description provided for @calendarSyncClearSummary.
   ///
   /// In zh, this message translates to:
-  /// **'删除所有账号的已同步日程，并关闭同步'**
+  /// **'涉及本机所有账号，同时关闭日历同步'**
   String get calendarSyncClearSummary;
 
   /// No description provided for @calendarSyncClearConfirm.
@@ -4706,25 +4694,25 @@ abstract class AppLocalizations {
   /// No description provided for @calendarExport.
   ///
   /// In zh, this message translates to:
-  /// **'导出到日历'**
+  /// **'导出日历文件'**
   String get calendarExport;
 
   /// No description provided for @calendarExportDescription.
   ///
   /// In zh, this message translates to:
-  /// **'将缓存课程与考试导出为日历文件'**
+  /// **'将本地课表和考试导出为 .ics 文件'**
   String get calendarExportDescription;
 
   /// No description provided for @calendarExportSnapshot.
   ///
   /// In zh, this message translates to:
-  /// **'使用北京时间，包含自定义课程、调课和隐藏记录的处理结果；课表变化后需重新导出。'**
+  /// **'日程采用北京时间，包含自定义课程和调课，不含隐藏课次。课表变更后需重新导出。'**
   String get calendarExportSnapshot;
 
   /// No description provided for @calendarExportMissingData.
   ///
   /// In zh, this message translates to:
-  /// **'请先在首页刷新校历和课表。'**
+  /// **'先在首页刷新校历和课表'**
   String get calendarExportMissingData;
 
   /// No description provided for @calendarExportIncludeExams.
@@ -4760,13 +4748,13 @@ abstract class AppLocalizations {
   /// No description provided for @calendarExportSkippedExams.
   ///
   /// In zh, this message translates to:
-  /// **'{count} 条考试安排无法解析，已跳过。'**
+  /// **'已跳过 {count} 条无法识别的考试安排'**
   String calendarExportSkippedExams(int count);
 
   /// No description provided for @calendarExportSave.
   ///
   /// In zh, this message translates to:
-  /// **'导出日历文件'**
+  /// **'导出文件'**
   String get calendarExportSave;
 
   /// No description provided for @calendarExportBusy.
@@ -4934,7 +4922,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeDeleteMessage.
   ///
   /// In zh, this message translates to:
-  /// **'删除后将移除此主题；当前正在使用时恢复默认色卡。'**
+  /// **'如果正在使用此主题，删除后将恢复默认配色。'**
   String get themeDeleteMessage;
 
   /// No description provided for @themeUntitled.
@@ -4946,19 +4934,19 @@ abstract class AppLocalizations {
   /// No description provided for @themeEmpty.
   ///
   /// In zh, this message translates to:
-  /// **'创建自己的配色，或导入他人分享的主题。'**
+  /// **'暂无自定义主题'**
   String get themeEmpty;
 
   /// No description provided for @themeImportHelp.
   ///
   /// In zh, this message translates to:
-  /// **'导入包含背景图片的主题包或主题 JSON 文件'**
+  /// **'支持 .fzutheme、.zip 和 .json 文件'**
   String get themeImportHelp;
 
   /// No description provided for @themeImported.
   ///
   /// In zh, this message translates to:
-  /// **'主题已导入，点击即可应用。'**
+  /// **'主题已导入，选择后即可应用'**
   String get themeImported;
 
   /// No description provided for @themeExported.
@@ -4970,7 +4958,7 @@ abstract class AppLocalizations {
   /// No description provided for @themePackageHelp.
   ///
   /// In zh, this message translates to:
-  /// **'主题包包含亮暗配色、样式和背景图片'**
+  /// **'包含浅色和深色配色、样式及背景图'**
   String get themePackageHelp;
 
   /// No description provided for @themeEdit.
@@ -4978,12 +4966,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'编辑主题'**
   String get themeEdit;
-
-  /// No description provided for @themeBasicInfo.
-  ///
-  /// In zh, this message translates to:
-  /// **'基础信息'**
-  String get themeBasicInfo;
 
   /// No description provided for @themeName.
   ///
@@ -5015,22 +4997,16 @@ abstract class AppLocalizations {
   /// **'手机壁纸取色'**
   String get themeSourceSystem;
 
-  /// No description provided for @themeSourceSystemHelp.
-  ///
-  /// In zh, this message translates to:
-  /// **'使用系统提供的动态配色'**
-  String get themeSourceSystemHelp;
-
   /// No description provided for @themeSourceSystemUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'当前系统不支持动态配色'**
+  /// **'此设备不支持动态配色'**
   String get themeSourceSystemUnavailable;
 
   /// No description provided for @themeSourceImage.
   ///
   /// In zh, this message translates to:
-  /// **'App 壁纸取色'**
+  /// **'应用壁纸取色'**
   String get themeSourceImage;
 
   /// No description provided for @themeSourceSeed.
@@ -5048,13 +5024,13 @@ abstract class AppLocalizations {
   /// No description provided for @themeReplacePalette.
   ///
   /// In zh, this message translates to:
-  /// **'重新生成配色？'**
+  /// **'替换配色'**
   String get themeReplacePalette;
 
   /// No description provided for @themeReplacePaletteMessage.
   ///
   /// In zh, this message translates to:
-  /// **'将替换{appearance}的主题配色，保留背景与课表样式'**
+  /// **'替换{appearance}模式的配色？背景和课表样式会保留。'**
   String themeReplacePaletteMessage(String appearance);
 
   /// No description provided for @themeBackground.
@@ -5096,13 +5072,13 @@ abstract class AppLocalizations {
   /// No description provided for @themeCourseStyle.
   ///
   /// In zh, this message translates to:
-  /// **'课表与卡片'**
+  /// **'课程卡片'**
   String get themeCourseStyle;
 
   /// No description provided for @themeCoursePalette.
   ///
   /// In zh, this message translates to:
-  /// **'课程卡片色卡'**
+  /// **'课程色卡'**
   String get themeCoursePalette;
 
   /// No description provided for @themeCoursePaletteCustom.
@@ -5126,7 +5102,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeCoursePaletteFromWallpaper.
   ///
   /// In zh, this message translates to:
-  /// **'从壁纸生成'**
+  /// **'从应用壁纸取色'**
   String get themeCoursePaletteFromWallpaper;
 
   /// No description provided for @themeCoursePaletteRemove.
@@ -5186,19 +5162,19 @@ abstract class AppLocalizations {
   /// No description provided for @themeColorHex.
   ///
   /// In zh, this message translates to:
-  /// **'颜色值'**
+  /// **'十六进制颜色'**
   String get themeColorHex;
 
   /// No description provided for @themeColorHexHelp.
   ///
   /// In zh, this message translates to:
-  /// **'支持 #RRGGBB 或 #AARRGGBB'**
+  /// **'#RRGGBB 或 #AARRGGBB'**
   String get themeColorHexHelp;
 
   /// No description provided for @themePreview.
   ///
   /// In zh, this message translates to:
-  /// **'预览'**
+  /// **'课表主题预览'**
   String get themePreview;
 
   /// No description provided for @themeSaveApply.
@@ -5210,14 +5186,8 @@ abstract class AppLocalizations {
   /// No description provided for @themeUnsavedTitle.
   ///
   /// In zh, this message translates to:
-  /// **'放弃修改？'**
+  /// **'放弃未保存的主题修改？'**
   String get themeUnsavedTitle;
-
-  /// No description provided for @themeUnsavedMessage.
-  ///
-  /// In zh, this message translates to:
-  /// **'未保存的主题修改将丢失。'**
-  String get themeUnsavedMessage;
 
   /// No description provided for @themeDiscard.
   ///
@@ -5240,13 +5210,13 @@ abstract class AppLocalizations {
   /// No description provided for @themeNameRequired.
   ///
   /// In zh, this message translates to:
-  /// **'请输入 1 至 80 个字符的主题名称'**
+  /// **'主题名称需为 1 至 80 个字符'**
   String get themeNameRequired;
 
   /// No description provided for @themeColorInvalid.
   ///
   /// In zh, this message translates to:
-  /// **'请输入有效的十六进制颜色'**
+  /// **'输入 6 位或 8 位十六进制数'**
   String get themeColorInvalid;
 
   /// No description provided for @themeImageHelp.
@@ -5390,7 +5360,7 @@ abstract class AppLocalizations {
   /// No description provided for @courseLiveUpdatesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'上课时显示课程进度，课间提醒同一时段的下节课'**
+  /// **'上课时显示进度，课间显示下一节课'**
   String get courseLiveUpdatesDescription;
 
   /// No description provided for @courseLiveUpdatesEnabled.
@@ -5402,13 +5372,13 @@ abstract class AppLocalizations {
   /// No description provided for @courseLiveUpdatesRule.
   ///
   /// In zh, this message translates to:
-  /// **'上午、下午或晚上的最后一门课结束后，直接发送结束通知'**
+  /// **'上午、下午和晚上的最后一节课结束时会收到通知'**
   String get courseLiveUpdatesRule;
 
   /// No description provided for @courseLiveUpdatesFailed.
   ///
   /// In zh, this message translates to:
-  /// **'无法更新课程实况通知'**
+  /// **'无法更新课程实况'**
   String get courseLiveUpdatesFailed;
 
   /// No description provided for @courseLiveInProgress.

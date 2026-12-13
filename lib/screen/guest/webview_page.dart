@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart' hide Cookie;
 import 'package:fzu_assistant/l10n/app_localizations.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/constants/site_injections.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
@@ -154,7 +155,7 @@ class WebViewPage extends HookWidget {
                   sameSite: HTTPCookieSameSitePolicy.NONE,
                 );
                 if (!saved) {
-                  throw StateError('无法设置统一认证登录状态，请重试');
+                  throw StateError(l10n.webViewSsoFailed);
                 }
                 final browserCookies = await manager.getCookies(
                   url: WebUri(SsoService.loginUrl),
@@ -164,7 +165,7 @@ class WebViewPage extends HookWidget {
                       cookie.name == 'SOURCEID_TGC' &&
                       cookie.value == ssoCookie,
                 )) {
-                  throw StateError('无法设置统一认证登录状态，请重试');
+                  throw StateError(l10n.webViewSsoFailed);
                 }
                 if (!current()) {
                   await manager.deleteCookie(
@@ -207,7 +208,7 @@ class WebViewPage extends HookWidget {
         } on SsoLoginRequired {
           if (current()) needsLogin.value = true;
         } catch (failure) {
-          if (current()) error.value = failure.toString();
+          if (current()) error.value = userErrorMessage(failure, l10n);
         }
       }
 
@@ -271,27 +272,20 @@ class WebViewPage extends HookWidget {
       body = Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.ssoLoginDescription),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () async {
-                  final beforeLogin = sso.sessionRevision.value;
-                  final signedIn = await context.pushNamed(
-                    AppRoutes.campusServicesLogin,
-                  );
-                  if (context.mounted &&
-                      signedIn == true &&
-                      beforeLogin == sso.sessionRevision.value) {
-                    retry.value++;
-                  }
-                },
-                icon: const Icon(Icons.login),
-                label: Text(l10n.ssoLogin),
-              ),
-            ],
+          child: FilledButton.icon(
+            onPressed: () async {
+              final beforeLogin = sso.sessionRevision.value;
+              final signedIn = await context.pushNamed(
+                AppRoutes.campusServicesLogin,
+              );
+              if (context.mounted &&
+                  signedIn == true &&
+                  beforeLogin == sso.sessionRevision.value) {
+                retry.value++;
+              }
+            },
+            icon: const Icon(Icons.login),
+            label: Text(l10n.ssoLogin),
           ),
         ),
       );
@@ -302,7 +296,10 @@ class WebViewPage extends HookWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l10n.loadingFailed(error.value!)),
+              Semantics(
+                liveRegion: true,
+                child: Text(error.value!, textAlign: TextAlign.center),
+              ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => retry.value++,

@@ -244,20 +244,28 @@ void main() {
       await tester.tap(find.byIcon(Icons.settings));
       await tester.pumpAndSettle();
       expect(find.text(_course.name), findsNothing);
-      await tester.scrollUntilVisible(find.text('不展示课程管理'), 250);
-      await tester.tap(find.text('不展示课程管理'));
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(HomeSettingsPage)),
+      )!;
+      await tester.scrollUntilVisible(
+        find.text(l10n.hiddenCourseManagement),
+        250,
+      );
+      await tester.tap(find.text(l10n.hiddenCourseManagement));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byTooltip('恢复展示'));
+      await tester.ensureVisible(find.byTooltip(l10n.restoreCourseSession));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('恢复展示'));
+      await tester.tap(find.byTooltip(l10n.restoreCourseSession));
       await tester.pumpAndSettle();
       expect(settings.hiddenCourseSessions.value, isEmpty);
-      expect(find.text('暂无不展示的课'), findsOneWidget);
+      expect(find.text(l10n.noHiddenCourseSessions), findsOneWidget);
+      expect(find.text(l10n.restoreAllCourseSessions), findsNothing);
       settings.hideCourseSession(_hidden());
       settings.hideCourseSession(_hidden(week: 4));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('全部恢复'));
-      await tester.tap(find.text('全部恢复'));
+      await tester.tap(
+        find.widgetWithText(TextButton, l10n.restoreAllCourseSessions),
+      );
       await tester.pumpAndSettle();
       expect(settings.hiddenCourseSessions.value, isEmpty);
       await tester.tap(find.byType(BackButton));

@@ -27,6 +27,8 @@ class AppSettings {
   final systemColorRevision = ValueNotifier<int>(0);
   Future<void>? _themesLoading;
   bool _disposed = false;
+  bool _applyingStoredValues = false;
+  final _localEdits = <String, int>{};
   int _themeSelectionRevision = 0;
   int _themeLibraryRevision = 0;
 
@@ -118,10 +120,10 @@ class AppSettings {
       }
     }
     _persist(
+      SpKeys.activeCustomTheme,
       activeCustomTheme,
-      (value) => value == null
-          ? sp.remove(SpKeys.activeCustomTheme)
-          : sp.setString(SpKeys.activeCustomTheme, value.id),
+      (key, value) =>
+          value == null ? sp.remove(key) : sp.setString(key, value.id),
     );
 
     final savedMode = sp.getString(SpKeys.themeMode) ?? 'system';
@@ -131,8 +133,9 @@ class AppSettings {
       sp.getString(SpKeys.interfaceStyle),
     );
     _persist(
+      SpKeys.interfaceStyle,
       interfaceStyle,
-      (value) => sp.setString(SpKeys.interfaceStyle, value.name),
+      (key, value) => sp.setString(key, value.name),
     );
 
     final savedLocale = sp.getString(SpKeys.localeKey) ?? 'system';
@@ -160,16 +163,14 @@ class AppSettings {
               : FeatureAccess.tip);
     papersAccess.value = FeatureAccess.parse(sp.getString(SpKeys.papersAccess));
     _persist(
+      SpKeys.west2AdjustmentsAccess,
       west2AdjustmentsAccess,
-      (value) => WidgetPreferenceBridge.write(
-        sp,
-        SpKeys.west2AdjustmentsAccess,
-        value.name,
-      ),
+      (key, value) => WidgetPreferenceBridge.write(sp, key, value.name),
     );
     _persist(
+      SpKeys.papersAccess,
       papersAccess,
-      (value) => sp.setString(SpKeys.papersAccess, value.name),
+      (key, value) => sp.setString(key, value.name),
     );
 
     // GitHub 代理
@@ -206,8 +207,9 @@ class AppSettings {
       SpKeys.localeKey: localeKey,
     }.entries) {
       _persist(
+        entry.key,
         entry.value,
-        (value) => WidgetPreferenceBridge.write(sp, entry.key, value),
+        (key, value) => WidgetPreferenceBridge.write(sp, key, value),
       );
     }
     for (final entry in {
@@ -219,40 +221,34 @@ class AppSettings {
       SpKeys.githubProxyEnabled: githubProxyEnabled,
     }.entries) {
       _persist(
+        entry.key,
         entry.value,
-        (value) => WidgetPreferenceBridge.write(sp, entry.key, value),
+        (key, value) => WidgetPreferenceBridge.write(sp, key, value),
       );
     }
+    _persist(SpKeys.courseReminderMinutes, courseReminderMinutes, sp.setInt);
     _persist(
-      courseReminderMinutes,
-      (value) => sp.setInt(SpKeys.courseReminderMinutes, value),
-    );
-    _persist(
+      SpKeys.termsList,
       termsKey,
-      (value) => sp.setString(
-        _academicCache?.terms ?? SpKeys.termsList,
-        jsonEncode(value),
-      ),
+      (key, value) =>
+          sp.setString(_academicCache?.terms ?? key, jsonEncode(value)),
     );
-    _persist(selectedSemesterKey, (value) async {
-      final key = _academicCache?.semester;
-      // WebDAV 继续使用当前账号的选择，不把本机账号列表写入备份。
-      final saved = sp.setString(SpKeys.selectedSemester, value);
-      if (key != null) await sp.setString(key, value);
-      return saved;
-    });
     _persist(
+      SpKeys.selectedSemester,
+      selectedSemesterKey,
+      (key, value) => sp.setString(_academicCache?.semester ?? key, value),
+    );
+    _persist(
+      SpKeys.githubProxyBaseUrl,
       githubProxyBaseUrl,
-      (value) => sp.setString(
-        SpKeys.githubProxyBaseUrl,
-        GitHubProxy.normalizeBaseUrl(value),
-      ),
+      (key, value) => sp.setString(key, GitHubProxy.normalizeBaseUrl(value)),
     );
     _persist(
+      SpKeys.hiddenCourseSessions,
       hiddenCourseSessions,
-      (value) => WidgetPreferenceBridge.write(
+      (key, value) => WidgetPreferenceBridge.write(
         sp,
-        SpKeys.hiddenCourseSessions,
+        key,
         jsonEncode(value.map((s) => s.toJson()).toList()),
       ),
     );
@@ -277,16 +273,42 @@ class AppSettings {
     final cache = _academicCache = account == null
         ? null
         : AccountCache(account);
-    termsKey.value = cache == null ? [] : _readTerms(sp, cache.terms);
-    final selected = cache == null ? null : sp.get(cache.semester);
-    selectedSemesterKey.value = selected is String ? selected : '';
+    applyStoredValues(() {
+      termsKey.value = cache == null ? [] : _readTerms(sp, cache.terms);
+      final selected = cache == null ? null : sp.get(cache.semester);
+      selectedSemesterKey.value = selected is String ? selected : '';
+    });
   }
 
-  static void _persist<T>(
+  /// Notify consumers of values already read or committed without writing them
+  /// again from listeners outside the original storage transaction.
+  void applyStoredValues(void Function() update) {
+    final previous = _applyingStoredValues;
+    _applyingStoredValues = true;
+    try {
+      update();
+    } finally {
+      _applyingStoredValues = previous;
+    }
+  }
+
+  /// A user edit can match a pending import's value or still be waiting on the
+  /// native preferences bridge. Comparing stored values alone misses both.
+  bool Function(String key) captureLocalEdits() {
+    final before = Map.of(_localEdits);
+    return (key) => _localEdits[key] != before[key];
+  }
+
+  void _persist<T>(
+    String key,
     ValueNotifier<T> notifier,
-    Future<bool> Function(T) write,
+    Future<bool> Function(String, T) write,
   ) {
-    notifier.addListener(() => unawaited(write(notifier.value)));
+    notifier.addListener(() {
+      if (_applyingStoredValues) return;
+      _localEdits[key] = (_localEdits[key] ?? 0) + 1;
+      unawaited(write(key, notifier.value));
+    });
   }
 
   Future<void> setCourseLiveUpdatesEnabled(bool enabled) async {

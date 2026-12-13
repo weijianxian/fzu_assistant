@@ -195,10 +195,11 @@ void main() {
           .toList();
       expect(codes.single.isBytes, isTrue);
       expect(codes.single.data, [49, 50, 51, 0, 128, 255]);
+      expect(find.widgetWithText(AppBar, '消费码'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(PageView),
-          matching: find.text('上下滑动切换消费码和入馆码'),
+          matching: find.text('上滑查看入馆码'),
         ),
         findsOneWidget,
       );
@@ -208,7 +209,8 @@ void main() {
           .widgetList<BarcodeWidget>(find.byType(BarcodeWidget))
           .toList();
       expect(codes, hasLength(2));
-      expect(find.text('上下滑动切换消费码和入馆码'), findsNothing);
+      expect(find.widgetWithText(AppBar, '入馆码'), findsOneWidget);
+      expect(find.text('上滑查看入馆码'), findsNothing);
       expect(codes.every((c) => ascii.decode(c.data) == '123456789'), isTrue);
       expect(service.payments, 1);
       tester.view.physicalSize = const Size(360, 800);

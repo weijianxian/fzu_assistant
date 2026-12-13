@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/service/app_themes.dart';
@@ -54,7 +55,7 @@ class ThemeSection extends HookWidget {
     void report(Object error) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error.toString())));
+          .showSnackBar(SnackBar(content: Text(userErrorMessage(error, l10n))));
     }
 
     Future<void> action(Future<void> Function() operation) async {
@@ -178,7 +179,7 @@ class ThemeSection extends HookWidget {
                         asset.file.parent.uri,
                         mode: LaunchMode.externalApplication,
                       )) {
-                        report(l10n.papersOpenFailed);
+                        report(l10n.downloadActionFailed);
                       }
                     } catch (error) {
                       report(error);
@@ -230,16 +231,15 @@ class ThemeSection extends HookWidget {
     }
 
     return AppScaffold(
-      appBar: AppBar(title: Text(l10n.appearance)),
+      appBar: AppBar(title: Text(l10n.themeSettings)),
       body: AppListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           SettingsSection.list(
-            title: l10n.settingsDisplaySection,
             children: [
               SettingsChoiceTile<String>(
                 leading: const Icon(Icons.brightness_6_outlined),
-                title: l10n.appearance,
+                title: l10n.settingsDisplaySection,
                 value: mode,
                 choices: [
                   SettingsChoice(value: 'system', label: l10n.followSystem),

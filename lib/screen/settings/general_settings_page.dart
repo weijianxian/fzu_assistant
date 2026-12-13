@@ -18,7 +18,6 @@ class GeneralSettingsPage extends HookWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           SettingsSection.list(
-            title: l10n.settingsGeneralSection,
             children: [
               ValueListenableBuilder(
                 valueListenable: settings.localeKey,
@@ -43,8 +42,7 @@ class GeneralSettingsPage extends HookWidget {
               SettingSwitchTile(
                 secondary: const Icon(Icons.web_outlined),
                 notifier: settings.siteInjectionEnabled,
-                title: Text(l10n.siteInjection),
-                subtitle: Text(l10n.siteInjectionDescription),
+                title: Text(l10n.webEnhancement),
               ),
             ],
           ),

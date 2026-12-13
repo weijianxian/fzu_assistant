@@ -72,7 +72,9 @@ class LoginPage extends HookWidget {
       appBar: adding
           ? AppBar(
               title: Text(
-                initialAccount == null ? l10n.accountAdd : l10n.login,
+                initialAccount == null
+                    ? l10n.accountAdd
+                    : l10n.accountLoginRequired,
               ),
             )
           : null,

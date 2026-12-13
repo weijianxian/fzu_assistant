@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/hooks/use_async_data.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/constants/breakpoints.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/service/account_service.dart';
@@ -25,7 +26,8 @@ class AccountManagementPage extends HookWidget {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(l10n.logout),
+          scrollable: true,
+          title: Text(academic ? l10n.accountAcademicLogout : l10n.ssoLogout),
           content: Text(
             academic
                 ? l10n.accountAcademicLogoutDescription
@@ -38,7 +40,7 @@ class AccountManagementPage extends HookWidget {
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.learningConfirm),
+              child: Text(l10n.logout),
             ),
           ],
         ),
@@ -61,7 +63,7 @@ class AccountManagementPage extends HookWidget {
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(e.toString())));
+              .showSnackBar(SnackBar(content: Text(userErrorMessage(e, l10n))));
           await status.refresh();
         }
       } finally {
@@ -73,6 +75,7 @@ class AccountManagementPage extends HookWidget {
       required IconData icon,
       required String title,
       required String? detail,
+      required String logoutLabel,
       required VoidCallback onLogout,
     }) => LayoutBuilder(
       builder: (context, constraints) {
@@ -86,7 +89,7 @@ class AccountManagementPage extends HookWidget {
           subtitle: Text(detail ?? l10n.accountSignedOut),
           trailing: constraints.maxWidth < kAccountTextActionMinWidth * scale
               ? IconButton(
-                  tooltip: '${l10n.logout} · $title',
+                  tooltip: logoutLabel,
                   color: colors.error,
                   onPressed: enabled ? onLogout : null,
                   icon: const Icon(Icons.logout),
@@ -94,7 +97,7 @@ class AccountManagementPage extends HookWidget {
               : TextButton(
                   style: TextButton.styleFrom(foregroundColor: colors.error),
                   onPressed: enabled ? onLogout : null,
-                  child: Text(l10n.logout),
+                  child: Text(l10n.logout, semanticsLabel: logoutLabel),
                 ),
         );
       },
@@ -127,6 +130,7 @@ class AccountManagementPage extends HookWidget {
                           icon: Icons.school_outlined,
                           title: l10n.accountAcademic,
                           detail: status.data?.academicAccount,
+                          logoutLabel: l10n.accountAcademicLogout,
                           onLogout: () => logout(true),
                         ),
                         sessionTile(
@@ -135,6 +139,7 @@ class AccountManagementPage extends HookWidget {
                           detail: status.data?.ssoSignedIn == true
                               ? l10n.accountSsoDescription
                               : null,
+                          logoutLabel: l10n.ssoLogout,
                           onLogout: () => logout(false),
                         ),
                       ],

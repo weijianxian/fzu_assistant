@@ -875,11 +875,8 @@ void main() {
       final basicInfo = find.byKey(const ValueKey('theme-basic-info-section'));
       await _reveal(tester, find.byKey(_name));
       expect(
-        find.descendant(
-          of: basicInfo,
-          matching: find.text(l10n.themeBasicInfo),
-        ),
-        findsOneWidget,
+        tester.widget<TextField>(find.byKey(_name)).decoration!.labelText,
+        l10n.themeName,
       );
       expect(
         find.descendant(of: basicInfo, matching: find.byKey(_name)),

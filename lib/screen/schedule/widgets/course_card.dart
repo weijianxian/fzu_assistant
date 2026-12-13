@@ -10,6 +10,7 @@ class CourseCard extends StatelessWidget {
   final String location;
   final String? displayName;
   final VoidCallback? onTap;
+  final GestureTapUpCallback? onTapUp;
   final bool isHorizontal;
 
   const CourseCard({
@@ -18,6 +19,7 @@ class CourseCard extends StatelessWidget {
     required this.location,
     this.displayName,
     this.onTap,
+    this.onTapUp,
     this.isHorizontal = false,
   });
 
@@ -82,6 +84,7 @@ class CourseCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
+      onTapUp: onTapUp,
       child: Container(
         clipBehavior: Clip.hardEdge,
         padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
@@ -161,6 +164,7 @@ class CourseCard extends StatelessWidget {
       ),
       child: InkWell(
         onTap: onTap,
+        onTapUp: onTapUp,
         hoverColor: accent.withValues(alpha: accent.a * 0.08),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,

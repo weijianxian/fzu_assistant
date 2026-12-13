@@ -1,13 +1,17 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/model/custom_course.dart';
+import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/service/custom_course_store.dart';
+import 'package:fzu_assistant/service/settings/app_settings.dart';
 import 'package:fzu_assistant/service/webdav_sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -63,14 +67,18 @@ class _ObservedRestoreService extends WebDavSyncService {
   Future<void> restore(
     WebDavSnapshot snapshot, {
     WebDavSnapshot? expectedLocal,
+    AppSettings? settings,
     void Function(WebDavSnapshot)? apply,
     bool Function()? canApply,
+    WebDavConfig? syncedWith,
   }) {
     final operation = super.restore(
       snapshot,
       expectedLocal: expectedLocal,
+      settings: settings,
       apply: apply,
       canApply: canApply,
+      syncedWith: syncedWith,
     );
     restoreQueued.complete();
     return operation;
@@ -142,6 +150,19 @@ void main() {
     },
   );
 
+  test('enabled persisted whitespace directory stays offline and releases the lock', () async {
+    SharedPreferences.setMockInitialValues({
+      'webdav_directory': ' \t\n ',
+      'webdav_username': 'student',
+      'webdav_auto_sync': true,
+    });
+    expect(await service.loadAutoSyncEnabled(), isTrue);
+    expect(await sync(), WebDavAutoSyncResult.skipped);
+    expect(await sync(), WebDavAutoSyncResult.skipped);
+    expect(adapter.requests, isEmpty);
+    expect(applied, isEmpty);
+  });
+
   test(
     'an empty remote is created with If-None-Match and remembered',
     () async {
@@ -208,6 +229,88 @@ void main() {
     expect(adapter.uploads, isEmpty);
     expect(await sync(), WebDavAutoSyncResult.unchanged);
   });
+
+  for (final version in [1, 2]) {
+    test(
+      'v$version semester stays local across accounts and repeated sync',
+      () async {
+        await enable();
+        final settings = AppSettings();
+        addTearDown(settings.dispose);
+        await settings.load();
+        await settings.bindAcademicAccount('student-a');
+        settings.selectedSemesterKey.value = '202601';
+        await settings.bindAcademicAccount('student-b');
+        settings.selectedSemesterKey.value = '202502';
+        final exported = await service.exportSnapshot();
+        expect(exported.values[SpKeys.selectedSemester], isEmpty);
+        await settings.bindAcademicAccount('student-a');
+        await service.restore(exported, settings: settings);
+        expect(settings.selectedSemesterKey.value, '202601');
+        expect(
+          preferences.getString(AccountCache('student-a').semester),
+          '202601',
+        );
+
+        // Backups from older clients contain an unscoped semester.
+        adapter.remote = WebDavSnapshot.fromJson({
+          'format': WebDavSyncService.format,
+          if (version == 1) 'version': 1 else 'schemaVersion': 2,
+          'createdAt': '2026-11-03T00:00:00Z',
+          'values': {
+            ...exported.values,
+            SpKeys.selectedSemester: '202502',
+            SpKeys.themeMode: 'dark',
+          },
+        });
+        await service.rememberSynced(config, exported);
+        expect(
+          await service.autoSync(settings: settings),
+          WebDavAutoSyncResult.downloaded,
+        );
+        expect(settings.themeModeKey.value, 'dark');
+        expect(settings.selectedSemesterKey.value, '202601');
+        expect(await sync(), WebDavAutoSyncResult.unchanged);
+        await settings.bindAcademicAccount('student-b');
+        expect(settings.selectedSemesterKey.value, '202502');
+        await settings.bindAcademicAccount('student-a');
+        expect(settings.selectedSemesterKey.value, '202601');
+        settings.selectedSemesterKey.value = '202602';
+        expect(await sync(), WebDavAutoSyncResult.unchanged);
+        expect(adapter.uploads, isEmpty);
+        expect(adapter.remote!.values[SpKeys.selectedSemester], '202502');
+      },
+    );
+  }
+
+  test(
+    'legacy baseline with a semester still detects a remote-only change',
+    () async {
+      await enable();
+      await preferences.setString(SpKeys.selectedSemester, '202502');
+      final local = await service.exportSnapshot();
+      expect(local.values[SpKeys.selectedSemester], isEmpty);
+      await service.rememberSynced(config, local);
+      final baseline =
+          jsonDecode(preferences.getString('webdav_sync_baseline')!) as Map;
+      final oldContent = SplayTreeMap<String, Object>.of({
+        ...local.values,
+        SpKeys.selectedSemester: '202502',
+        SpKeys.hiddenCourseSessions: [],
+        CustomCourseStore.storageKey: [],
+      });
+      baseline['content'] = sha256
+          .convert(utf8.encode(jsonEncode(oldContent)))
+          .toString();
+      await preferences.setString('webdav_sync_baseline', jsonEncode(baseline));
+      adapter.remote = _snapshot(mode: 'dark');
+      expect(await sync(), WebDavAutoSyncResult.downloaded);
+      expect(preferences.getString(SpKeys.themeMode), 'dark');
+      expect(preferences.getString(SpKeys.selectedSemester), '202502');
+      expect(await sync(), WebDavAutoSyncResult.unchanged);
+      expect(adapter.uploads, isEmpty);
+    },
+  );
 
   test(
     'changes on both sides preserve both versions for manual choice',

@@ -38,24 +38,24 @@ class HiddenCoursesPage extends HookWidget {
     ];
 
     return AppScaffold(
-      appBar: AppBar(title: Text(l10n.hiddenCourseManagement)),
+      appBar: AppBar(
+        title: Text(l10n.hiddenCourseManagement),
+        actions: [
+          if (hidden.isNotEmpty)
+            TextButton(
+              onPressed: () {
+                if (account != null &&
+                    account == ApiClient.instance.studentId) {
+                  settings.restoreAllCourseSessions(account);
+                }
+              },
+              child: Text(l10n.restoreAllCourseSessions),
+            ),
+        ],
+      ),
       body: AppListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          AppInfoCard(
-            title: Text(l10n.hiddenCourseSessionsDescription),
-            trailing: hidden.isEmpty
-                ? null
-                : TextButton(
-                    onPressed: () {
-                      if (account != null &&
-                          account == ApiClient.instance.studentId) {
-                        settings.restoreAllCourseSessions(account);
-                      }
-                    },
-                    child: Text(l10n.restoreAllCourseSessions),
-                  ),
-          ),
           AppSection.list(
             children: [
               if (hidden.isEmpty)

@@ -106,10 +106,10 @@ void main() {
     expect(find.byIcon(Icons.code_off_outlined), findsNothing);
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('关闭 CSS 注入'));
+    await tester.tap(find.text('关闭网页优化'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.text('切换 CSS 注入需要刷新当前网页，确定继续吗？'), findsOneWidget);
+    expect(find.text('刷新后生效，未提交的内容可能丢失。'), findsOneWidget);
     expect(reloads(), 0);
     await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
@@ -117,8 +117,8 @@ void main() {
 
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    expect(find.text('关闭 CSS 注入'), findsOneWidget);
-    await tester.tap(find.text('关闭 CSS 注入'));
+    expect(find.text('关闭网页优化'), findsOneWidget);
+    await tester.tap(find.text('关闭网页优化'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, '刷新'));
     await tester.pumpAndSettle();
@@ -132,7 +132,7 @@ void main() {
 
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('开启 CSS 注入'));
+    await tester.tap(find.text('开启网页优化'));
     await tester.pumpAndSettle();
     expect(reloads(), 1);
     await tester.tap(find.widgetWithText(FilledButton, '刷新'));
@@ -274,7 +274,7 @@ void main() {
       platform.cookies.acceptCookie = false;
       await tester.pumpWidget(app(CampusService.attendance));
       await tester.pumpAndSettle();
-      expect(find.textContaining('无法设置统一认证登录状态'), findsOneWidget);
+      expect(find.text('无法在网页中登录统一认证'), findsOneWidget);
       expect(loginPrompt, findsNothing);
       expect(find.byType(InAppWebView), findsNothing);
       platform.cookies.acceptCookie = true;
@@ -287,7 +287,7 @@ void main() {
       platform.cookies.retainCookie = false;
       await tester.pumpWidget(app(CampusService.attendance));
       await tester.pumpAndSettle();
-      expect(find.textContaining('无法设置统一认证登录状态'), findsOneWidget);
+      expect(find.text('无法在网页中登录统一认证'), findsOneWidget);
       expect(loginPrompt, findsNothing);
       expect(find.byType(InAppWebView), findsNothing);
       platform.cookies.retainCookie = true;

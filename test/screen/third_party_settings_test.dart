@@ -37,6 +37,8 @@ void main() {
         await tester.pumpAndSettle();
         final page = find.byType(ThirdPartySettingsPage);
         final l10n = AppLocalizations.of(tester.element(page))!;
+        expect(find.text(l10n.thirdPartyDescription), findsNothing);
+        expect(find.text(l10n.west2AdjustmentsDescription), findsOneWidget);
         final choices = find.byType(SegmentedButton<FeatureAccess>);
         expect(choices, findsAtLeastNWidgets(1));
         final first = choices.first;

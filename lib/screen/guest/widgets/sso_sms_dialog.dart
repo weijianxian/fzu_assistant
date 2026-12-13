@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/service/api/sso_service.dart';
 
@@ -88,7 +89,9 @@ class SsoSmsDialog extends HookWidget {
         sendError.value = l10n.ssoSmsRateLimited;
         startCooldown();
       } catch (error) {
-        if (context.mounted) sendError.value = _maskPhone(error.toString());
+        if (context.mounted) {
+          sendError.value = _maskPhone(userErrorMessage(error, l10n));
+        }
       } finally {
         if (context.mounted) sending.value = false;
       }

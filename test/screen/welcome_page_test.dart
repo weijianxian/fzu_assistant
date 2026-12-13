@@ -140,24 +140,28 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(WelcomePage)),
+      )!;
       expect(reminder.requests, isEmpty);
       await tester.tap(find.byKey(const Key('welcome-continue')));
       await tester.pumpAndSettle();
-      expect(find.text('选一个你喜欢的配色吧'), findsOneWidget);
+      expect(find.text(l10n.welcomeThemeTitle), findsOneWidget);
       await tester.tap(find.byKey(const Key('welcome-theme-blue')));
       await tester.pumpAndSettle();
       expect(settings.themeKey.value, 'blue');
       await tester.tap(find.byKey(const Key('welcome-continue')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('显示非本周课程'));
+      await tester.tap(find.text(l10n.showNonCurrentWeekCourses));
       expect(settings.showNonCurrentWeekCourses.value, isTrue);
       await tester.tap(find.byKey(const Key('welcome-continue')));
       await tester.pumpAndSettle();
       expect(reminder.requests, isEmpty);
-      expect(find.text('平台功能'), findsOneWidget);
+      expect(find.text(l10n.settingsPlatformSection), findsOneWidget);
+      expect(find.text(l10n.welcomePlatformTitle), findsNothing);
       expect(find.text('通知权限'), findsNothing);
-      await tester.ensureVisible(find.text('早课提醒'));
-      await tester.tap(find.text('早课提醒'));
+      await tester.ensureVisible(find.text(l10n.courseReminderSettings));
+      await tester.tap(find.text(l10n.courseReminderSettings));
       await tester.pumpAndSettle();
       expect(find.text(AppRoutes.courseReminderSettings), findsOneWidget);
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
@@ -165,7 +169,7 @@ void main() {
       settings.courseReminderEnabled.value = true;
       await tester.tap(find.byKey(const Key('welcome-continue')));
       await tester.pumpAndSettle();
-      expect(find.text('请先允许通知和精确闹钟，再开启提醒。'), findsOneWidget);
+      expect(find.text(l10n.reminderPermissionsRequired), findsOneWidget);
       expect(
         (await SharedPreferences.getInstance()).getBool(
           SpKeys.welcomeCompleted,
@@ -215,13 +219,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('welcome-continue')));
     await tester.pumpAndSettle();
-    expect(find.text('Pick a color you like'), findsOneWidget);
-    expect(find.text('Choose platform features'), findsNothing);
+    expect(find.text('Customize appearance'), findsOneWidget);
     await tester.tap(find.byKey(const Key('welcome-continue')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('welcome-continue')));
     await tester.pumpAndSettle();
     expect(find.byType(LoginForm), findsOneWidget);
+    expect(find.text('Background activity and notifications'), findsNothing);
     expect(find.text('Sign in to academic services'), findsOneWidget);
     expect(
       (await SharedPreferences.getInstance()).getBool(SpKeys.welcomeCompleted),
@@ -268,7 +272,7 @@ void main() {
     await tester.tap(find.byKey(const Key('welcome-continue')));
     await tester.pumpAndSettle();
     expect(
-      find.text('Could not finish this action. Please try again'),
+      find.text('Couldn’t save your settings. Try again.'),
       findsOneWidget,
     );
     expect(find.text('destination'), findsNothing);
@@ -316,7 +320,7 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: WelcomePage(
-              destination: AppRoutes.login,
+              destination: AppRoutes.home,
               background: background,
             ),
           ),
@@ -330,18 +334,28 @@ void main() {
       await tester.tap(find.byKey(const Key('welcome-continue')));
       await tester.pumpAndSettle();
       expect(tray.ready, isFalse);
-      expect(find.text('关闭窗口时退出应用'), findsOneWidget);
-      await tester.tap(find.text('关闭窗口后继续运行'));
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(WelcomePage)),
+      )!;
+      expect(find.text(l10n.welcomePlatformTitle), findsOneWidget);
+      expect(find.text(l10n.windowsBackgroundDisabled), findsOneWidget);
+      await tester.tap(find.text(l10n.windowsBackgroundCloseToTray));
       await tester.pumpAndSettle();
       expect(background.enabled, isTrue);
       expect(background.trayReady, isTrue);
-      expect(find.text('托盘已就绪，关闭窗口后继续运行'), findsOneWidget);
+      expect(find.text(l10n.windowsBackgroundReady), findsOneWidget);
       expect(
         (await SharedPreferences.getInstance()).getBool(
           SpKeys.windowsCloseToTray,
         ),
         isTrue,
       );
+      await tester.tap(find.byKey(const Key('welcome-continue')));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.welcomeSignedInDescription), findsOneWidget);
+      expect(find.text(l10n.welcomeFinish), findsOneWidget);
+      expect(find.text(l10n.welcomeLoginTitle), findsNothing);
+      expect(find.byType(LoginForm), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
       debugDefaultTargetPlatformOverride = null;
     },
