@@ -676,6 +676,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noNoticeData => '暂无通知数据';
 
   @override
+  String get noticeOpenOriginal => '查看原文';
+
+  @override
+  String get noticeReadAtSource => '请打开原文查看完整内容';
+
+  @override
+  String get noticeLinkFailed => '无法打开链接';
+
+  @override
   String pageN(int page) {
     return '第 $page 页';
   }
@@ -949,7 +958,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get academicShortcuts => '教务快捷入口';
 
   @override
-  String get academicShortcutsSubtitle => '选课、教务申请与嘉锡讲坛';
+  String get academicShortcutsSubtitle => '选课、教务申请、学生证与毕业设计';
+
+  @override
+  String get openOriginalAcademicPage => '打开原网站';
+
+  @override
+  String get academicPageUnavailable => '暂时无法解析此页，请打开原网站查看';
+
+  @override
+  String get academicPageActionsHint => '此页的办理操作请在原网站完成';
+
+  @override
+  String get academicPageNoContent => '未找到可展示的内容，请打开原网站查看';
 
   @override
   String get courseSelection => '选课';
@@ -962,6 +983,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get minorSelection => '辅修选课';
+
+  @override
+  String get specialSupplementarySelection => '特殊补选';
 
   @override
   String get academicApplications => '教务申请';

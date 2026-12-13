@@ -595,6 +595,9 @@
     "description": "officeNoticeSubtitle"
   },
   "noNoticeData": "No notices",
+  "noticeOpenOriginal": "View original",
+  "noticeReadAtSource": "Open the original notice to read the full content",
+  "noticeLinkFailed": "Could not open link",
   "@noNoticeData": {
     "description": "noNoticeData"
   },
@@ -877,11 +880,16 @@
   "showNonCurrentWeekCoursesDescription": "Show faded courses from other weeks in free timetable slots",
   "nonCurrentWeekMark": "[Other week]",
   "academicShortcuts": "Academic shortcuts",
-  "academicShortcutsSubtitle": "Course selection, applications and Jiaxi lectures",
+  "academicShortcutsSubtitle": "Course selection, applications, student cards and graduation projects",
+  "openOriginalAcademicPage": "Open original website",
+  "academicPageUnavailable": "This page could not be parsed. Open the original website to view it.",
+  "academicPageActionsHint": "Complete actions on the original website.",
+  "academicPageNoContent": "No readable content was found. Open the original website to view it.",
   "courseSelection": "Course selection",
   "campusElectiveSelection": "University electives",
   "retakeSelection": "Retake courses",
   "minorSelection": "Minor courses",
+  "specialSupplementarySelection": "Special supplementary enrollment",
   "academicApplications": "Academic applications",
   "majorTransferApplication": "Change major",
   "examDeferralApplication": "Defer an exam",

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/constants/injections/academic_portal.dart';
 import 'package:fzu_assistant/constants/injections/job_fair_details.dart';
+import 'package:fzu_assistant/constants/injections/public_notice_lists.dart';
+import 'package:fzu_assistant/constants/injections/public_notices.dart';
 import 'package:fzu_assistant/constants/site_injections.dart';
 
 void main() {
@@ -23,7 +25,7 @@ void main() {
     expect(selection.map((rule) => rule.css), contains(kAcademicPortalCss));
     expect(
       selection.map((rule) => rule.css),
-      contains(kAcademicPortalSelectionCss),
+      contains(kAcademicPortalFormsCss),
     );
 
     for (final path in [
@@ -54,6 +56,36 @@ void main() {
       expect(matches(url), isEmpty, reason: url);
     }
   });
+
+  test(
+    'scoped form and listing rules are reachable in the WebView registry',
+    () {
+      const portal = 'https://jwcjwxt2.fzu.edu.cn:81';
+      final application = matches(
+        '$portal/student/glsq/hksq/hkapplication.aspx',
+      );
+      expect(
+        application.map((rule) => rule.css),
+        contains(kAcademicPortalFormsCss),
+      );
+      expect(
+        application.map((rule) => rule.js),
+        contains(kAcademicPortalFormsJs),
+      );
+      expect(
+        matches('$portal/kkgl/kbcx/kbcx_kjs.aspx').single.css,
+        kAcademicPortalEmptyRoomCss,
+      );
+      for (final path in ['/jxtz.htm', '/jxtz/1.htm', '/bszn.htm']) {
+        final rules = matches('https://jwch.fzu.edu.cn$path');
+        expect(rules.single.css, kPublicNoticeListCss);
+      }
+      expect(
+        matches('https://jwch.fzu.edu.cn/info/1036/14858.htm').single.css,
+        kPublicNoticeCss,
+      );
+    },
+  );
 
   test('recruiting details receive a phone patch only on official pages', () {
     for (final path in ['zphdetail', 'xjhdetail']) {

@@ -8,12 +8,40 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/classroom_usage.dart';
+import 'package:fzu_assistant/model/empty_room.dart';
 import 'package:fzu_assistant/screen/toolbox/empty_room/classroom_usage_page.dart';
+import 'package:fzu_assistant/screen/toolbox/empty_room/empty_room_page.dart';
 import 'package:fzu_assistant/screen/toolbox/paper/paper_library_page.dart';
 import 'package:fzu_assistant/service/api/classroom_usage_service.dart';
+import 'package:fzu_assistant/service/api/academic_service.dart';
 import 'package:fzu_assistant/service/app_themes.dart';
 import 'package:fzu_assistant/service/paper_library_service.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
+
+class _EmptyRooms extends AcademicService {
+  final queries = <(String, String, String)>[];
+  Completer<List<EmptyRoom>>? pending;
+  bool failOptions = true;
+
+  @override
+  Future<List<String>> getEmptyRoomCampuses() async {
+    if (failOptions) throw const FormatException('invalid campuses');
+    return ['铜盘校区', '旗山校区'];
+  }
+
+  @override
+  Future<List<EmptyRoom>> getEmptyRooms(
+    String date,
+    String startPeriod,
+    String endPeriod,
+    String campus, {
+    bool Function()? isCurrent,
+  }) async {
+    queries.add((startPeriod, endPeriod, campus));
+    if (pending != null) return pending!.future;
+    return [EmptyRoom(name: '${campus}101')];
+  }
+}
 
 class _Classrooms extends ClassroomUsageService {
   bool fail = false;
@@ -228,6 +256,56 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+  testWidgets('空教室改条件清空结果与时间，忽略在途旧查询，重试校区只加载选项', (tester) async {
+    final settings = AppSettings();
+    addTearDown(settings.dispose);
+    final api = _EmptyRooms();
+    await tester.pumpWidget(app(EmptyRoomPage(service: api), settings, 1));
+    await tester.pumpAndSettle();
+    api.failOptions = false;
+    await tester.tap(find.byTooltip('重试'));
+    await tester.pumpAndSettle();
+    final query = find.widgetWithText(FilledButton, '查询');
+    expect(api.queries, isEmpty);
+    await tester.tap(query);
+    await tester.pumpAndSettle();
+    expect(find.text('铜盘校区101'), findsOneWidget);
+    expect(find.textContaining('数据更新于'), findsOneWidget);
+
+    final fields = find.byType(DropdownButtonFormField<String>);
+    await tester.tap(fields.last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('旗山校区').last);
+    await tester.pumpAndSettle();
+    expect(find.text('铜盘校区101'), findsNothing);
+    expect(find.textContaining('数据更新于'), findsNothing);
+    expect(api.queries, hasLength(1));
+
+    final pending = api.pending = Completer<List<EmptyRoom>>();
+    await tester.tap(query);
+    await tester.pump();
+    tester.widget<DropdownButtonFormField<String>>(fields.at(1)).onChanged!(
+      '3',
+    );
+    await tester.pump();
+    tester.widget<DropdownButtonFormField<String>>(fields.first).onChanged!(
+      '6',
+    );
+    await tester.pumpAndSettle();
+    api.pending = null;
+    await tester.tap(query);
+    await tester.pumpAndSettle();
+    pending.complete([EmptyRoom(name: '旧结果')]);
+    await tester.pumpAndSettle();
+    expect(api.queries, [
+      ('1', '11', '铜盘校区'),
+      ('1', '11', '旗山校区'),
+      ('6', '6', '旗山校区'),
+    ]);
+    expect(find.text('旗山校区101'), findsOneWidget);
+    expect(find.text('旧结果'), findsNothing);
+  });
+
   testWidgets('教室查询失败可重试', (tester) async {
     final settings = AppSettings();
     addTearDown(settings.dispose);

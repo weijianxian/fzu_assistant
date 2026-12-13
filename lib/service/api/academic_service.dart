@@ -1136,10 +1136,20 @@ class AcademicService {
     String date,
     String startPeriod,
     String endPeriod,
-    String campus,
-  ) async {
-    final id = ApiClient.instance.userId;
-    if (id == null) throw Exception('未登录');
+    String campus, {
+    bool Function()? isCurrent,
+  }) async {
+    final session = ApiClient.instance.captureSession();
+    if (session.identifier == null) throw Exception('未登录');
+    final start = int.tryParse(startPeriod), end = int.tryParse(endPeriod);
+    if (start == null || end == null || start < 1 || end > 11 || start > end) {
+      throw ArgumentError('无效的查询节次');
+    }
+
+    bool active() {
+      session.check();
+      return isCurrent?.call() ?? true;
+    }
 
     final getDoc = await _fetch(_emptyRoomUrl);
     final baseFields = <String, String>{
@@ -1175,6 +1185,7 @@ class AcademicService {
         : <String>[''];
     final names = <String>{};
     for (final building in buildings) {
+      if (!active()) return [];
       final fields = {
         ...baseFields,
         if (building.isNotEmpty) 'ctl00\$jxldpl': building,
@@ -1186,6 +1197,7 @@ class AcademicService {
           .where((e) => e.isNotEmpty)
           .toSet();
       for (final roomType in roomTypes) {
+        if (!active()) return [];
         final roomDoc = await _post(_emptyRoomUrl, {
           ...state(typeDoc),
           ...fields,
@@ -1197,6 +1209,7 @@ class AcademicService {
         }
       }
     }
+    session.check();
     return names.map((name) => EmptyRoom(name: name)).toList();
   }
 
@@ -1209,25 +1222,24 @@ class AcademicService {
     // 用户视角：pageNum 1=最新，pageNum N=最旧
     // pageNum 1 直接爬取首页（最新），pageNum > 1 用反向公式
 
-    if (pageNum == 1) {
+    if (pageNum < 1) throw RangeError.value(pageNum, 'pageNum');
+    if (pageNum == 1 || _cachedNoticeTotalPages == null) {
       final doc = await HtmlHelper.fetchHtml(_noticeUrl);
-
-      // 首次加载时获取总页数
-      _cachedNoticeTotalPages ??= _parseTotalPages(doc);
-      return (_parseNoticeList(doc), _cachedNoticeTotalPages!);
+      final list = _parseNoticeList(doc, Uri.parse(_noticeUrl));
+      final total = _parseTotalPages(doc);
+      _cachedNoticeTotalPages = total;
+      if (pageNum == 1) return (list, total);
     }
 
-    _cachedNoticeTotalPages ??= await _fetchNoticeTotalPages();
     final totalPages = _cachedNoticeTotalPages!;
 
     final websitePage = totalPages - pageNum + 1;
     if (websitePage < 1) return (<NoticeInfo>[], totalPages);
 
-    final doc = await HtmlHelper.fetchHtml(
-      'https://jwch.fzu.edu.cn/jxtz/$websitePage.htm',
-    );
+    final page = Uri.parse(_noticeUrl).resolve('jxtz/$websitePage.htm');
+    final doc = await HtmlHelper.fetchHtml(page.toString());
 
-    return (_parseNoticeList(doc), totalPages);
+    return (_parseNoticeList(doc, page), totalPages);
   }
 
   /// 从页面中解析总页数（用户视角，含 jxtz.htm 这一页）
@@ -1248,45 +1260,14 @@ class AcademicService {
     return maxWebsitePage > 0 ? maxWebsitePage : 1;
   }
 
-  Future<int> _fetchNoticeTotalPages() async {
-    for (final tryPage in [2, 3, 1]) {
-      final url = 'https://jwch.fzu.edu.cn/jxtz/$tryPage.htm';
-      try {
-        final doc = await HtmlHelper.fetchHtml(url);
-
-        int maxWebsitePage = 0;
-        // 策略1: p_pages 链接文字
-        final pagesSpans = doc.querySelectorAll(
-          '.p_pages, span.p_pages, div.p_pages',
-        );
-        for (final span in pagesSpans) {
-          for (final link in span.querySelectorAll('a')) {
-            final n = int.tryParse(link.text.trim());
-            if (n != null && n > maxWebsitePage) maxWebsitePage = n;
-          }
-        }
-        // 策略2: href 中的 jxtz/{n}.htm
-        if (maxWebsitePage == 0) {
-          for (final a in doc.querySelectorAll('a[href]')) {
-            final href = a.attributes['href'] ?? '';
-            final m = RegExp(r'jxtz/(\d+)\.htm').firstMatch(href);
-            if (m != null) {
-              final n = int.tryParse(m.group(1)!);
-              if (n != null && n > maxWebsitePage) maxWebsitePage = n;
-            }
-          }
-        }
-        if (maxWebsitePage > 0) return maxWebsitePage;
-      } catch (_) {}
-    }
-    return 2;
-  }
-
-  List<NoticeInfo> _parseNoticeList(Document doc) {
+  List<NoticeInfo> _parseNoticeList(Document doc, Uri page) {
     final container = doc.querySelector('div.box-gl.clearfix');
-    if (container == null) return [];
+    if (container == null && doc.querySelector('.p_pages') == null) {
+      throw const FormatException('未找到教务通知列表');
+    }
 
-    final items = container.querySelectorAll('ul.list-gl li');
+    final items =
+        container?.querySelectorAll('ul.list-gl li') ?? const <Element>[];
     final notices = <NoticeInfo>[];
 
     for (final item in items) {
@@ -1311,47 +1292,17 @@ class AcademicService {
         }
       }
 
-      final (convertedUrl, wbTreeId, wbNewsId) = _convertNoticeUrl(rawHref);
-
-      notices.add(
-        NoticeInfo(
-          title: title,
-          url: convertedUrl,
-          date: date,
-          department: department,
-          wbTreeId: wbTreeId,
-          wbNewsId: wbNewsId,
-        ),
+      final notice = NoticeInfo.fromListLink(
+        page: page,
+        href: rawHref,
+        title: title.isEmpty ? linkEl.text.trim() : title,
+        date: date,
+        department: department,
       );
+      if (notice != null) notices.add(notice);
     }
 
     return notices;
-  }
-
-  static (String, String, String) _convertNoticeUrl(String raw) {
-    var cleaned = raw.replaceAll('../', '');
-    if (!cleaned.startsWith('http')) {
-      cleaned = 'https://jwch.fzu.edu.cn/$cleaned';
-    }
-
-    // info/TREE/NEWS.htm 格式
-    final match = RegExp(r'info/(\d+)/(\d+)\.htm').firstMatch(cleaned);
-    if (match != null) {
-      final treeId = match.group(1)!;
-      final newsId = match.group(2)!;
-      final url =
-          'https://jwch.fzu.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=$treeId&wbnewsid=$newsId';
-      return (url, treeId, newsId);
-    }
-
-    // 已经是 content.jsp 格式
-    final treeMatch = RegExp(r'wbtreeid=(\d+)').firstMatch(cleaned);
-    final newsMatch = RegExp(r'wbnewsid=(\d+)').firstMatch(cleaned);
-    if (treeMatch != null && newsMatch != null) {
-      return (cleaned, treeMatch.group(1)!, newsMatch.group(1)!);
-    }
-
-    return (cleaned, '', '');
   }
 
   // ─── 一键评议 ───

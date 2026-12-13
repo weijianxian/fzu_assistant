@@ -1,8 +1,6 @@
 /// Public jwch article documents opened by the notice list or article links.
 ///
-/// Match only the HTTPS host and article path. The notice list opens
-/// /content.jsp with query parameters, while links inside articles use
-/// /info/{tree}/{news}.htm.
+/// Match both public article URL formats when opening the original notice.
 const kPublicNoticePattern =
     r'^https://jwch\.fzu\.edu\.cn/(?:content\.jsp|info/\d+/\d+\.htm)(?:[?#]|$)';
 

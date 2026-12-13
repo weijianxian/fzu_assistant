@@ -65,6 +65,9 @@ class ExamRoomPage extends HookWidget {
     // 监听学期切换
     useEffect(() {
       void onSemesterChanged() {
+        rooms.value = [];
+        refreshTime.value = null;
+        effectiveTerm.value = '';
         load(useCache: false);
       }
 

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:fzu_assistant/model/notice.dart';
 import 'package:fzu_assistant/screen/toolbox/empty_room/classroom_usage_page.dart';
 import 'package:fzu_assistant/screen/toolbox/paper/paper_library_page.dart';
 import 'package:fzu_assistant/screen/toolbox/academic_changes/academic_changes_page.dart';
@@ -50,12 +51,14 @@ import 'package:fzu_assistant/screen/settings/theme/theme_section.dart';
 import 'package:fzu_assistant/screen/settings/theme/theme_editor_page.dart';
 import 'package:fzu_assistant/screen/toolbox/credit/credit_page.dart';
 import 'package:fzu_assistant/screen/toolbox/academic/academic_shortcuts_page.dart';
+import 'package:fzu_assistant/screen/toolbox/academic/academic_shortcut_detail_page.dart';
 import 'package:fzu_assistant/screen/toolbox/empty_room/empty_room_page.dart';
 import 'package:fzu_assistant/screen/toolbox/evaluation/evaluation_page.dart';
 import 'package:fzu_assistant/screen/toolbox/exam_room/exam_room_page.dart';
 import 'package:fzu_assistant/screen/toolbox/gpa/gpa_page.dart';
 import 'package:fzu_assistant/screen/toolbox/marks/marks_page.dart';
 import 'package:fzu_assistant/screen/toolbox/notice/notice_page.dart';
+import 'package:fzu_assistant/screen/toolbox/notice/notice_detail_page.dart';
 import 'package:fzu_assistant/screen/toolbox/unified_exam/unified_exam_page.dart';
 
 abstract final class AppRouter {
@@ -126,6 +129,11 @@ abstract final class AppRouter {
 
     return switch (settings.name) {
       AppRoutes.welcome => _welcomeRoute(settings),
+      AppRoutes.noticeDetail => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) =>
+            NoticeDetailPage(notice: settings.arguments as NoticeInfo),
+      ),
       AppRoutes.themeEdit => MaterialPageRoute(
         settings: settings,
         builder: (_) => ThemeEditorPage(
@@ -178,6 +186,12 @@ abstract final class AppRouter {
         },
       ),
       AppRoutes.webview => _webViewRoute(settings),
+      AppRoutes.academicReadable => MaterialPageRoute(
+        settings: settings,
+        builder: (_) => AcademicShortcutDetailPage(
+          args: settings.arguments as AcademicReadableArgs,
+        ),
+      ),
       AppRoutes.editor => _editorRoute(settings),
       _ => null,
     };

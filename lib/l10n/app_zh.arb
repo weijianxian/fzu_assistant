@@ -595,6 +595,9 @@
     "description": "officeNoticeSubtitle"
   },
   "noNoticeData": "暂无通知数据",
+  "noticeOpenOriginal": "查看原文",
+  "noticeReadAtSource": "请打开原文查看完整内容",
+  "noticeLinkFailed": "无法打开链接",
   "@noNoticeData": {
     "description": "noNoticeData"
   },
@@ -880,11 +883,16 @@
   "showNonCurrentWeekCoursesDescription": "在课表的空闲时段淡化显示非本周课程",
   "nonCurrentWeekMark": "[非本周]",
   "academicShortcuts": "教务快捷入口",
-  "academicShortcutsSubtitle": "选课、教务申请与嘉锡讲坛",
+  "academicShortcutsSubtitle": "选课、教务申请、学生证与毕业设计",
+  "openOriginalAcademicPage": "打开原网站",
+  "academicPageUnavailable": "暂时无法解析此页，请打开原网站查看",
+  "academicPageActionsHint": "此页的办理操作请在原网站完成",
+  "academicPageNoContent": "未找到可展示的内容，请打开原网站查看",
   "courseSelection": "选课",
   "campusElectiveSelection": "校选课",
   "retakeSelection": "重修选课",
   "minorSelection": "辅修选课",
+  "specialSupplementarySelection": "特殊补选",
   "academicApplications": "教务申请",
   "majorTransferApplication": "转专业申请",
   "examDeferralApplication": "缓考申请",

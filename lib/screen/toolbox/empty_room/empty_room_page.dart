@@ -7,7 +7,8 @@ import 'package:fzu_assistant/model/empty_room.dart';
 import 'package:fzu_assistant/service/api/academic_service.dart';
 
 class EmptyRoomPage extends HookWidget {
-  const EmptyRoomPage({super.key});
+  const EmptyRoomPage({super.key, this.service});
+  final AcademicService? service;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +18,8 @@ class EmptyRoomPage extends HookWidget {
     final error = useState<String?>(null);
     final refreshTime = useState<DateTime?>(null);
     final hasSearched = useState(false);
-    final service = useMemoized(() => AcademicService());
+    final api = useMemoized(() => service ?? AcademicService(), [service]);
+    final request = useRef(0);
 
     final selectedDate = useState(DateTime.now());
     final startPeriod = useState('1');
@@ -27,11 +29,31 @@ class EmptyRoomPage extends HookWidget {
     final campusesLoading = useState(true);
     final campusesError = useState<String?>(null);
 
+    void invalidate() {
+      request.value++;
+      loading.value = false;
+      hasSearched.value = false;
+      rooms.value = [];
+      error.value = null;
+      refreshTime.value = null;
+    }
+
+    void changePeriod(String? value, {required bool start}) {
+      final selected = start ? startPeriod : endPeriod;
+      if (value == null || value == selected.value) return;
+      invalidate();
+      selected.value = value;
+      if (int.parse(startPeriod.value) > int.parse(endPeriod.value)) {
+        final other = start ? endPeriod : startPeriod;
+        other.value = value;
+      }
+    }
+
     Future<void> loadCampuses() async {
       campusesLoading.value = true;
       campusesError.value = null;
       try {
-        final list = await service.getEmptyRoomCampuses();
+        final list = await api.getEmptyRoomCampuses();
         if (!context.mounted) return;
         campuses.value = list;
         if (list.isNotEmpty && !list.contains(selectedCampus.value)) {
@@ -50,27 +72,32 @@ class EmptyRoomPage extends HookWidget {
     }, []);
 
     Future<void> load() async {
+      if (loading.value || selectedCampus.value.isEmpty) return;
+      final serial = ++request.value;
+      bool isLatest() => context.mounted && serial == request.value;
       loading.value = true;
       error.value = null;
       hasSearched.value = true;
       try {
         final dateStr =
             '${selectedDate.value.year}-${selectedDate.value.month.toString().padLeft(2, '0')}-${selectedDate.value.day.toString().padLeft(2, '0')}';
-        final data = await service.getEmptyRooms(
+        final data = await api.getEmptyRooms(
           dateStr,
           startPeriod.value,
           endPeriod.value,
           selectedCampus.value,
+          isCurrent: isLatest,
         );
-        if (!context.mounted) return;
+        if (!isLatest()) return;
         rooms.value = data;
         refreshTime.value = DateTime.now();
         error.value = null;
       } catch (e) {
-        if (!context.mounted) return;
+        if (!isLatest()) return;
         error.value = e.toString();
+      } finally {
+        if (isLatest()) loading.value = false;
       }
-      if (context.mounted) loading.value = false;
     }
 
     return AppScaffold(
@@ -86,7 +113,7 @@ class EmptyRoomPage extends HookWidget {
       ),
       body: ToolPageWrapper(
         onRefresh: () async {
-          if (!loading.value && selectedCampus.value.isNotEmpty) await load();
+          if (hasSearched.value) await load();
         },
         loading: false,
         refreshTime: refreshTime.value,
@@ -122,7 +149,16 @@ class EmptyRoomPage extends HookWidget {
                                 const Duration(days: 30),
                               ),
                             );
-                            if (picked != null) selectedDate.value = picked;
+                            if (!context.mounted ||
+                                picked == null ||
+                                DateUtils.isSameDay(
+                                  picked,
+                                  selectedDate.value,
+                                )) {
+                              return;
+                            }
+                            invalidate();
+                            selectedDate.value = picked;
                           },
                         ),
                         const SizedBox(height: 8),
@@ -142,9 +178,7 @@ class EmptyRoomPage extends HookWidget {
                                     child: Text('${i + 1}'),
                                   ),
                                 ),
-                                onChanged: (v) {
-                                  if (v != null) startPeriod.value = v;
-                                },
+                                onChanged: (v) => changePeriod(v, start: true),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -161,9 +195,7 @@ class EmptyRoomPage extends HookWidget {
                                     child: Text('${i + 1}'),
                                   ),
                                 ),
-                                onChanged: (v) {
-                                  if (v != null) endPeriod.value = v;
-                                },
+                                onChanged: (v) => changePeriod(v, start: false),
                               ),
                             ),
                           ],
@@ -185,6 +217,7 @@ class EmptyRoomPage extends HookWidget {
                             ),
                             trailing: IconButton(
                               icon: const Icon(Icons.refresh),
+                              tooltip: l10n.retry,
                               onPressed: loadCampuses,
                             ),
                           )
@@ -195,6 +228,7 @@ class EmptyRoomPage extends HookWidget {
                             title: Text(l10n.noData),
                             trailing: IconButton(
                               icon: const Icon(Icons.refresh),
+                              tooltip: l10n.retry,
                               onPressed: loadCampuses,
                             ),
                           )
@@ -217,7 +251,11 @@ class EmptyRoomPage extends HookWidget {
                                 )
                                 .toList(),
                             onChanged: (v) {
-                              if (v != null) selectedCampus.value = v;
+                              if (v == null || v == selectedCampus.value) {
+                                return;
+                              }
+                              invalidate();
+                              selectedCampus.value = v;
                             },
                           ),
                         const SizedBox(height: 16),

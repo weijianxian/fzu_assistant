@@ -54,7 +54,7 @@ lib/
     learning_center.dart # 学习中心座位、预约状态、可用时段及预约/现场二维码校验
     campus_code.dart     # 一卡通用户信息与消费码原始字节
     empty_room.dart      # 空教室
-    notice.dart          # 教务通知（列表 + 部门）
+    notice.dart          # 教务通知列表、正文、附件及网页链接
     github_release.dart  # GitHub Release 信息
   common/                # 通用组件
     hooks/
@@ -117,7 +117,7 @@ lib/
       exam_room/         # 考场查询（MasonrySliverGrid 自适应多列）
       credit/            # 学分统计
       empty_room/        # 空教室查询（日期/节次/校区选择 + 结果列表）
-      notice/            # 教务通知（分页列表，WebView 打开详情）
+      notice/            # 教务通知（分页列表、原生正文及查看原文）
       academic/          # 教务快捷入口（选课、教务申请、学生证与附卡、毕业设计、嘉锡讲坛，复用带 Cookie 的 WebView）
       learning_center/   # 学习中心：独立 SSO 登录、4/5 层座位查询/预约、时段查询、分页预约记录、取消/签到/签退
         learning_center_page.dart # 入口与 SSO 会话管理
@@ -174,6 +174,7 @@ lib/
     api/                 # API 相关服务
       api_client.dart    # Dio 单例与请求会话代次；显式登录/退出使旧请求失效，同账号自动续会话可重试并继续保存有效结果；studentId 为稳定学号，userId 为会话 identifier
       academic_service.dart # 教务处数据抓取（GPA/成绩/考场/校历/空教室/通知/讲座）
+      notice_detail_service.dart # 独立读取公开教务通知，解析段落、列表及附件
       user_service.dart  # 用户信息
       sso_service.dart   # 独立 Dio/CookieJar，SSO 加密、短信验证及学习中心 OAuth token 换取；按教务账号隔离安全存储
       learning_center_service.dart # 学习中心 JSON API：座位/时段/预约记录和预约/取消/签到/签退
@@ -240,7 +241,14 @@ lib/
 
 ## 教务快捷入口
 
-- 学生证补办、附卡补办、乘车区间更改与毕业设计（论文）统一放在 AcademicShortcutsPage，复用教务 Cookie 与会话 id 注入，不引入第三方服务。
+- 学生证补办、附卡补办、乘车区间更改与毕业设计（论文）统一放在 AcademicShortcutsPage，不引入第三方服务。
+- 选课组的「特殊补选」直接打开带教务会话的官方 WebView，地址为 `/student/glxk/bxk/bxk_cszt.aspx`。
+- `service/api/academic_readable_service.dart` 使用现有教务 Cookie 和会话代次读取 16 个选课、申请、学生证与毕业设计入口，不提交 WebForms 操作；嘉锡讲坛保留原有原生页面。`academic_readable_parser.dart` 从真实旧版 `form1` / `LB_bt` / `DataList` DOM 提取数据，分开处理分隔行、标题、空记录和说明；异常或截断记录不得静默丢弃。回归样本位于 `test/fixtures/academic_readable/`，仅保留匿名化结构，不保存原始认证 HTML、Cookie 或表单值。
+- `screen/toolbox/academic/academic_shortcut_detail_page.dart` 将课程和申请记录按字段解析成原生列表，先展开跨行字段，再通过 `AppSliverList` 懒加载并响应三种界面风格；标题、状态、学分、教师和时间优先展示，省略空字段和网页操作列，空学分汇总仍保留办理说明。手机不展示大表格或横向滚动区域。底部“打开原网站”使用原有带教务 Cookie 的 WebView，办理与筛选继续在官方页面完成，解析失败时同样保留该入口。
+- WebView 的教务表单适配限定在官方 HTTPS 的选课、教务申请和空教室查询入口。移动宽度下处理表单控件及宽表格，保留教务页面的输入项、提交目标和桌面布局，重复注入不得重复包裹表格。
+- 公开教务站的教学通知、公示公告、教学文件、办事指南与下载专区列表及数字分页共用移动端样式，保留搜索、栏目和分页。文章正文继续按文章路径适配，下载地址不注入。
+- 教务通知列表按当前分页地址解析原链接，通过 `AppRoutes.noticeDetail` 打开原生正文。仅读取 `https://jwch.fzu.edu.cn` 的 `info` 文章和 `content.jsp`，使用独立无登录凭据的请求，重定向逐跳核对。正文含图片、表格或解析失败时保留查看原文入口。公开文章原文使用关闭教务和 SSO 注入的 WebView，附件及其他网页链接仅在点击后交给系统打开。
+- 网页注入回归通过 `test/fixtures/academic_readable/` 和 `test/fixtures/jwch_public/` 的脱敏 HTTP 响应样本离线验证。保留选择器所需的结构及表单语义，移除真实账号、会话值、表单令牌、脚本与外部资源。
 
 ## 历年卷
 

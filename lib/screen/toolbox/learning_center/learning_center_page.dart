@@ -42,14 +42,6 @@ class LearningCenterPage extends HookWidget {
         refreshTime: session.updatedAt,
         child: AppListView(
           children: [
-            if (session.error != null)
-              ListTile(
-                title: Text(session.error!),
-                trailing: TextButton(
-                  onPressed: session.refresh,
-                  child: Text(l10n.retry),
-                ),
-              ),
             if (session.data == null)
               LearningLoginPrompt(onLogin: login)
             else

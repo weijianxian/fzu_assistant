@@ -716,6 +716,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noNoticeData => 'No notices';
 
   @override
+  String get noticeOpenOriginal => 'View original';
+
+  @override
+  String get noticeReadAtSource =>
+      'Open the original notice to read the full content';
+
+  @override
+  String get noticeLinkFailed => 'Could not open link';
+
+  @override
   String pageN(int page) {
     return 'Page $page';
   }
@@ -998,7 +1008,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get academicShortcutsSubtitle =>
-      'Course selection, applications and Jiaxi lectures';
+      'Course selection, applications, student cards and graduation projects';
+
+  @override
+  String get openOriginalAcademicPage => 'Open original website';
+
+  @override
+  String get academicPageUnavailable =>
+      'This page could not be parsed. Open the original website to view it.';
+
+  @override
+  String get academicPageActionsHint =>
+      'Complete actions on the original website.';
+
+  @override
+  String get academicPageNoContent =>
+      'No readable content was found. Open the original website to view it.';
 
   @override
   String get courseSelection => 'Course selection';
@@ -1011,6 +1036,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get minorSelection => 'Minor courses';
+
+  @override
+  String get specialSupplementarySelection =>
+      'Special supplementary enrollment';
 
   @override
   String get academicApplications => 'Academic applications';

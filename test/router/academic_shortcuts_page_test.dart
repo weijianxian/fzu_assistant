@@ -7,9 +7,9 @@ import 'package:fzu_assistant/screen/toolbox/academic/academic_shortcuts_page.da
 void main() {
   for (final locale in ['zh', 'en']) {
     testWidgets(
-      'academic web links preserve login injection and Jiaxi opens natively ($locale)',
+      'academic shortcuts open readable, WebView and lecture routes ($locale)',
       (tester) async {
-        WebViewArgs? args;
+        AcademicReadableArgs? args;
         RouteSettings? openedRoute;
         await tester.pumpWidget(
           MaterialApp(
@@ -19,8 +19,8 @@ void main() {
             home: const AcademicShortcutsPage(),
             onGenerateRoute: (settings) {
               openedRoute = settings;
-              args = settings.name == AppRoutes.webview
-                  ? settings.arguments as WebViewArgs
+              args = settings.name == AppRoutes.academicReadable
+                  ? settings.arguments as AcademicReadableArgs
                   : null;
               return MaterialPageRoute<void>(
                 builder: (_) =>
@@ -34,16 +34,32 @@ void main() {
         final l10n = AppLocalizations.of(context)!;
         await tester.tap(find.text(l10n.evalTabXqxk));
         await tester.pumpAndSettle();
-        expect(openedRoute!.name, AppRoutes.webview);
-        expect(
-          args!.url,
-          'https://jwcjwxt2.fzu.edu.cn:81/student/glxk/xqxk/xqxk_cszt.aspx',
-        );
+        expect(openedRoute!.name, AppRoutes.academicReadable);
+        expect(args!.path, 'glxk/xqxk/xqxk_cszt.aspx');
         expect(args!.title, l10n.evalTabXqxk);
-        expect(args!.injectCookies, isTrue);
         tester.state<NavigatorState>(find.byType(Navigator).first).pop();
         await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(find.text(l10n.jiaxiLectures), 250);
+        await tester.scrollUntilVisible(
+          find.text(l10n.specialSupplementarySelection),
+          150,
+        );
+        await tester.tap(find.text(l10n.specialSupplementarySelection));
+        await tester.pumpAndSettle();
+        expect(openedRoute!.name, AppRoutes.webview);
+        final webView = openedRoute!.arguments as WebViewArgs;
+        expect(
+          webView.url,
+          'https://jwcjwxt2.fzu.edu.cn:81/student/glxk/bxk/bxk_cszt.aspx',
+        );
+        expect(webView.title, l10n.specialSupplementarySelection);
+        expect(webView.injectCookies, isTrue);
+        expect(webView.injectSsoCookies, isFalse);
+        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text(l10n.jiaxiLectures).hitTestable(),
+          250,
+        );
         await tester.tap(find.text(l10n.jiaxiLectures));
         await tester.pumpAndSettle();
         expect(openedRoute!.name, AppRoutes.lectures);

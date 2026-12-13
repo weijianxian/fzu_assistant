@@ -179,14 +179,6 @@ class _AllowedPapersPage extends HookWidget {
               ),
             ],
           ),
-          if (state.error != null)
-            ListTile(
-              title: Text(state.error!),
-              trailing: TextButton(
-                onPressed: state.refresh,
-                child: Text(l10n.retry),
-              ),
-            ),
           Expanded(
             child: ToolPageWrapper(
               loading: state.loading,

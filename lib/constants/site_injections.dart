@@ -1,6 +1,7 @@
 import 'package:fzu_assistant/constants/injections/academic_portal.dart';
 import 'package:fzu_assistant/constants/injections/course_documents.dart';
 import 'package:fzu_assistant/constants/injections/job_fair_details.dart';
+import 'package:fzu_assistant/constants/injections/public_notice_lists.dart';
 import 'package:fzu_assistant/constants/injections/public_notices.dart';
 
 class SiteInjection {
@@ -36,8 +37,14 @@ const kSiteInjections = <SiteInjection>[
     css: kAcademicPortalCss,
   ),
   SiteInjection(
-    pattern: r'^https://jwcjwxt2\.fzu\.edu\.cn:81/student/glxk/(?:xqxk|xxk|cxxk|erzyxk)/[^?#]*_cszt\.aspx(?:[?#]|$)',
-    css: kAcademicPortalSelectionCss,
+    pattern: kAcademicPortalFormsPattern,
+    css: kAcademicPortalFormsCss,
+    js: kAcademicPortalFormsJs,
+  ),
+  SiteInjection(
+    pattern: kAcademicPortalEmptyRoomPattern,
+    css: kAcademicPortalEmptyRoomCss,
+    js: kCourseDocumentViewportJs,
   ),
   SiteInjection(
     pattern: r'^https://jwcjwxt2\.fzu\.edu\.cn:81/jcxx/xsxx/StudentInformation\.aspx(?:[?#]|$)',
@@ -65,6 +72,7 @@ const kSiteInjections = <SiteInjection>[
     js: kPublicNoticeDocumentJs,
     css: kPublicNoticeCss,
   ),
+  SiteInjection(pattern: kPublicNoticeListPattern, css: kPublicNoticeListCss),
   // 招聘会和宣讲会官方详情仅在内置 WebView 的手机宽度下适配。
   SiteInjection(
     pattern: kJobFairDetailPattern,

@@ -262,6 +262,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(service.reads, before + 1);
       expect(_card('a'), findsNothing);
+      expect(find.text(en.retry), findsOneWidget);
       expect(tester.widget<EvaluationTeacherCard>(_card('b')).score, '100');
       expect(service.submittedTeachers, ['a']);
     },

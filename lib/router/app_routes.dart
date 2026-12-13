@@ -16,11 +16,13 @@ abstract final class AppRoutes {
   static const classroomUsage = '/classroom-usage';
   static const paperLibrary = '/paper-library';
   static const notice = '/notice';
+  static const noticeDetail = '/notice/detail';
   static const jobFair = '/job-fair';
   static const lectures = '/lectures';
   static const papers = '/papers';
   static const evaluation = '/evaluation';
   static const academicShortcuts = '/academic-shortcuts';
+  static const academicReadable = '/academic-readable';
   static const cultivatePlan = '/cultivate-plan';
   static const learningCenter = '/learning-center';
   static const campusCode = '/campus-code';
@@ -110,6 +112,13 @@ class WebViewArgs {
     this.injectCookies = true,
     this.injectSsoCookies = false,
   });
+}
+
+class AcademicReadableArgs {
+  const AcademicReadableArgs({required this.path, required this.title});
+
+  final String path;
+  final String title;
 }
 
 class EditorArgs {

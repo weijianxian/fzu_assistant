@@ -1379,6 +1379,24 @@ abstract class AppLocalizations {
   /// **'暂无通知数据'**
   String get noNoticeData;
 
+  /// No description provided for @noticeOpenOriginal.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看原文'**
+  String get noticeOpenOriginal;
+
+  /// No description provided for @noticeReadAtSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'请打开原文查看完整内容'**
+  String get noticeReadAtSource;
+
+  /// No description provided for @noticeLinkFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法打开链接'**
+  String get noticeLinkFailed;
+
   /// No description provided for @pageN.
   ///
   /// In zh, this message translates to:
@@ -1862,8 +1880,32 @@ abstract class AppLocalizations {
   /// No description provided for @academicShortcutsSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'选课、教务申请与嘉锡讲坛'**
+  /// **'选课、教务申请、学生证与毕业设计'**
   String get academicShortcutsSubtitle;
+
+  /// No description provided for @openOriginalAcademicPage.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开原网站'**
+  String get openOriginalAcademicPage;
+
+  /// No description provided for @academicPageUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法解析此页，请打开原网站查看'**
+  String get academicPageUnavailable;
+
+  /// No description provided for @academicPageActionsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'此页的办理操作请在原网站完成'**
+  String get academicPageActionsHint;
+
+  /// No description provided for @academicPageNoContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到可展示的内容，请打开原网站查看'**
+  String get academicPageNoContent;
 
   /// No description provided for @courseSelection.
   ///
@@ -1888,6 +1930,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'辅修选课'**
   String get minorSelection;
+
+  /// No description provided for @specialSupplementarySelection.
+  ///
+  /// In zh, this message translates to:
+  /// **'特殊补选'**
+  String get specialSupplementarySelection;
 
   /// No description provided for @academicApplications.
   ///

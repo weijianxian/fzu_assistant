@@ -10,6 +10,8 @@ class AcademicShortcutsPage extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    const specialSelectionUrl =
+        'https://jwcjwxt2.fzu.edu.cn:81/student/glxk/bxk/bxk_cszt.aspx';
     final sections = [
       (
         l10n.courseSelection,
@@ -18,6 +20,7 @@ class AcademicShortcutsPage extends HookWidget {
           (l10n.campusElectiveSelection, 'glxk/xxk/xxk_cszt.aspx'),
           (l10n.retakeSelection, 'glxk/cxxk/cxxk_cszt.aspx'),
           (l10n.minorSelection, 'glxk/erzyxk/erzyxk_cszt.aspx'),
+          (l10n.specialSupplementarySelection, specialSelectionUrl),
         ],
       ),
       (
@@ -67,21 +70,26 @@ class AcademicShortcutsPage extends HookWidget {
                   final entry = section.$2[index];
                   return ListTile(
                     title: Text(entry.$1),
-                    trailing: Icon(
-                      entry.$2 == 'glbm/lecture/jxjt_cszt.aspx'
-                          ? Icons.chevron_right
-                          : Icons.open_in_new,
-                    ),
+                    trailing: const Icon(Icons.chevron_right),
                     onTap: () {
                       if (entry.$2 == 'glbm/lecture/jxjt_cszt.aspx') {
                         context.pushNamed(AppRoutes.lectures);
                         return;
                       }
+                      if (entry.$2 == specialSelectionUrl) {
+                        context.pushNamed(
+                          AppRoutes.webview,
+                          arguments: WebViewArgs(
+                            url: entry.$2,
+                            title: entry.$1,
+                          ),
+                        );
+                        return;
+                      }
                       context.pushNamed(
-                        AppRoutes.webview,
-                        arguments: WebViewArgs(
-                          url:
-                              'https://jwcjwxt2.fzu.edu.cn:81/student/${entry.$2}',
+                        AppRoutes.academicReadable,
+                        arguments: AcademicReadableArgs(
+                          path: entry.$2,
                           title: entry.$1,
                         ),
                       );
