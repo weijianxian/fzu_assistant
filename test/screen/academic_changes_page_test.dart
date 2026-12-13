@@ -11,9 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/common/widget/academic_change_notice.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/academic_change.dart';
+import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/screen/toolbox/academic_changes/academic_changes_page.dart';
+import 'package:fzu_assistant/screen/toolbox/toolbox.dart';
 import 'package:fzu_assistant/service/academic_changes_service.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
+import 'package:fzu_assistant/service/settings/app_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fixtures/lectures_fixture.dart';
@@ -134,6 +137,89 @@ void main() {
       });
     }
   }
+
+  testWidgets('课程动态只展示发生变化的场次，排除未变的教师和原始字段', (tester) async {
+    Future<void> schedule(String location) =>
+        service.observeCourses(service.begin('20230001'), '202601', [
+          Course.fromJson({
+            'name': '大学物理',
+            'teacher': '未变的教师',
+            'scheduleRules': [
+              {
+                'weekday': 2,
+                'startWeek': 1,
+                'endWeek': 16,
+                'startClass': 3,
+                'endClass': 4,
+                'location': location,
+              },
+            ],
+          }),
+        ]);
+    await schedule('东1-101');
+    await schedule('西2-202');
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AcademicChangesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('大学物理'), findsOneWidget);
+    expect(find.textContaining('课程安排变更'), findsOneWidget);
+    expect(
+      find.textContaining('第 1–16 周 周二 第 3-4 节 东1-101 → 西2-202'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('未变的教师'), findsNothing);
+    expect(find.textContaining('scheduleRules'), findsNothing);
+  });
+
+  testWidgets('工具箱恢复未读总数，包含课程变化并随已读和退出更新', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final settings = AppSettings();
+    addTearDown(settings.dispose);
+    await tester.pumpWidget(
+      AppSettingsProvider(
+        settings: settings,
+        child: const MaterialApp(
+          locale: Locale('zh'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ToolboxPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(Badge, '2'), findsOneWidget);
+    expect(tester.getSemantics(find.text('学业动态')).label, contains('2 条未读学业变化'));
+    final firstRead = service.markRead(id: '1');
+    await tester.pumpAndSettle();
+    await firstRead;
+    expect(find.widgetWithText(Badge, '1'), findsOneWidget);
+    await service.observeCourses(service.begin('20230001'), '202601', []);
+    await service.observeCourses(service.begin('20230001'), '202601', [
+      Course.fromJson({'name': '数学'}),
+    ]);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(Badge, '2'), findsOneWidget);
+    expect(service.unreadCount('other-student'), 0);
+    await service.markRead();
+    await tester.pumpAndSettle();
+    expect(find.byType(Badge), findsNothing);
+    await service.observeCourses(service.begin('20230001'), '202601', []);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(Badge, '1'), findsOneWidget);
+    await tester.runAsync(api.clearSession);
+    await tester.pumpAndSettle();
+    expect(find.byType(Badge), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('缓存页面恢复保存的未读提示，只统计对应类型且已读后消失', (tester) async {
     await tester.pumpWidget(

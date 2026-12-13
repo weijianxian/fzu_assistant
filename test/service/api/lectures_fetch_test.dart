@@ -142,7 +142,7 @@ void main() {
     expect(lectures.single.speaker, '李老师');
     expect(lectures.single.location, '旗山校区图书馆报告厅');
     expect(lectures.single.attendanceStatus, '已听取');
-    expect(adapter.lectureRequests, hasLength(2));
+    expect(adapter.lectureRequests, hasLength(1));
     for (final request in adapter.lectureRequests) {
       expect(request.queryParameters['id'], 'LECTURE-IDENTIFIER');
       expect(
@@ -242,7 +242,7 @@ void main() {
       AcademicService().getLectures(),
       throwsA(isA<SessionExpiredException>()),
     );
-    expect(adapter.lectureRequests, hasLength(2));
+    expect(adapter.lectureRequests, hasLength(1));
   });
 
   test(

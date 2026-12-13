@@ -366,6 +366,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noScheduleData => '暂无课程数据';
 
   @override
+  String get scheduleRefreshFailed => '课表刷新失败，当前显示本地课程';
+
+  @override
   String get monday => '周一';
 
   @override
@@ -2427,14 +2430,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get academicChanges => '学业动态';
 
   @override
-  String get academicChangesSubtitle => '查看查询后发现的成绩和考试变化。';
+  String get academicChangesSubtitle => '查看课表、成绩和考试变化';
 
   @override
-  String get academicChangesDescription =>
-      '首次查询建立基线，后续成功查询时记录成绩与考试变化，保留最近 100 条；点击记录标为已读。';
+  String get academicChangesDescription => '显示首次查询后的最近 100 条变化，点击记录标为已读';
 
   @override
-  String get academicChangesEmpty => '暂无变化记录，请先查询成绩或考试。';
+  String get academicChangesEmpty => '暂无变化记录';
+
+  @override
+  String get academicChangeCourseAdded => '新增课程';
+
+  @override
+  String get academicChangeCourseChanged => '课程安排变更';
+
+  @override
+  String get academicChangeCourseRemoved => '课程已移除';
+
+  @override
+  String academicCourseWeeks(int start, int end) {
+    return '第 $start–$end 周';
+  }
+
+  @override
+  String get academicCourseCancelled => '停课';
 
   @override
   String get academicChangesMarkRead => '全部标为已读';

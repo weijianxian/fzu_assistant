@@ -6,13 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
-import 'package:fzu_assistant/model/calendar.dart';
 import 'package:fzu_assistant/model/calendar_sync.dart';
-import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/custom_course.dart';
 import 'package:fzu_assistant/model/feature_access.dart';
 import 'package:fzu_assistant/model/hidden_course_session.dart';
 import 'package:fzu_assistant/model/next_course_widget.dart';
+import 'package:fzu_assistant/service/schedule_cache.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
 import 'package:fzu_assistant/service/custom_course_store.dart';
@@ -169,50 +168,25 @@ class NextCourseWidgetService with WidgetsBindingObserver {
             };
       await (await SharedPreferences.getInstance()).reload();
       if (stale()) return;
-      final calendar = await CacheHelper.loadMap(SpKeys.cacheSchoolCalendar);
-      final caches = await CacheHelper.loadMap(SpKeys.cacheCoursesMap);
-      final holidays = await CacheHelper.loadMap(
-        SpKeys.cacheHolidayAdjustmentsMap,
+      final schedule = await ScheduleCache.load(
+        useWest2Adjustments: useWest2Adjustments,
       );
       if (stale()) return;
       final now = _now().toUtc();
       final beijing = now.add(NextCourseWidgetSnapshot.beijingOffset);
       final today = DateTime.utc(beijing.year, beijing.month, beijing.day);
-      final terms = calendar.isEmpty
-          ? <CalTerm>[]
-          : SchoolCalendar.fromJson(calendar).terms;
-      final coursesByTerm = <String, List<Course>>{};
+      final terms = schedule.calendar.terms;
+      final coursesByTerm = schedule.coursesByTerm;
       DateTime? sourceUpdatedAt;
-      for (final entry in caches.entries) {
-        final raw = entry.value;
-        if (raw is! Map || raw['courses'] is! List) continue;
-        try {
-          var courses = (raw['courses'] as List)
-              .map(
-                (value) =>
-                    Course.fromJson(Map<String, dynamic>.from(value as Map)),
-              )
-              .toList();
-          if (useWest2Adjustments) {
-            courses = CourseService.applyHolidayAdjustments(
-              courses,
-              (holidays[entry.key] as List?) ?? [],
-            );
-          }
-          coursesByTerm[entry.key] = courses;
-          for (final term in terms.where((term) => term.term == entry.key)) {
-            final start = DateTime.tryParse(term.startDate);
-            final end = DateTime.tryParse(term.endDate);
-            if (start == null || end == null) continue;
-            final first = DateTime.utc(start.year, start.month, start.day);
-            final last = DateTime.utc(end.year, end.month, end.day);
-            if (!today.isBefore(first) && !today.isAfter(last)) {
-              sourceUpdatedAt = _cacheTimestamp(raw['updatedAt'], now);
-              break;
-            }
-          }
-        } catch (_) {
-          // A damaged term stays unknown, rather than becoming an empty term.
+      for (final term in terms) {
+        final start = DateTime.tryParse(term.startDate);
+        final end = DateTime.tryParse(term.endDate);
+        if (start == null || end == null) continue;
+        final first = DateTime.utc(start.year, start.month, start.day);
+        final last = DateTime.utc(end.year, end.month, end.day);
+        if (!today.isBefore(first) && !today.isAfter(last)) {
+          sourceUpdatedAt = schedule.updatedFor(term.term, now);
+          break;
         }
       }
       final next = NextCourseWidgetSnapshot.build(
@@ -234,10 +208,7 @@ class NextCourseWidgetService with WidgetsBindingObserver {
           calendarConfig['enabled'] == true &&
           calendarConfig['granted'] == true &&
           calendarConfig['owner'] == calendarAccountKey(account)) {
-        final actualTerms = widgetRefreshTerms(
-          SchoolCalendar(currentTerm: '', terms: terms),
-          now,
-        ).toSet();
+        final actualTerms = widgetRefreshTerms(schedule.calendar, now).toSet();
         final completeTerms = terms
             .where(
               (term) =>
@@ -405,23 +376,6 @@ class NextCourseWidgetService with WidgetsBindingObserver {
         }
       }
     });
-  }
-
-  static DateTime? _cacheTimestamp(Object? value, DateTime now) {
-    final timestamp = switch (value) {
-      int milliseconds
-          when milliseconds > 0 && milliseconds <= now.millisecondsSinceEpoch =>
-        DateTime.fromMillisecondsSinceEpoch(milliseconds, isUtc: true),
-      // Only timezone-qualified legacy strings represent an unambiguous instant.
-      String text when RegExp(r'(Z|[+-]\d{2}:\d{2})$').hasMatch(text) =>
-        DateTime.tryParse(text)?.toUtc(),
-      _ => null,
-    };
-    return timestamp != null &&
-            timestamp.millisecondsSinceEpoch > 0 &&
-            !timestamp.isAfter(now)
-        ? timestamp
-        : null;
   }
 
   /// Returns whether the launcher accepted the request, not whether the user

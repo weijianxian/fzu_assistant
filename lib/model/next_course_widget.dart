@@ -101,8 +101,12 @@ class NextCourseWidgetSnapshot {
                 NextCourseWidgetEntry(
                   name: session.course.name,
                   location: session.location,
-                  start: _atPeriod(day, session.startClass, end: false),
-                  end: _atPeriod(day, session.endClass, end: true),
+                  start: coursePeriodInstant(
+                    day,
+                    session.startClass,
+                    end: false,
+                  ),
+                  end: coursePeriodInstant(day, session.endClass, end: true),
                   startClass: session.startClass,
                   endClass: session.endClass,
                   week: week,
@@ -131,16 +135,6 @@ class NextCourseWidgetSnapshot {
     return parsed == null
         ? null
         : DateTime.utc(parsed.year, parsed.month, parsed.day);
-  }
-
-  static DateTime _atPeriod(DateTime day, int period, {required bool end}) {
-    final time = end
-        ? coursePeriodTimes[period - 1].$2
-        : coursePeriodTimes[period - 1].$1;
-    final parts = time.split(':');
-    return day
-        .add(Duration(hours: int.parse(parts[0]), minutes: int.parse(parts[1])))
-        .subtract(beijingOffset);
   }
 
   /// Unknown coverage is a barrier: never jump over an uncached day to claim a

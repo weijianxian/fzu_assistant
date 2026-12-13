@@ -184,6 +184,7 @@
     "description": "thisWeek"
   },
   "noScheduleData": "No schedule data",
+  "scheduleRefreshFailed": "Couldn’t refresh the schedule. Showing saved courses",
   "@noScheduleData": {
     "description": "noScheduleData"
   },
@@ -1402,9 +1403,15 @@
   "calendarExportBusy": "Exporting…",
   "calendarExportSaved": "Calendar file exported",
   "academicChanges": "Academic updates",
-  "academicChangesSubtitle": "View grade and exam changes found after queries.",
-  "academicChangesDescription": "Records the latest 100 grade and exam changes after the first query; tap an entry to mark it read.",
-  "academicChangesEmpty": "No changes yet. Query your grades or exams first.",
+  "academicChangesSubtitle": "View changes to your schedule, grades and exams",
+  "academicChangesDescription": "The latest 100 changes since your first query appear here. Tap an entry to mark it as read",
+  "academicChangesEmpty": "No changes yet",
+  "academicChangeCourseAdded": "Course added",
+  "academicChangeCourseChanged": "Course schedule changed",
+  "academicChangeCourseRemoved": "Course removed",
+  "academicCourseWeeks": "Weeks {start}–{end}",
+  "@academicCourseWeeks": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}},
+  "academicCourseCancelled": "Class cancelled",
   "academicChangesMarkRead": "Mark all as read",
   "academicChangeGradeAdded": "New grade",
   "academicChangeGradeChanged": "Grade changed",

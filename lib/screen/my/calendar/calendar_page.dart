@@ -4,7 +4,7 @@ import 'package:fzu_assistant/common/hooks/use_async_data.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/calendar.dart';
-import 'package:fzu_assistant/service/api/academic_service.dart';
+import 'package:fzu_assistant/service/api/academic_calendar_service.dart';
 
 class CalendarPage extends HookWidget {
   const CalendarPage({super.key});
@@ -15,7 +15,7 @@ class CalendarPage extends HookWidget {
     final eventsMap = useState<Map<String, CalTermEvents>>({});
     final eventsLoadingMap = useState<Map<String, bool>>({});
     final eventsErrorMap = useState<Map<String, String>>({});
-    final service = useMemoized(() => AcademicService());
+    final service = useMemoized(() => AcademicCalendarService());
 
     final result = useAsyncData(service.getSchoolCalendar);
     final calendar = result.data;
@@ -45,7 +45,7 @@ class CalendarPage extends HookWidget {
 
   Future<void> _loadEvents(
     String termId,
-    AcademicService service,
+    AcademicCalendarService service,
     ValueNotifier<Map<String, CalTermEvents>> eventsMap,
     ValueNotifier<Map<String, bool>> loadingMap,
     ValueNotifier<Map<String, String>> errorMap,
@@ -63,7 +63,7 @@ class CalendarPage extends HookWidget {
 
   Widget _buildContent(
     SchoolCalendar cal,
-    AcademicService service,
+    AcademicCalendarService service,
     ValueNotifier<Set<String>> expandedIds,
     ValueNotifier<Map<String, CalTermEvents>> eventsMap,
     ValueNotifier<Map<String, bool>> loadingMap,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/model/academic_change.dart';
+import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/exam_room.dart';
 import 'package:fzu_assistant/model/mark.dart';
 import 'package:fzu_assistant/service/academic_changes_service.dart';
@@ -100,6 +101,29 @@ void main() {
     expect(service.value.first.type, AcademicChangeType.examRemoved);
     await exams([]);
     expect(service.value, hasLength(3));
+  });
+
+  test('同名冲突课程和迟到的响应保留上次确定的安排，学期之间互相隔离', () async {
+    Course course(String teacher) => Course.fromJson({
+      'name': '数学',
+      'teacher': teacher,
+      'syllabus': 'private-link',
+    });
+    final a = course('甲'), b = course('乙');
+    await service.observeCourses(service.begin('A'), '202601', [a, a]);
+    await service.observeCourses(service.begin('A'), '202602', [b]);
+    await service.observeCourses(service.begin('A'), '202601', [a, b]);
+    expect(service.value, isEmpty);
+    final old = service.begin('A');
+    await service.observeCourses(service.begin('A'), '202601', [b]);
+    await service.observeCourses(old, '202601', []);
+    expect(service.value.single.type, AcademicChangeType.courseChanged);
+    expect(service.value.single.before, contains('甲'));
+    expect(service.value.single.after, contains('乙'));
+    expect(service.value.single.after, isNot(contains('private-link')));
+    await service.markRead();
+    await service.load('A');
+    expect(service.value.single.read, isTrue);
   });
 
   test('后返回的旧请求不能覆盖新结果，退出和换号均拒绝在途结果', () async {

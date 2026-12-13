@@ -1,6 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/common/utils/course_sessions.dart';
 import 'package:fzu_assistant/model/course.dart';
+import 'package:fzu_assistant/model/custom_course.dart';
+import 'package:fzu_assistant/model/hidden_course_session.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
 
 void main() {
@@ -97,5 +101,72 @@ void main() {
     expect(result.single.course.name, 'moved');
     expect(result.single.adjusted, isTrue);
     expect(result.single.isCurrentWeek, isTrue);
+  });
+
+  test('自定义课程改名或更换教师后，新旧隐藏记录仍只匹配原 ID 和原节次', () {
+    Course custom(String id, String name, String teacher, {int start = 1}) =>
+        CustomCourse(
+          id: id,
+          account: 'student',
+          term: '202601',
+          name: name,
+          teacher: teacher,
+          startClass: start,
+          endClass: start + 1,
+          startWeek: 1,
+          endWeek: 18,
+          weekday: 1,
+        ).toCourse();
+    final original = custom('a', '实验', '甲');
+    final newTeacher = custom('a', '实验', '乙');
+    final renamed = custom('a', '新实验', '乙');
+    final other = custom('b', '新实验', '乙');
+    final moved = custom('a', '新实验', '乙', start: 3);
+    final hidden = HiddenCourseSession(
+      account: 'student',
+      term: '202601',
+      courseKey: HiddenCourseSession.keyForHiding(original),
+      name: original.name,
+      teacher: original.teacher,
+      location: '',
+      week: 2,
+      weekday: 1,
+      startClass: 1,
+      endClass: 2,
+    );
+    final legacy = HiddenCourseSession.fromJson({
+      ...hidden.toJson(),
+      'courseKey': jsonEncode(['实验', '甲', 'custom:student/202601/a', '']),
+    });
+    expect(HiddenCourseSession.keyForCourse(original), legacy.courseKey);
+    expect(hidden.courseKey, original.type);
+    expect(HiddenCourseSession.keyForHiding(newTeacher), hidden.courseKey);
+    expect(legacy.key, hidden.key);
+    for (final record in [
+      hidden,
+      legacy,
+      HiddenCourseSession.fromJson(hidden.toJson()),
+    ]) {
+      final visible = CourseSessions.forDay(
+        courses: [renamed, other, moved],
+        week: 2,
+        weekday: 1,
+        autoAdjust: true,
+        account: 'student',
+        term: '202601',
+        hiddenSessions: [record],
+      );
+      expect(visible.map((session) => session.course), [other, moved]);
+    }
+  });
+
+  test('教务课程保留原有四字段标识，同名不同教师的课程分别匹配', () {
+    final first = Course.fromJson({'name': '实验', 'teacher': '甲'});
+    final second = Course.fromJson({'name': '实验', 'teacher': '乙'});
+    expect(HiddenCourseSession.keyForHiding(first), '["实验","甲","",""]');
+    expect(
+      HiddenCourseSession.keyForHiding(second),
+      isNot(HiddenCourseSession.keyForHiding(first)),
+    );
   });
 }

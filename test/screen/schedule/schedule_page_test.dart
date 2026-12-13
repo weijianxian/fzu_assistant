@@ -25,6 +25,7 @@ import 'package:fzu_assistant/service/widget_sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fixtures/reminder_channel.dart';
+import '../../service/api/exam_rooms_fetch_test.dart' show ExamAdapter;
 
 Widget _app(
   AppSettings settings, {
@@ -120,19 +121,150 @@ Future<void> _cacheSchedule({int weeksBefore = 4}) async {
 }
 
 void main() {
+  late Interceptor offline;
   setUp(() {
     SharedPreferences.setMockInitialValues({
       'home_style': 'timeline',
       'timeline_days': 7,
     });
     FlutterSecureStorage.setMockInitialValues({});
-    final offline = InterceptorsWrapper(
+    offline = InterceptorsWrapper(
       onRequest: (request, handler) => handler.reject(
         DioException(requestOptions: request, error: 'Offline widget test'),
       ),
     );
     ApiClient.instance.dio.interceptors.add(offline);
     addTearDown(() => ApiClient.instance.dio.interceptors.remove(offline));
+  });
+
+  Future<ExamAdapter> prepareOnlineSchedule(
+    WidgetTester tester, {
+    bool keepCourses = false,
+  }) async {
+    mockReminderChannel();
+    final api = ApiClient.instance;
+    final adapter = ExamAdapter();
+    final original = api.dio.httpClientAdapter;
+    api.dio.interceptors.remove(offline);
+    api.dio.httpClientAdapter = adapter;
+    addTearDown(() async {
+      await api.clearSession();
+      api.dio.httpClientAdapter = original;
+    });
+    await tester.runAsync(() async {
+      await api.login('20230001', 'fixture-only', '1234');
+      await _cacheSchedule();
+      if (!keepCourses) {
+        await CacheHelper.removeAll([
+          SpKeys.cacheCoursesMap,
+          SpKeys.cacheExamRoomsMap,
+        ]);
+      }
+    });
+    adapter.requests.clear();
+    return adapter;
+  }
+
+  testWidgets('首页冷启动与缓存后台刷新每次只取一份选课结果', (tester) async {
+    _viewport(tester, const Size(390, 844));
+    final adapter = await prepareOnlineSchedule(tester);
+    final settings = AppSettings();
+    addTearDown(settings.dispose);
+    for (final hour in ['14', '15']) {
+      adapter.requests.clear();
+      adapter.page = adapter.page.replaceFirst('14:00', '$hour:00');
+      await tester.pumpWidget(_app(settings));
+      await tester.pumpAndSettle();
+      expect(adapter.requests.map((r) => r.method), ['GET', 'POST']);
+      final grid = tester.widget<ScheduleGrid>(find.byType(ScheduleGrid).first);
+      expect(grid.courses.single.name, '高等数学');
+      expect(grid.examRooms.single.time, '$hour:00-16:00');
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('空课表可下拉和点击刷新，失败后重试获取新增课程', (tester) async {
+    _viewport(tester, const Size(390, 844));
+    final adapter = await prepareOnlineSchedule(tester);
+    final settings = AppSettings();
+    addTearDown(settings.dispose);
+    final populated = adapter.page;
+    adapter.page = populated.replaceFirst(
+      RegExp('<tr style=.*?</tr>', dotAll: true),
+      '',
+    );
+    await tester.pumpWidget(_app(settings));
+    await tester.pumpAndSettle();
+    expect(find.text('暂无课程数据'), findsOneWidget);
+    adapter.requests.clear();
+    await tester.timedDragFrom(
+      const Offset(180, 170),
+      const Offset(0, 400),
+      const Duration(milliseconds: 500),
+    );
+    await tester.pumpAndSettle();
+    expect(adapter.requests.map((r) => r.method), ['GET', 'POST']);
+    adapter.page = '<html>invalid</html>';
+    await tester.tap(find.text('刷新'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('加载失败'), findsOneWidget);
+    adapter.page = populated;
+    await tester.tap(find.text('重试'));
+    await tester.pumpAndSettle();
+    expect(find.text('重试'), findsNothing);
+    expect(find.text('第 5 周'), findsOneWidget);
+    final grid = tester.widget<ScheduleGrid>(find.byType(ScheduleGrid).first);
+    expect(grid.courses.single.name, '高等数学');
+    expect(grid.examRooms.single.courseName, '高等数学');
+  });
+
+  for (final size in [const Size(390, 844), const Size(844, 390)]) {
+    testWidgets('缓存后台刷新失败保留课表，翻周后重试仍停在选择的周次 $size', (tester) async {
+      _viewport(tester, size);
+      final adapter = await prepareOnlineSchedule(tester, keepCourses: true);
+      final settings = AppSettings();
+      addTearDown(settings.dispose);
+      final valid = adapter.page;
+      adapter.page = '<html>invalid</html>';
+      await tester.pumpWidget(_app(settings, scale: 1.45));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('课表刷新失败'), findsOneWidget);
+      ScheduleGrid grid() =>
+          tester.widget<ScheduleGrid>(find.byType(ScheduleGrid).first);
+      expect(grid().courses.single.name, '数学');
+      final controller = tester
+          .widget<PageView>(find.byType(PageView))
+          .controller!;
+      controller.jumpToPage(7);
+      await tester.pumpAndSettle();
+      expect(grid().week, 8);
+      adapter.page = valid;
+      adapter.requests.clear();
+      await tester.tap(find.text('重试'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('课表刷新失败'), findsNothing);
+      expect(adapter.requests.map((r) => r.method), ['GET', 'POST']);
+      expect(grid().courses.single.name, '高等数学');
+      expect(grid().week, 8);
+      expect(controller.page, 7);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('首次校历加载失败可以重试并定位本周', (tester) async {
+    _viewport(tester, const Size(390, 844));
+    final settings = AppSettings();
+    addTearDown(settings.dispose);
+    await tester.pumpWidget(_app(settings));
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('重试'), findsOneWidget);
+    await tester.runAsync(() => _cacheSchedule(weeksBefore: 9));
+    await tester.tap(find.text('重试'));
+    await tester.pumpAndSettle();
+    expect(find.text('第 10 周'), findsOneWidget);
+    expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 9);
+    expect(find.text('重试'), findsNothing);
   });
 
   for (final size in [const Size(400, 800), const Size(1200, 800)]) {

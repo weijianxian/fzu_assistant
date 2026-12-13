@@ -142,16 +142,6 @@ class CalendarExport {
       lines.add('END:VEVENT');
     }
 
-    DateTime atPeriod(DateTime day, int period, {required bool end}) {
-      final times = coursePeriodTimes[period - 1];
-      final parts = (end ? times.$2 : times.$1).split(':');
-      return day
-          .add(
-            Duration(hours: int.parse(parts[0]), minutes: int.parse(parts[1])),
-          )
-          .subtract(const Duration(hours: 8));
-    }
-
     for (
       var day = first;
       !day.isAfter(last);
@@ -182,8 +172,8 @@ class CalendarExport {
           name: session.course.name,
           location: session.location,
           description: session.course.teacher,
-          start: atPeriod(day, session.startClass, end: false),
-          end: atPeriod(day, session.endClass, end: true),
+          start: coursePeriodInstant(day, session.startClass, end: false),
+          end: coursePeriodInstant(day, session.endClass, end: true),
           courseKey: HiddenCourseSession.keyForCourse(session.course),
         );
       }

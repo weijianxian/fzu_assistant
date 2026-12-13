@@ -399,6 +399,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noScheduleData => 'No schedule data';
 
   @override
+  String get scheduleRefreshFailed =>
+      'Couldn’t refresh the schedule. Showing saved courses';
+
+  @override
   String get monday => 'Mon';
 
   @override
@@ -2611,15 +2615,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get academicChangesSubtitle =>
-      'View grade and exam changes found after queries.';
+      'View changes to your schedule, grades and exams';
 
   @override
   String get academicChangesDescription =>
-      'Records the latest 100 grade and exam changes after the first query; tap an entry to mark it read.';
+      'The latest 100 changes since your first query appear here. Tap an entry to mark it as read';
 
   @override
-  String get academicChangesEmpty =>
-      'No changes yet. Query your grades or exams first.';
+  String get academicChangesEmpty => 'No changes yet';
+
+  @override
+  String get academicChangeCourseAdded => 'Course added';
+
+  @override
+  String get academicChangeCourseChanged => 'Course schedule changed';
+
+  @override
+  String get academicChangeCourseRemoved => 'Course removed';
+
+  @override
+  String academicCourseWeeks(int start, int end) {
+    return 'Weeks $start–$end';
+  }
+
+  @override
+  String get academicCourseCancelled => 'Class cancelled';
 
   @override
   String get academicChangesMarkRead => 'Mark all as read';

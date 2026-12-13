@@ -198,15 +198,8 @@ List<Map<String, Object>> _recurringEvents({
   DateTime? adjustedTime(int week, int weekday, int period, bool end) {
     if (week < 1 || weekday < 1 || weekday > 7 || period < 1) return null;
     if (!end && period > maxCoursePeriod) return null;
-    final times = coursePeriodTimes[period.clamp(1, maxCoursePeriod) - 1];
-    final parts = (end ? times.$2 : times.$1).split(':');
-    return monday.add(
-      Duration(
-        days: (week - 1) * 7 + weekday - 1,
-        hours: int.parse(parts[0]) - 8,
-        minutes: int.parse(parts[1]),
-      ),
-    );
+    final day = monday.add(Duration(days: (week - 1) * 7 + weekday - 1));
+    return coursePeriodInstant(day, period.clamp(1, maxCoursePeriod), end: end);
   }
 
   final adjustments = <String, List<CourseAdjustRule>>{};

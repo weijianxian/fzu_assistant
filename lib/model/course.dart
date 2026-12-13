@@ -1,3 +1,13 @@
+import 'package:fzu_assistant/constants/course_periods.dart';
+
+bool _validSlot(int week, int weekday, int first, int last) =>
+    week > 0 &&
+    weekday >= 1 &&
+    weekday <= 7 &&
+    first >= 1 &&
+    first <= last &&
+    last <= maxCoursePeriod;
+
 class TermInfo {
   final List<String> terms;
   final String viewState;
@@ -30,6 +40,10 @@ class CourseScheduleRule {
     required this.single,
     required this.double,
   });
+
+  bool get isValid =>
+      endWeek >= startWeek &&
+      _validSlot(startWeek, weekday, startClass, endClass);
 
   Map<String, dynamic> toJson() => {
     'location': location,
@@ -79,6 +93,10 @@ class CourseAdjustRule {
     required this.newEndClass,
     required this.newLocation,
   });
+
+  bool get isValid =>
+      _validSlot(oldWeek, oldWeekday, oldStartClass, oldEndClass) &&
+      (canceled || _validSlot(newWeek, newWeekday, newStartClass, newEndClass));
 
   Map<String, dynamic> toJson() => {
     'oldWeek': oldWeek,
@@ -136,6 +154,37 @@ class Course {
     this.syllabus = '',
     this.lessonplan = '',
   });
+
+  static ({List<Course> courses, int? updatedAt})? cachedTerm(Object? entry) {
+    if (entry is! Map || entry['courses'] is! List) return null;
+    final timestamp = entry['updatedAt'];
+    final rows = entry['courses'] as List;
+    try {
+      final courses = <Course>[];
+      for (final row in rows) {
+        final course = Course.fromJson(Map<String, dynamic>.from(row as Map));
+        // 旧数据缺字段时 fromJson 可能将节次补为 0。损坏的学期不能替换日历。
+        if (course.name.trim().isEmpty ||
+            course.scheduleRules.any((rule) => !rule.isValid) ||
+            course.adjustRules.any((rule) => !rule.isValid)) {
+          return null;
+        }
+        courses.add(course);
+      }
+      return (
+        courses: courses,
+        updatedAt: switch (timestamp) {
+          int milliseconds => milliseconds,
+          String text when RegExp(r'(Z|[+-]\d{2}:\d{2})$').hasMatch(text) =>
+            DateTime.tryParse(text)?.millisecondsSinceEpoch,
+          _ => null,
+        },
+      );
+    } on TypeError {
+      // 无法还原的旧课表不应阻止读取独立考场缓存或重新联网。
+      return null;
+    }
+  }
 
   Map<String, dynamic> toJson() => {
     'type': type,

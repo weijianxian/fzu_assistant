@@ -1,10 +1,16 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fzu_assistant/common/utils/cache_helper.dart';
+import 'package:fzu_assistant/constants/sp_keys.dart';
+import 'package:fzu_assistant/model/course.dart';
+import 'package:fzu_assistant/service/academic_changes_service.dart';
 import 'package:fzu_assistant/service/api/academic_service.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
+import 'package:fzu_assistant/service/api/course_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fixtures/lectures_fixture.dart';
@@ -14,7 +20,8 @@ class ExamAdapter extends LecturesFixtureAdapter {
   bool fail = false;
   String page = '''
     <table id="ContentPlaceHolder1_DataList_xxk">
-      <tr><td>header</td></tr><tr><td>columns</td></tr>
+      <tr><td colspan="12">选课结果</td></tr>
+      <tr><td>类别</td><td>课程名称</td><td colspan="10">其他</td></tr>
       <tr style="background:white">
         <td>必修</td><td>高等数学</td><td></td><td></td><td><span>3</span></td>
         <td>必修</td><td>考试</td><td>李老师</td><td></td>
@@ -105,6 +112,39 @@ void main() {
     );
   });
 
+  test('前台读无样式课程，拒绝残缺记录并持久化有效的空课表', () async {
+    final service = CourseService();
+    const term = '202601';
+    final original = adapter.page;
+    adapter.page = original.replaceAll(' style="background:white"', '');
+    expect(
+      (await service.getCourses(term, useCache: false)).single.name,
+      '高等数学',
+    );
+    final saved = await CacheHelper.loadMap(SpKeys.cacheCoursesMap);
+    for (final invalid in [
+      original.replaceFirst('<td></td><td></td>', '<td></td>'),
+      original.replaceFirst('课程名称', '异常'),
+      original.replaceFirst('高等数学', ''),
+    ]) {
+      adapter.page = invalid;
+      await expectLater(
+        service.getCourses(term, useCache: false),
+        throwsStateError,
+      );
+      expect(await CacheHelper.loadMap(SpKeys.cacheCoursesMap), saved);
+    }
+    adapter.page = original.replaceFirst(
+      RegExp('<tr style=.*?</tr>', dotAll: true),
+      '',
+    );
+    expect(await service.getCourses(term, useCache: false), isEmpty);
+    adapter.fail = true;
+    expect(await service.getCourses(term), isEmpty);
+    final cache = await CacheHelper.loadMap(SpKeys.cacheCoursesMap);
+    expect(cache[term]['updatedAt'], isA<int>());
+  });
+
   test('缺失有效课表报错，不把上次考场缓存清空', () async {
     final service = AcademicService();
     await service.getExamRooms('202601', useCache: false);
@@ -116,5 +156,131 @@ void main() {
     api.usingCachedSession.value = true;
     final exams = await service.getExamRooms('202601');
     expect(exams.single.courseName, '高等数学');
+  });
+
+  test('夜间课表更新后离线首页与考场都使用较新的考试时间，空学期也能覆盖旧安排', () async {
+    final service = AcademicService();
+    const term = '202601';
+    final initial = await service.getExamRooms(term, useCache: false);
+    expect(initial.single.time, '14:00-16:00');
+    final history = AcademicChangesService.instance.value;
+    api.usingCachedSession.value = true;
+    adapter.requests.clear();
+    final next = Course.fromJson({
+      'name': '高等数学',
+      'rawExamTime': '2026年11月6日15:00-17:00旗山 西2-102',
+    });
+    Future<void> sync(List<Course> courses) =>
+        CacheHelper.saveForKey(SpKeys.cacheCoursesMap, term, {
+          'updatedAt': DateTime.now().millisecondsSinceEpoch + 60000,
+          'courses': courses.map((course) => course.toJson()).toList(),
+        });
+    await sync([next]);
+    final home = await service.getSchedule(
+      CourseService(),
+      term,
+      useCache: true,
+      west2AdjustmentsEnabled: false,
+    );
+    expect(home.exams.single.time, '15:00-17:00');
+    expect((await service.getExamRooms(term)).single.time, '15:00-17:00');
+    final (selected, rooms) = await service.getExamRoomsForPreferredTerm('');
+    expect(selected, term);
+    expect(rooms.single.location, '旗山 西2-102');
+    await sync([]);
+    expect(await service.getExamRooms(term), isEmpty);
+    expect(adapter.requests, isEmpty);
+    expect(AcademicChangesService.instance.value, history);
+  });
+
+  test('仅有课表的学期也能离线选择，独立考场刷新后按较新的考场缓存显示', () async {
+    const term = '202601';
+    final service = AcademicService();
+    await CacheHelper.saveForKey(SpKeys.cacheCoursesMap, term, {
+      'updatedAt': 1,
+      'courses': [
+        {'name': '高等数学', 'rawExamTime': '2026年11月6日08:00-10:00旗山'},
+      ],
+    });
+    await CacheHelper.saveForKey(SpKeys.cacheExamRoomsMap, '202502', [
+      {'courseName': '旧版考场', 'time': '12:00-13:00'},
+    ]);
+    api.usingCachedSession.value = true;
+    final (selected, exams) = await service.getExamRoomsForPreferredTerm('');
+    expect(selected, term);
+    expect(service.cachedExamTerms, ['202601', '202502']);
+    expect(exams.single.time, '08:00-10:00');
+    expect((await service.getExamRooms('202502')).single.courseName, '旧版考场');
+    expect(adapter.requests, isEmpty);
+    api.usingCachedSession.value = false;
+    await service.getExamRooms(term, useCache: false);
+    api.usingCachedSession.value = true;
+    final home = await service.getSchedule(
+      CourseService(),
+      term,
+      useCache: true,
+      west2AdjustmentsEnabled: false,
+    );
+    expect(home.exams.single.time, '14:00-16:00');
+  });
+
+  test('一份缓存行损坏时仍可离线读取另一份有效数据', () async {
+    const term = '202601';
+    final service = AcademicService();
+    api.usingCachedSession.value = true;
+    await CacheHelper.saveForKey(SpKeys.cacheCoursesMap, term, {
+      'courses': [null],
+    });
+    await CacheHelper.saveForKey(SpKeys.cacheExamRoomsMap, term, [
+      {'courseName': '旧版考试'},
+    ]);
+    expect((await service.getExamRooms(term)).single.courseName, '旧版考试');
+    await CacheHelper.saveForKey(SpKeys.cacheCoursesMap, term, {
+      'courses': [
+        {'name': '课表中的考试', 'rawExamTime': '2026年11月6日15:00-17:00'},
+      ],
+    });
+    await CacheHelper.saveForKey(SpKeys.cacheExamRoomsMap, term, {
+      'rooms': [null],
+      'updatedAt': 1,
+    });
+    expect((await service.getExamRooms(term)).single.courseName, '课表中的考试');
+    expect(adapter.requests, isEmpty);
+  });
+
+  test('首页等待调休时考场先刷新，迟到的首页结果沿用新考场', () async {
+    final service = AcademicService();
+    final started = Completer<void>();
+    final release = Completer<void>();
+    final holiday = Dio();
+    addTearDown(holiday.close);
+    holiday.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (request, handler) async {
+          started.complete();
+          await release.future;
+          handler.resolve(
+            Response(
+              requestOptions: request,
+              data: {'code': 10000, 'data': []},
+            ),
+          );
+        },
+      ),
+    );
+    final pending = service.getSchedule(
+      CourseService(holidayClient: holiday),
+      '202601',
+      useCache: false,
+      west2AdjustmentsEnabled: true,
+    );
+    await started.future;
+    adapter.page = adapter.page.replaceFirst('14:00-16:00', '15:00-17:00');
+    await service.getExamRooms('202601', useCache: false);
+    release.complete();
+    final schedule = await pending;
+    expect(schedule.exams.single.time, '15:00-17:00');
+    expect((await service.getExamRooms('202601')).single.time, '15:00-17:00');
+    expect(AcademicChangesService.instance.value, isEmpty);
   });
 }

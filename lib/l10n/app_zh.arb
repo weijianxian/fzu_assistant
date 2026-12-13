@@ -184,6 +184,7 @@
     "desription": "thisWeek"
   },
   "noScheduleData": "暂无课程数据",
+  "scheduleRefreshFailed": "课表刷新失败，当前显示本地课程",
   "@noScheduleData": {
     "description": "noScheduleData"
   },
@@ -1405,9 +1406,15 @@
   "calendarExportBusy": "正在导出…",
   "calendarExportSaved": "日历文件已导出",
   "academicChanges": "学业动态",
-  "academicChangesSubtitle": "查看查询后发现的成绩和考试变化。",
-  "academicChangesDescription": "首次查询建立基线，后续成功查询时记录成绩与考试变化，保留最近 100 条；点击记录标为已读。",
-  "academicChangesEmpty": "暂无变化记录，请先查询成绩或考试。",
+  "academicChangesSubtitle": "查看课表、成绩和考试变化",
+  "academicChangesDescription": "显示首次查询后的最近 100 条变化，点击记录标为已读",
+  "academicChangesEmpty": "暂无变化记录",
+  "academicChangeCourseAdded": "新增课程",
+  "academicChangeCourseChanged": "课程安排变更",
+  "academicChangeCourseRemoved": "课程已移除",
+  "academicCourseWeeks": "第 {start}–{end} 周",
+  "@academicCourseWeeks": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}},
+  "academicCourseCancelled": "停课",
   "academicChangesMarkRead": "全部标为已读",
   "academicChangeGradeAdded": "新成绩",
   "academicChangeGradeChanged": "成绩变更",

@@ -9,6 +9,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
+import 'package:fzu_assistant/model/calendar.dart';
 import 'package:fzu_assistant/service/academic_changes_service.dart';
 import 'package:fzu_assistant/service/api/academic_service.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
@@ -41,6 +42,8 @@ class _DelayedAdapter extends ChangesAdapter {
   String? expiryPath, expiryMethod;
   bool expiryAsGbkHtml = false;
   bool expired = false;
+  int calendarStatus = 200;
+  String? calendarHtml;
 
   @override
   Future<ResponseBody> fetch(
@@ -84,11 +87,12 @@ class _DelayedAdapter extends ChangesAdapter {
       response = ResponseBody.fromBytes(
         gbk.encode(
           options.method == 'GET'
-              ? '当前学期：$_term<select name="xq">'
-                    '<option value="$_termId">学期</option></select>'
+              ? calendarHtml ??
+                    '当前学期：$_term<select name="xq">'
+                        '<option value="$_termId">学期</option></select>'
               : '<table></table><table><tr><td>9月1日为开学</td></tr></table>',
         ),
-        200,
+        calendarStatus,
       );
     } else {
       response = await super.fetch(options, requestStream, cancelFuture);
@@ -128,6 +132,62 @@ void main() {
     if (!adapter.release.isCompleted) adapter.release.complete();
     await api.clearSession();
     api.dio.httpClientAdapter = previousAdapter;
+  });
+
+  test('校历错误响应不落盘，旧空缓存可恢复，强制刷新失败保留有效校历', () async {
+    await CacheHelper.saveMap(SpKeys.cacheSchoolCalendar, {
+      'currentTerm': '',
+      'terms': [],
+    });
+    adapter.calendarStatus = 503;
+    await expectLater(academic.loadOrFetchCalendar(), throwsFormatException);
+    adapter.calendarStatus = 200;
+    final valid = await academic.loadOrFetchCalendar();
+    expect(valid.terms.single.term, _term);
+    for (final html in [
+      '<p>维护中</p>',
+      '<select name="xq"><option value="2026012026023020270124">学期</option></select>',
+    ]) {
+      adapter.calendarHtml = html;
+      await expectLater(
+        academic.loadOrFetchCalendar(useCache: false),
+        throwsFormatException,
+      );
+      expect((await academic.loadOrFetchCalendar()).toJson(), valid.toJson());
+    }
+  });
+
+  test('学期最后一天按北京时间整天计算，假期优先最近的下一学期', () {
+    const calendar = SchoolCalendar(
+      currentTerm: 'A',
+      terms: [
+        CalTerm(
+          termId: 'C',
+          schoolYear: '2027',
+          term: 'C',
+          startDate: '2027-09-01',
+          endDate: '2028-01-30',
+        ),
+        CalTerm(
+          termId: 'A',
+          schoolYear: '2026',
+          term: 'A',
+          startDate: '2026-09-01',
+          endDate: '2027-01-24',
+        ),
+        CalTerm(
+          termId: 'B',
+          schoolYear: '2027',
+          term: 'B',
+          startDate: '2027-02-15',
+          endDate: '2027-07-01',
+        ),
+      ],
+    );
+    String termAt(DateTime now) =>
+        AcademicService.getCurrentTermFromCalendar(calendar, now: now);
+    expect(termAt(DateTime.utc(2027, 1, 24, 15, 59)), 'A');
+    expect(termAt(DateTime.utc(2027, 1, 24, 16)), 'B');
   });
 
   final requests = [
@@ -294,6 +354,42 @@ void main() {
     expect(sp.getString(AcademicChangesService.storageKey), history);
     expect(AcademicChangesService.instance.value, isEmpty);
   });
+
+  for (final refreshHome in [false, true]) {
+    test('较早的首页选课请求最后返回，保留后发的${refreshHome ? "课表和考场" : "独立考场"}结果', () async {
+      adapter.heldPath = '/xkjg_list.aspx';
+      adapter.heldMethod = 'POST';
+      final first = academic.getSchedule(
+        courses,
+        _term,
+        useCache: false,
+        west2AdjustmentsEnabled: false,
+      );
+      await adapter.arrived.future;
+      adapter.page = adapter.page
+          .replaceFirst('高等数学', '新的课程')
+          .replaceFirst('14:00-16:00', '15:00-17:00');
+      if (refreshHome) {
+        await academic.getSchedule(
+          courses,
+          _term,
+          useCache: false,
+          west2AdjustmentsEnabled: false,
+        );
+      } else {
+        await academic.getExamRooms(_term, useCache: false);
+      }
+      adapter.release.complete();
+      final result = await first;
+      expect(result.exams.single.time, '15:00-17:00');
+      if (refreshHome) expect(result.courses.single.name, '新的课程');
+      api.usingCachedSession.value = true;
+      final cached = await academic.getExamRooms(_term);
+      expect(cached.single.courseName, '新的课程');
+      expect(cached.single.time, '15:00-17:00');
+      expect(AcademicChangesService.instance.value, isEmpty);
+    });
+  }
 
   test('persistCache false 保持不写课表缓存', () async {
     final result = await courses.getCourses(

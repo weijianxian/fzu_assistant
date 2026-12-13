@@ -4,12 +4,10 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
-import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
-import 'package:fzu_assistant/model/calendar.dart';
-import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/course_live_update.dart';
 import 'package:fzu_assistant/model/next_course_widget.dart';
+import 'package:fzu_assistant/service/schedule_cache.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
 import 'package:fzu_assistant/service/course_reminder_service.dart';
@@ -540,10 +538,8 @@ class WindowsCourseNotifications with WidgetsBindingObserver {
     String account,
     DateTime now,
   ) async {
-    final calendar = await CacheHelper.loadMap(SpKeys.cacheSchoolCalendar);
-    final caches = await CacheHelper.loadMap(SpKeys.cacheCoursesMap);
-    final holidays = await CacheHelper.loadMap(
-      SpKeys.cacheHolidayAdjustmentsMap,
+    final schedule = await ScheduleCache.load(
+      useWest2Adjustments: settings.useWest2Adjustments,
     );
     final locale =
         settings.currentLocale ??
@@ -551,32 +547,10 @@ class WindowsCourseNotifications with WidgetsBindingObserver {
     final l10n = await AppLocalizations.delegate.load(
       Locale(locale.languageCode == 'zh' ? 'zh' : 'en'),
     );
-    final coursesByTerm = <String, List<Course>>{};
-    for (final entry in caches.entries) {
-      final raw = entry.value;
-      if (raw is! Map || raw['courses'] is! List) continue;
-      try {
-        var courses = (raw['courses'] as List)
-            .map(
-              (value) =>
-                  Course.fromJson(Map<String, dynamic>.from(value as Map)),
-            )
-            .toList();
-        if (settings.useWest2Adjustments) {
-          courses = CourseService.applyHolidayAdjustments(
-            courses,
-            (holidays[entry.key] as List?) ?? [],
-          );
-        }
-        coursesByTerm[entry.key] = courses;
-      } catch (_) {
-        // Leave damaged coverage unknown. Do not announce a false free day.
-      }
-    }
     final snapshot = NextCourseWidgetSnapshot.build(
       account: account,
-      terms: calendar.isEmpty ? [] : SchoolCalendar.fromJson(calendar).terms,
-      coursesByTerm: coursesByTerm,
+      terms: schedule.calendar.terms,
+      coursesByTerm: schedule.coursesByTerm,
       now: now,
       autoAdjust: settings.autoAdjustCourse.value,
       hiddenSessions: settings.hiddenCourseSessions.value,
@@ -584,9 +558,6 @@ class WindowsCourseNotifications with WidgetsBindingObserver {
       locale: l10n.localeName,
       totalScheduleWeeks: CourseService.totalScheduleWeeks,
     );
-    final validCaches = {
-      for (final key in coursesByTerm.keys) key: caches[key],
-    };
     return WindowsCourseNotificationData(
       snapshot: snapshot,
       reminders: settings.courseReminderEnabled.value
@@ -594,9 +565,7 @@ class WindowsCourseNotifications with WidgetsBindingObserver {
               settings: settings,
               account: account,
               l10n: l10n,
-              calendar: calendar,
-              caches: validCaches,
-              holidays: holidays,
+              schedule: schedule,
               now: now,
               customCourses: CustomCourseStore.instance.value,
             )

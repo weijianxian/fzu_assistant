@@ -13,7 +13,7 @@ import 'package:fzu_assistant/service/api/academic_service.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
 import 'package:fzu_assistant/service/widget_sync_service.dart';
-import 'package:fzu_assistant/common/widget/layout/app_scaffold.dart';
+import 'package:fzu_assistant/common/widgets.dart';
 
 class SchedulePage extends HookWidget {
   final ValueNotifier<int>? jumpToWeekTrigger;
@@ -26,7 +26,6 @@ class SchedulePage extends HookWidget {
     final l10n = AppLocalizations.of(context)!;
     final customStore = CustomCourseStore.instance;
     useValueListenable(customStore);
-    final localController = usePageController();
     final courses = useState<List<Course>>([]);
     final examRooms = useState<List<ExamRoomInfo>>([]);
     final displayWeek = useState<int>(1);
@@ -34,94 +33,89 @@ class SchedulePage extends HookWidget {
     final error = useState<String?>(null);
     final service = useMemoized(() => CourseService());
     final academic = useMemoized(() => AcademicService());
-    final pageController = useState<PageController?>(null);
-    final firstMonday = useState<DateTime?>(null);
     final currentLoadedTerm = useState<String?>(null);
+    final openingWeek = useState<int?>(null);
+    final pageController = usePageController(
+      initialPage: (openingWeek.value ?? 1) - 1,
+      keys: [openingWeek.value, currentLoadedTerm.value],
+    );
+    final firstMonday = useState<DateTime?>(null);
     final currentWeek = useState<int>(1);
     final currentTerm = useState<String>('');
     final refreshSerial = useRef(0);
 
-    Future<int?> refresh(String term, {bool useCache = true}) async {
+    Future<void> refresh(
+      String term, {
+      bool useCache = true,
+      bool refreshCached = false,
+    }) async {
       refreshSerial.value += 1;
       final serial = refreshSerial.value;
       bool isLatest() => context.mounted && serial == refreshSerial.value;
 
       error.value = null;
       loading.value = true;
-      var week = 1;
       try {
-        final list = await service.getCourses(
+        final schedule = await academic.getSchedule(
+          service,
           term,
           useCache: useCache,
           west2AdjustmentsEnabled: settings.useWest2Adjustments,
         );
-        if (!isLatest()) return null;
-        courses.value = list;
+        if (!isLatest()) return;
+        final fm = await service.getFirstMondayForTerm(term);
+        if (!isLatest()) return;
+        courses.value = schedule.courses;
+        examRooms.value = schedule.exams;
         currentLoadedTerm.value = term;
         if (service.cachedTerms.isNotEmpty) {
           settings.termsKey.value = service.cachedTerms;
         }
 
-        final fm = await service.getFirstMondayForTerm(term);
-        if (!isLatest()) return null;
         firstMonday.value = fm;
-
-        if (fm != null) {
-          week = CourseService.getWeekFromFirstMonday(fm);
-          currentWeek.value = week;
+        final week = fm == null ? 1 : CourseService.getWeekFromFirstMonday(fm);
+        currentWeek.value = week;
+        if (openingWeek.value == null) {
+          openingWeek.value = week;
+          displayWeek.value = week;
         }
 
-        // 考场缓存缺失时仍保留课表日期和当前周次。
-        final exams = await academic.getExamRooms(term, useCache: useCache);
-        if (!isLatest()) return null;
-        examRooms.value = exams;
+        if (refreshCached &&
+            schedule.fromCache &&
+            ApiClient.instance.studentId != null &&
+            !ApiClient.instance.usingCachedSession.value) {
+          await refresh(term, useCache: false);
+        }
       } catch (e) {
-        if (!isLatest()) return null;
-        if (courses.value.isEmpty) error.value = e.toString();
+        if (!isLatest()) return;
+        error.value = e.toString();
       } finally {
         if (isLatest()) loading.value = false;
       }
-      return week;
     }
 
-    // 初始化：校历 → 当前学期 → 课表 → 创建 PageController
+    Future<void> initialize() async {
+      final serial = ++refreshSerial.value;
+      bool isLatest() => context.mounted && serial == refreshSerial.value;
+      error.value = null;
+      loading.value = true;
+      try {
+        final cal = await academic.loadOrFetchCalendar();
+        if (!isLatest()) return;
+        currentTerm.value = AcademicService.getCurrentTermFromCalendar(cal);
+        final selected = settings.selectedSemesterKey.value;
+        final target = selected.isNotEmpty ? selected : currentTerm.value;
+        if (target.isEmpty) throw const FormatException('未获取到有效学期');
+        await refresh(target, refreshCached: true);
+      } catch (e) {
+        if (isLatest()) error.value = e.toString();
+      } finally {
+        if (isLatest()) loading.value = false;
+      }
+    }
+
     useEffect(() {
-      () async {
-        try {
-          final cal = await AcademicService().loadOrFetchCalendar();
-          currentTerm.value = AcademicService.getCurrentTermFromCalendar(cal);
-
-          final selected = settings.selectedSemesterKey.value;
-          final targetTerm = selected.isNotEmpty ? selected : currentTerm.value;
-          if (targetTerm.isEmpty) {
-            loading.value = false;
-            return;
-          }
-
-          final hasCachedData = await Future.wait([
-            service.hasCachedCourses(targetTerm),
-            academic.hasCachedExamRooms(targetTerm),
-          ]);
-          final latestSelected = settings.selectedSemesterKey.value;
-          final latestTarget = latestSelected.isNotEmpty
-              ? latestSelected
-              : currentTerm.value;
-          if (latestTarget != targetTerm) return;
-
-          // 先从缓存加载，快速显示
-          final week = await refresh(targetTerm);
-          if (week == null || !context.mounted) return;
-          pageController.value = PageController(initialPage: week - 1);
-          displayWeek.value = week;
-
-          if (hasCachedData.every((cached) => cached)) {
-            // 异步强制刷新，更新最新数据
-            refresh(targetTerm, useCache: false);
-          }
-        } catch (e) {
-          if (context.mounted) error.value = e.toString();
-        }
-      }();
+      initialize();
       return null;
     }, []);
 
@@ -144,13 +138,20 @@ class SchedulePage extends HookWidget {
         final selected = settings.selectedSemesterKey.value;
         // 确定目标学期：手动选的 或 自动取当前学期
         final target = selected.isNotEmpty ? selected : currentTerm.value;
-        if (target.isEmpty || target == currentLoadedTerm.value) return;
+        if (target == currentLoadedTerm.value) return;
 
         courses.value = [];
+        examRooms.value = [];
+        firstMonday.value = null;
+        currentWeek.value = 1;
         currentLoadedTerm.value = null;
         displayWeek.value = 1;
-        pageController.value = PageController(initialPage: 0);
-        refresh(target, useCache: selected.isEmpty);
+        openingWeek.value = null;
+        if (currentTerm.value.isEmpty) {
+          initialize();
+        } else {
+          refresh(target, useCache: selected.isEmpty);
+        }
       }
 
       settings.selectedSemesterKey.addListener(onSemesterChanged);
@@ -176,9 +177,8 @@ class SchedulePage extends HookWidget {
     useEffect(() {
       if (trigger == null) return null;
       void onTrigger() {
-        final pc = pageController.value;
-        if (pc != null && currentWeek.value > 0) {
-          pc.animateToPage(
+        if (pageController.hasClients && currentWeek.value > 0) {
+          pageController.animateToPage(
             currentWeek.value - 1,
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOut,
@@ -188,7 +188,7 @@ class SchedulePage extends HookWidget {
 
       trigger.addListener(onTrigger);
       return () => trigger.removeListener(onTrigger);
-    }, [trigger]);
+    }, [trigger, pageController]);
 
     final displayTerm =
         currentLoadedTerm.value ??
@@ -199,13 +199,25 @@ class SchedulePage extends HookWidget {
       ApiClient.instance.studentId ?? '',
       displayTerm,
     );
-    final pc =
-        pageController.value ?? (custom.isNotEmpty ? localController : null);
+    final pc = courses.value.isNotEmpty || custom.isNotEmpty
+        ? pageController
+        : null;
     final isLandscape = context.isLandscape;
     void addCustomCourse() => context.pushNamed(
       AppRoutes.customCourseEdit,
       arguments: CustomCourseEditArgs(term: displayTerm),
     );
+    Future<void> refreshActiveTerm() async {
+      if (currentTerm.value.isEmpty) {
+        await initialize();
+        return;
+      }
+      final selected = settings.selectedSemesterKey.value;
+      await refresh(
+        selected.isNotEmpty ? selected : currentTerm.value,
+        useCache: false,
+      );
+    }
 
     final body = _ScheduleBody(
       term: displayTerm,
@@ -216,19 +228,22 @@ class SchedulePage extends HookWidget {
       pageController: pc,
       displayWeek: displayWeek,
       firstMonday: firstMonday.value,
-      onRetry: () {
-        final selected = settings.selectedSemesterKey.value;
-        final target = selected.isNotEmpty ? selected : currentTerm.value;
-        if (target.isNotEmpty) refresh(target);
-      },
-      onRefresh: () async {
-        final selected = settings.selectedSemesterKey.value;
-        final target = selected.isNotEmpty ? selected : currentTerm.value;
-        if (target.isNotEmpty) await refresh(target, useCache: false);
-      },
+      onRefresh: refreshActiveTerm,
     );
 
     return AppScaffold(
+      bottomNavigationBar: error.value != null && pc != null
+          ? AppBottomBar(
+              child: ListTile(
+                leading: const Icon(Icons.error_outline),
+                title: Text(l10n.scheduleRefreshFailed),
+                trailing: TextButton(
+                  onPressed: refreshActiveTerm,
+                  child: Text(l10n.retry),
+                ),
+              ),
+            )
+          : null,
       appBar: isLandscape
           ? null
           : AppBar(
@@ -309,7 +324,6 @@ class _ScheduleBody extends StatelessWidget {
   final PageController? pageController;
   final ValueNotifier<int> displayWeek;
   final DateTime? firstMonday;
-  final VoidCallback onRetry;
   final Future<void> Function() onRefresh;
 
   const _ScheduleBody({
@@ -321,38 +335,24 @@ class _ScheduleBody extends StatelessWidget {
     required this.pageController,
     required this.displayWeek,
     required this.firstMonday,
-    required this.onRetry,
     required this.onRefresh,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (loading && (courses.isEmpty || pageController == null)) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (error != null && courses.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(AppLocalizations.of(context)!.loadingFailed(error!)),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: onRetry,
-              child: Text(AppLocalizations.of(context)!.retry),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (courses.isEmpty) {
-      return Center(child: Text(AppLocalizations.of(context)!.noScheduleData));
-    }
-
     if (pageController == null) {
-      return const Center(child: CircularProgressIndicator());
+      if (loading) return const Center(child: CircularProgressIndicator());
+      final l10n = AppLocalizations.of(context)!;
+      if (error == null && ApiClient.instance.usingCachedSession.value) {
+        return Center(child: Text(l10n.noScheduleData));
+      }
+      return AppRefreshPrompt(
+        message: error == null
+            ? l10n.noScheduleData
+            : l10n.loadingFailed(error!),
+        actionLabel: error == null ? l10n.refresh : l10n.retry,
+        onRefresh: onRefresh,
+      );
     }
 
     return PageView.builder(

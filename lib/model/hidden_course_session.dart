@@ -28,6 +28,7 @@ class HiddenCourseSession {
     required this.endClass,
   });
 
+  // 日历导出和同步也用此编码生成事件 UID。
   static String keyForCourse(Course course) => jsonEncode([
     course.name,
     course.teacher,
@@ -35,10 +36,30 @@ class HiddenCourseSession {
     course.electiveType,
   ]);
 
+  // CustomCourse.courseType 已包含账号、学期和稳定 ID。
+  static String keyForHiding(Course course) =>
+      course.type.startsWith('custom:') ? course.type : keyForCourse(course);
+
+  String get matchingCourseKey {
+    // 旧版将自定义课程也写成 [名称, 教师, 类型, 选修类型]。
+    if (!courseKey.startsWith('[') || !courseKey.contains('custom:')) {
+      return courseKey;
+    }
+    try {
+      if (jsonDecode(courseKey) case [String _, String _, String type, String _]
+          when type.startsWith('custom:')) {
+        return type;
+      }
+    } on FormatException {
+      // 其他格式的键仍按原值精确匹配。
+    }
+    return courseKey;
+  }
+
   String get key => jsonEncode([
     account,
     term,
-    courseKey,
+    matchingCourseKey,
     week,
     weekday,
     startClass,

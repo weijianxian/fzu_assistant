@@ -60,7 +60,7 @@ lib/
     hooks/
       use_async_data.dart # 通用查询 Hook：加载/错误/更新时间/刷新，卸载保护及最新请求优先
     utils/               # 工具函数
-      cache_helper.dart  # 缓存辅助工具
+      cache_helper.dart  # JSON 缓存批量读取及按键串行合并学期数据
       html_utils.dart    # HTML 解析工具
       context_ext.dart   # BuildContext 扩展（isLandscape 方向判断）
       course_sessions.dart # 课表共用的课程筛选与节次时间
@@ -74,7 +74,8 @@ lib/
       input/password_field.dart # 教务和 SSO 登录共用密码框、显隐按钮及自动填充
       layout/desktop_window_frame.dart # Windows 全局窗口壳（自绘标题栏、提示 Overlay、内容裁剪与顶部缩放）
       layout/split_navigation_page.dart # 横屏两栏导航（左 1/3 功能按钮、右 2/3 独立详情导航）
-      tool_page_wrapper.dart  # 工具页包装器（loading/error/refresh/footer，支持 child 和 slivers 两种模式）
+      layout/tool_page_wrapper.dart  # 工具页包装器（loading/error/refresh/footer，支持 child 和 slivers 两种模式）
+      feedback/app_refresh_prompt.dart # 有旧数据时的刷新失败提示和重试
       masonry_sliver_grid.dart # 瀑布流网格封装（SliverMasonryGrid.extent + 断点常量）
       section.dart       # 区域组件
       term_selector_button.dart # 学期选择按钮
@@ -158,6 +159,7 @@ lib/
       kv_tile.dart       # 通用键值对列表项组件（支持 onTap 编辑）
   service/               # 业务逻辑
     auth_storage.dart    # 凭据存储
+    schedule_cache.dart  # 小组件、提醒、日历、主题预览共用的按学期解码与调休处理，损坏的学期视为未知
     account_service.dart # 当前教务/SSO 会话状态与退出清理；教务退出先清 SSO 再清凭据和账号缓存
     captcha_solver.dart  # 验证码识别
     update_service.dart  # 更新检查服务
@@ -175,7 +177,11 @@ lib/
     android_permissions_service.dart # 应用预期权限的实际授权状态读取和系统权限设置跳转
     api/                 # API 相关服务
       api_client.dart    # Dio 单例与请求会话代次；显式登录/退出使旧请求失效，同账号自动续会话可重试并继续保存有效结果；studentId 为稳定学号，userId 为会话 identifier
-      academic_service.dart # 教务处数据抓取（GPA/成绩/考场/校历/空教室/通知/讲座）
+      academic_service.dart # 教务查询兼容入口、培养计划、成绩、学分、空教室和通知
+      academic_calendar_service.dart # 校历、学期与事件查询
+      exam_room_service.dart # 独立考场查询及首页课表与考试的联合加载
+      lecture_service.dart # 嘉锡讲坛报名、取消、出勤和学分
+      evaluation_service.dart # 教师和教材评议表单、验证码和回执核验
       notice_detail_service.dart # 独立读取公开教务通知，解析段落、列表及附件
       user_service.dart  # 用户信息
       sso_service.dart   # 独立 Dio/CookieJar，SSO 加密、短信验证及学习中心 OAuth token 换取；按教务账号隔离安全存储
@@ -231,11 +237,11 @@ lib/
 
 ## 学业动态
 
-- `model/academic_change.dart`、`service/academic_changes_service.dart` 和 `screen/toolbox/academic_changes/academic_changes_page.dart` 提供本地成绩与考试变化记录；工具箱提供入口，成绩和考场页显示可跨启动恢复的未读提示。仅在成功获取最新官方数据后比对，首次建立基线不提示，识别新成绩、分数变化和考试新增/变更/撤回；忽略返回顺序、重复或无法解析记录造成的伪变化，考试查询要求完整课程行且不依赖行样式，截断响应不得清空缓存或记录撤回。保留最近 100 条，支持逐条或全部已读。基线与记录均不参与 WebDAV 同步；退出清除，账号、请求代次和串行写入防止旧响应污染。此阶段不新增轮询、夜间任务或系统推送。
+- `model/academic_change.dart`、`service/academic_changes_service.dart` 和 `screen/toolbox/academic_changes/academic_changes_page.dart` 提供本地课表、成绩与考试变化记录。工具箱提供入口，成绩和考场页分别显示对应类型的未读提示。仅在成功获取最新官方数据后比对，首次建立基线时静默。记录新成绩、分数变化和考试新增/变更/撤回。课程按学期、名称与类别比对增减、教师、上课时间地点与教务调课，详情只展示有变化的安排。课程比对在叠加调休、自定义与隐藏课程之前进行，同名冲突、无法识别的课表行沿用上次确定的基线。忽略返回顺序与重复行，课表及考试查询要求完整课程行且不依赖行样式，截断响应不得清空缓存或记录撤回。保留最近 100 条，支持逐条或全部已读，跨启动恢复。基线与记录仅存本地，退出清除，账号、请求代次和串行写入防止旧响应污染。
 
 ## 考场查询
 
-- 考试安排复用 `CourseService` 的选课结果，从 `rawExamTime` 提取日期、时间与地点，不再请求独立的 `exam_list.aspx`。`ExamRoomInfo` 按北京时间解释起止时刻，只有结束后标记已考完；待考按开始时间升序、已考按最近优先、未安排或无法解析的记录置后并保留原文。查询失败保留缓存，旧请求不得覆盖新学期选择。
+- 考试安排复用 `CourseService` 的选课结果，从 `rawExamTime` 提取日期、时间与地点。首页一次选课查询同时更新课表和考场。首页、离线考场及主题预览按学期比较课表和独立考场缓存的更新时间，复用较新数据，兼容旧版考场列表；离线学期取两种缓存的并集。`ExamRoomInfo` 按北京时间解释起止时刻，只有结束后标记已考完；待考按开始时间升序、已考按最近优先、未安排或无法解析的记录置后并保留原文。查询失败保留缓存，旧请求不得覆盖新学期选择。
 
 ## 成绩学期汇总
 
@@ -317,7 +323,7 @@ lib/
 - 页面统一用 HookWidget，状态用 useState/useEffect/useMemoized
 - Android 权限管理手动维护预期权限清单（通知、精确闹钟、扫码相机、安装更新、联网、定时唤醒和重启恢复），不扫描安装包或插件权限；通知、精确闹钟、安装未知应用使用实际系统状态，不仅依据 manifest 的授权标志。
 - 页面导航统一使用 `context.pushNamed(AppRoutes.xxx)` / `context.pushReplacementNamed(AppRoutes.xxx)`；教务退出使用 `context.replaceAllNamed(AppRoutes.login)` 清空根导航栈，防止横屏嵌套导航或返回键回到已退出页面。路由名和参数定义在 `app_routes.dart`，页面构建集中在 `app_router.dart`，禁止页面直接构造 `MaterialPageRoute`
-- 教务处数据抓取在 AcademicService 中实现，用 Dio GET/POST 请求 HTML 页面，html 包解析 DOM
+- 教务处数据抓取按业务放在 `service/api/` 对应模块，`AcademicService` 保留已有调用入口。复用 `HtmlHelper` 处理 Dio 请求、编码、会话失效及表单回执，使用 html 包解析 DOM。
 - 教务处页面多为 GBK 编码，用 `charset` 包的 `gbk.decode()` 解码
 - 请求教务处接口需要带 `queryParameters: {'id': userId}`
 - ASP.NET WebForms 页面需要先 GET 获取 __VIEWSTATE/__EVENTVALIDATION，再 POST 提交

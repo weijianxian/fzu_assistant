@@ -19,6 +19,47 @@ class ExamRoomInfo {
     this.rawExamTime = '',
   });
 
+  /// 夜间同步只更新课表。独立考场缓存可能是旧版列表，也可能包含更新时间。
+  static List<ExamRoomInfo>? cachedTerm(
+    Object? entry, {
+    required List<Course>? courses,
+    required int? coursesUpdatedAt,
+  }) => cachedTermData(
+    entry,
+    courses: courses,
+    coursesUpdatedAt: coursesUpdatedAt,
+  )?.rooms;
+
+  static ({List<ExamRoomInfo> rooms, int? updatedAt})? cachedTermData(
+    Object? entry, {
+    required List<Course>? courses,
+    required int? coursesUpdatedAt,
+  }) {
+    final rows = entry is Map ? entry['rooms'] : entry;
+    final updatedAt = entry is Map ? entry['updatedAt'] : null;
+    final newerCourses =
+        coursesUpdatedAt != null &&
+        (updatedAt is! int || coursesUpdatedAt > updatedAt);
+    if (rows is List && (courses == null || !newerCourses)) {
+      try {
+        final rooms = [
+          for (final row in rows)
+            ExamRoomInfo.fromJson(Map<String, dynamic>.from(row as Map)),
+        ];
+        if (rooms.every((room) => room.courseName.trim().isNotEmpty)) {
+          return (rooms: rooms, updatedAt: updatedAt is int ? updatedAt : null);
+        }
+      } on TypeError {
+        // 考场行损坏时改用课表，时间也必须取同一份缓存。
+      }
+    }
+    if (courses == null) return null;
+    return (
+      rooms: courses.map(ExamRoomInfo.fromCourse).toList(),
+      updatedAt: coursesUpdatedAt,
+    );
+  }
+
   factory ExamRoomInfo.fromCourse(Course course) {
     final raw = course.rawExamTime.trim();
     final match = RegExp(
@@ -59,34 +100,41 @@ class ExamRoomInfo {
     );
   }
 
+  /// 旧版考场缓存的时间可能未经校验，网格和考试状态使用同一判断。
+  ({int start, int end})? get minutes {
+    final match = RegExp(
+      r'^([01]?\d|2[0-3]):([0-5]\d)\s*[-–]\s*([01]?\d|2[0-3]):([0-5]\d)$',
+    ).firstMatch(time);
+    if (match == null) return null;
+    final start = int.parse(match[1]!) * 60 + int.parse(match[2]!);
+    final end = int.parse(match[3]!) * 60 + int.parse(match[4]!);
+    return start < end ? (start: start, end: end) : null;
+  }
+
   /// Official dates and times are Beijing wall time, independent of device zone.
   DateTime? _instant({required bool end}) {
     final dateMatch = RegExp(r'^(\d{4})年(\d{1,2})月(\d{1,2})日$')
         .firstMatch(date);
-    final timeMatch = RegExp(r'^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$')
-        .firstMatch(time);
-    if (dateMatch == null || timeMatch == null) return null;
+    final range = minutes;
+    if (dateMatch == null || range == null) return null;
     final year = int.parse(dateMatch[1]!);
     final month = int.parse(dateMatch[2]!);
     final day = int.parse(dateMatch[3]!);
-    final hour = int.parse(timeMatch[end ? 3 : 1]!);
-    final minute = int.parse(timeMatch[end ? 4 : 2]!);
-    final value = DateTime.utc(year, month, day, hour, minute);
-    if (value.year != year ||
-        value.month != month ||
-        value.day != day ||
-        hour > 23 ||
-        minute > 59) {
+    final value = DateTime.utc(
+      year,
+      month,
+      day,
+      0,
+      end ? range.end : range.start,
+    );
+    if (value.year != year || value.month != month || value.day != day) {
       return null;
     }
     return value.subtract(const Duration(hours: 8));
   }
 
   DateTime? get startTime => _instant(end: false);
-  DateTime? get endTime {
-    final start = startTime, end = _instant(end: true);
-    return start != null && end != null && end.isAfter(start) ? end : null;
-  }
+  DateTime? get endTime => _instant(end: true);
 
   bool hasFinished(DateTime now) => endTime?.isAfter(now.toUtc()) == false;
 

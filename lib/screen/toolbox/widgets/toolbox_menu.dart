@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/constants/breakpoints.dart';
+import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/service/theme_visuals.dart';
 
 /// Toolbox entries always have their own surface, including in classic style.
@@ -127,6 +128,7 @@ class ToolboxFeatureCard extends StatelessWidget {
         ? theme.colorScheme.onSecondaryContainer
         : theme.colorScheme.onSurfaceVariant;
     final menuTitle = destination.menuTitle ?? destination.title;
+    final icon = Icon(destination.icon, size: 24, color: secondaryForeground);
     return Card.filled(
       key: ValueKey('toolbox-card-${destination.route}'),
       margin: EdgeInsets.zero,
@@ -143,18 +145,17 @@ class ToolboxFeatureCard extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 72),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
+                  horizontal: 4,
                   vertical: 12,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(
-                      destination.icon,
-                      size: 24,
-                      color: secondaryForeground,
-                    ),
+                    if (destination.route == AppRoutes.academicChanges)
+                      AcademicChangeBadge(child: icon)
+                    else
+                      icon,
                     const SizedBox(height: 8),
                     Text(
                       menuTitle,

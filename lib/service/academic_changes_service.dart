@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/model/academic_change.dart';
+import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/exam_room.dart';
 import 'package:fzu_assistant/model/mark.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,6 +29,17 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
   String _account = '';
   int _generation = 0, _sequence = 0;
   final _committed = <String, int>{};
+
+  int unreadCount(String? account, {AcademicChangeCategory? category}) {
+    if (account != _account || _account.isEmpty) return 0;
+    return value
+        .where(
+          (item) =>
+              !item.read &&
+              (category == null || item.type.category == category),
+        )
+        .length;
+  }
 
   Future<T> _serialize<T>(Future<T> Function() action) async {
     final previous = _tail;
@@ -57,8 +69,21 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
       token.account == _account &&
       token.generation == _generation;
 
-  bool accepts(AcademicObservation token, String scope) =>
+  bool _accepts(AcademicObservation token, String scope) =>
       _current(token) && token.sequence >= (_committed[scope] ?? 0);
+
+  /// 将代次检查和缓存写入放入同一队列，旧请求不能在新请求写入时抢先通过检查。
+  Future<bool> saveIfCurrent(
+    AcademicObservation token,
+    String scope,
+    Future<void> Function() save,
+  ) => _serialize(() async {
+    if (!_accepts(token, scope)) return false;
+    await save();
+    if (!_current(token)) return false;
+    _committed[scope] = token.sequence;
+    return true;
+  });
 
   Future<Map<String, dynamic>> _read(String account) async {
     final raw = (await SharedPreferences.getInstance()).getString(storageKey);
@@ -152,7 +177,7 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
         if (conflicting) 'unknown': 'true',
       };
     }
-    return _observe(token, 'marks', grouped, exams: false);
+    return _observe(token, 'marks', grouped, AcademicChangeCategory.grade);
   }
 
   Future<void> observeExams(
@@ -181,20 +206,63 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
       }
       grouped[key] = next;
     }
-    return _observe(token, 'exams:$term', grouped, exams: true);
+    return _observe(token, 'exams:$term', grouped, AcademicChangeCategory.exam);
+  }
+
+  /// 只保留官方课表中影响上课的字段。顺序、重复行和考试信息不参与比较。
+  Future<void> observeCourses(
+    AcademicObservation token,
+    String term,
+    List<Course> courses, {
+    Set<String> uncertain = const {},
+  }) {
+    final grouped = <String, Map<String, String>>{};
+    List<Object> sortedRules(Iterable<Object> rules) {
+      final unique = {for (final rule in rules) jsonEncode(rule): rule};
+      final keys = unique.keys.toList()..sort();
+      return [for (final key in keys) unique[key]!];
+    }
+
+    for (final course in courses) {
+      final key = jsonEncode([course.name.trim(), course.type.trim()]);
+      final value = jsonEncode({
+        'teacher': course.teacher.trim().replaceAll(RegExp(r'\s+'), ' '),
+        'scheduleRules': sortedRules(course.scheduleRules),
+        'adjustRules': sortedRules(course.adjustRules),
+      });
+      final previous = grouped[key];
+      if (previous != null) {
+        // 同名同类课程的多个不同安排无法可靠配对。
+        if (previous['value'] != value) previous['unknown'] = 'true';
+        continue;
+      }
+      grouped[key] = {
+        'course': course.name,
+        'term': term,
+        'value': value,
+        if (uncertain.contains(course.name)) 'unknown': 'true',
+      };
+    }
+    return _observe(
+      token,
+      'courses:$term',
+      grouped,
+      AcademicChangeCategory.course,
+    );
   }
 
   Future<void> _observe(
     AcademicObservation token,
     String scope,
-    Map<String, Map<String, String>> current, {
-    required bool exams,
-  }) => _serialize(() async {
-    if (!_current(token) || token.sequence < (_committed[scope] ?? 0)) return;
+    Map<String, Map<String, String>> current,
+    AcademicChangeCategory category,
+  ) => _serialize(() async {
+    if (!_accepts(token, scope)) return;
     final data = await _read(token.account);
     if (!_current(token)) return;
     final previous = data[scope] as Map?;
-    if (!exams && previous != null) {
+    final grades = category == AcademicChangeCategory.grade;
+    if (grades && previous != null) {
       for (final entry in previous.entries) {
         current.putIfAbsent(
           entry.key as String,
@@ -205,7 +273,7 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
     final changes = <AcademicChange>[];
     for (final key in {
       ...current.keys,
-      if (exams && previous != null) ...previous.keys.cast<String>(),
+      if (!grades && previous != null) ...previous.keys.cast<String>(),
     }) {
       final old = previous?[key] as Map?;
       final next = current[key];
@@ -213,26 +281,31 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
         if (old != null) current[key] = Map<String, String>.from(old);
         continue;
       }
+      if (old?['unknown'] == 'true') continue;
       final before = old?['value'] as String? ?? '';
       final after = next?['value'] ?? '';
-      if (!exams && _hasScore(before) && !_hasScore(after)) {
+      if (grades && _hasScore(before) && !_hasScore(after)) {
         current[key] = Map<String, String>.from(old!);
         continue;
       }
       if (previous == null || before == after) continue;
-      AcademicChangeType type;
-      if (exams) {
-        type = before.isEmpty
-            ? AcademicChangeType.examAdded
-            : after.isEmpty
-            ? AcademicChangeType.examRemoved
-            : AcademicChangeType.examChanged;
-      } else {
-        if (!_hasScore(after)) continue;
-        type = _hasScore(before)
-            ? AcademicChangeType.gradeChanged
-            : AcademicChangeType.gradeAdded;
-      }
+      if (grades && !_hasScore(after)) continue;
+      final type = switch (category) {
+        AcademicChangeCategory.grade =>
+          _hasScore(before)
+              ? AcademicChangeType.gradeChanged
+              : AcademicChangeType.gradeAdded,
+        AcademicChangeCategory.exam when before.isEmpty =>
+          AcademicChangeType.examAdded,
+        AcademicChangeCategory.exam when after.isEmpty =>
+          AcademicChangeType.examRemoved,
+        AcademicChangeCategory.exam => AcademicChangeType.examChanged,
+        AcademicChangeCategory.course when old == null =>
+          AcademicChangeType.courseAdded,
+        AcademicChangeCategory.course when next == null =>
+          AcademicChangeType.courseRemoved,
+        AcademicChangeCategory.course => AcademicChangeType.courseChanged,
+      };
       final at = _now().toUtc();
       changes.add(
         AcademicChange(

@@ -2,14 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:fzu_assistant/common/utils/cache_helper.dart';
-import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/model/calendar.dart';
 import 'package:fzu_assistant/model/calendar_export.dart';
 import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/custom_course.dart';
+import 'package:fzu_assistant/service/schedule_cache.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
-import 'package:fzu_assistant/service/api/course_service.dart';
 import 'package:fzu_assistant/service/custom_course_store.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,10 +36,11 @@ class CalendarExportService {
     required bool useWest2Adjustments,
   }) async {
     if (account.isEmpty) throw StateError('请先登录教务账号');
-    final calendar = await CacheHelper.loadMap(SpKeys.cacheSchoolCalendar);
-    final caches = await CacheHelper.loadMap(SpKeys.cacheCoursesMap);
-    if (calendar.isEmpty) throw StateError('请先在首页刷新校历和课表');
-    final terms = SchoolCalendar.fromJson(calendar).terms;
+    final schedule = await ScheduleCache.load(
+      useWest2Adjustments: useWest2Adjustments,
+    );
+    final terms = schedule.calendar.terms;
+    if (terms.isEmpty) throw StateError('请先在首页刷新校历和课表');
     final now = DateTime.now().toUtc().add(const Duration(hours: 8));
     final today =
         '${now.year.toString().padLeft(4, '0')}-'
@@ -55,22 +54,8 @@ class CalendarExportService {
         )
         .firstOrNull;
     if (term == null) throw StateError('未找到所选学期的有效校历，请刷新校历');
-    final cached = caches[term.term];
-    if (cached is! Map || cached['courses'] is! List) {
-      throw StateError('该学期暂无课表缓存，请先在首页刷新');
-    }
-    var courses = (cached['courses'] as List)
-        .map((row) => Course.fromJson(Map<String, dynamic>.from(row as Map)))
-        .toList();
-    if (useWest2Adjustments) {
-      final holidays = await CacheHelper.loadMap(
-        SpKeys.cacheHolidayAdjustmentsMap,
-      );
-      courses = CourseService.applyHolidayAdjustments(
-        courses,
-        (holidays[term.term] as List?) ?? [],
-      );
-    }
+    final courses = schedule.coursesByTerm[term.term];
+    if (courses == null) throw StateError('该学期暂无课表缓存，请先在首页刷新');
     final rawCustom = (await SharedPreferences.getInstance()).getString(
       CustomCourseStore.storageKey,
     );
@@ -91,12 +76,7 @@ class CalendarExportService {
             )
             .map((entry) => entry.toCourse()),
       ],
-      updatedAt: cached['updatedAt'] is int
-          ? DateTime.fromMillisecondsSinceEpoch(
-              cached['updatedAt'] as int,
-              isUtc: true,
-            )
-          : null,
+      updatedAt: schedule.updatedFor(term.term, DateTime.now()),
     );
   }
 

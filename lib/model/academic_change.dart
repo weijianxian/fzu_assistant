@@ -1,11 +1,17 @@
-enum AcademicChangeType {
-  gradeAdded,
-  gradeChanged,
-  examAdded,
-  examChanged,
-  examRemoved;
+enum AcademicChangeCategory { grade, exam, course }
 
-  bool get isExam => index >= AcademicChangeType.examAdded.index;
+enum AcademicChangeType {
+  gradeAdded(AcademicChangeCategory.grade),
+  gradeChanged(AcademicChangeCategory.grade),
+  examAdded(AcademicChangeCategory.exam),
+  examChanged(AcademicChangeCategory.exam),
+  examRemoved(AcademicChangeCategory.exam),
+  courseAdded(AcademicChangeCategory.course),
+  courseChanged(AcademicChangeCategory.course),
+  courseRemoved(AcademicChangeCategory.course);
+
+  const AcademicChangeType(this.category);
+  final AcademicChangeCategory category;
 }
 
 class AcademicChange {

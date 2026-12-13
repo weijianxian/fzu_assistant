@@ -1,9 +1,11 @@
+export 'widget/academic_change_notice.dart';
 export 'widget/layout/app_scaffold.dart';
 export 'widget/layout/app_scroll_view.dart';
 export 'widget/layout/app_section.dart';
 export 'widget/layout/app_expansion_tile.dart';
 export 'widget/layout/app_top_banner.dart';
 export 'widget/feedback/app_info_card.dart';
+export 'widget/feedback/app_refresh_prompt.dart';
 export 'widget/feedback/success_checkmark.dart';
 export 'widget/layout/masonry_sliver_grid.dart';
 export 'widget/layout/section.dart';

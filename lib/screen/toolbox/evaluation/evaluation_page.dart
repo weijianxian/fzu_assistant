@@ -8,20 +8,21 @@ import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/evaluation.dart';
 import 'package:fzu_assistant/screen/toolbox/evaluation/evaluation_captcha_dialog.dart';
 import 'package:fzu_assistant/screen/toolbox/evaluation/widgets/evaluation_teacher_card.dart';
-import 'package:fzu_assistant/service/api/academic_service.dart';
+import 'package:fzu_assistant/service/api/evaluation_service.dart';
 
 class EvaluationPage extends HookWidget {
   const EvaluationPage({super.key, this.service, this.showTextbooks = false});
 
-  final AcademicService? service;
+  final EvaluationService? service;
   final bool showTextbooks;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final evaluationService = useMemoized(() => service ?? AcademicService(), [
-      service,
-    ]);
+    final evaluationService = useMemoized(
+      () => service ?? EvaluationService(),
+      [service],
+    );
     final selectionFill = useValueNotifier<VoidCallback?>(null);
     final gradeFill = useValueNotifier<VoidCallback?>(null);
 
@@ -94,7 +95,7 @@ const _TeacherDraft _emptyDraft = (
 
 class _EvaluationTab extends HookWidget {
   final String type;
-  final AcademicService service;
+  final EvaluationService service;
   final ValueNotifier<VoidCallback?> fillAction;
 
   const _EvaluationTab({

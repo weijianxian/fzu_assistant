@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fzu_assistant/model/custom_course.dart';
+import 'package:fzu_assistant/service/schedule_cache.dart';
 import 'package:fzu_assistant/service/custom_course_store.dart';
 
 import 'package:fzu_assistant/service/android_task_scheduler.dart';
@@ -8,9 +9,7 @@ import 'package:fzu_assistant/service/android_task_scheduler.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:fzu_assistant/common/utils/cache_helper.dart';
 import 'package:fzu_assistant/common/utils/course_sessions.dart';
-import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/calendar.dart';
 import 'package:fzu_assistant/model/course.dart';
@@ -107,10 +106,8 @@ class CourseReminderService {
         error.value = false;
         return;
       }
-      final calendar = await CacheHelper.loadMap(SpKeys.cacheSchoolCalendar);
-      final caches = await CacheHelper.loadMap(SpKeys.cacheCoursesMap);
-      final holidays = await CacheHelper.loadMap(
-        SpKeys.cacheHolidayAdjustmentsMap,
+      final schedule = await ScheduleCache.load(
+        useWest2Adjustments: settings.useWest2Adjustments,
       );
       final locale =
           settings.currentLocale ??
@@ -122,9 +119,7 @@ class CourseReminderService {
         settings: settings,
         account: account,
         l10n: l10n,
-        calendar: calendar,
-        caches: caches,
-        holidays: holidays,
+        schedule: schedule,
         now: DateTime.now().toUtc(),
         customCourses: CustomCourseStore.instance.value,
       );
@@ -153,15 +148,20 @@ class CourseReminderService {
     required AppSettings settings,
     required String account,
     required AppLocalizations l10n,
-    required Map<String, dynamic> calendar,
-    required Map<String, dynamic> caches,
-    required Map<String, dynamic> holidays,
+    required ScheduleCache schedule,
     required DateTime now,
     List<CustomCourse> customCourses = const [],
   }) {
-    final terms = calendar.isEmpty
-        ? <CalTerm>[]
-        : SchoolCalendar.fromJson(calendar).terms;
+    final terms = schedule.calendar.terms;
+    final coursesByTerm = <String, List<Course>>{
+      for (final entry in schedule.coursesByTerm.entries)
+        entry.key: [...entry.value],
+    };
+    for (final custom in customCourses) {
+      if (custom.account == account) {
+        coursesByTerm[custom.term]?.add(custom.toCourse());
+      }
+    }
     now = now.toUtc();
     final beijing = now.add(const Duration(hours: 8));
     final plans = <Map<String, Object>>[];
@@ -186,22 +186,8 @@ class CourseReminderService {
         }
       }
       var body = l10n.courseReminderUnknown;
-      if (term != null && caches[term.term] != null) {
-        var courses = ((caches[term.term] as Map)['courses'] as List)
-            .map((c) => Course.fromJson(Map<String, dynamic>.from(c as Map)))
-            .toList();
-        if (settings.useWest2Adjustments) {
-          courses = CourseService.applyHolidayAdjustments(
-            courses,
-            (holidays[term.term] as List?) ?? [],
-          );
-        }
-        courses = [
-          ...courses,
-          ...customCourses
-              .where((c) => c.account == account && c.term == term!.term)
-              .map((c) => c.toCourse()),
-        ];
+      final courses = coursesByTerm[term?.term];
+      if (term != null && courses != null) {
         final monday = CourseService.getFirstMondayFromTerm(term);
         // 使用 UTC 的年月日计算校历周次，不受设备时区和夏令时影响。
         final offset = monday == null

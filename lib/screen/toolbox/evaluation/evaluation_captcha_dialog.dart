@@ -6,7 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/evaluation.dart';
-import 'package:fzu_assistant/service/api/academic_service.dart';
+import 'package:fzu_assistant/service/api/evaluation_service.dart';
 
 sealed class EvaluationSubmitItem {
   const EvaluationSubmitItem._();
@@ -16,7 +16,7 @@ sealed class EvaluationSubmitItem {
     required String comment,
   }) = TeacherSubmitItem;
   String title(AppLocalizations l10n);
-  Future<bool> submit(AcademicService service, String captcha);
+  Future<bool> submit(EvaluationService service, String captcha);
 }
 
 class TeacherSubmitItem extends EvaluationSubmitItem {
@@ -34,7 +34,7 @@ class TeacherSubmitItem extends EvaluationSubmitItem {
   String title(AppLocalizations l10n) =>
       '${teacher.courseName} · ${teacher.teacherName}';
   @override
-  Future<bool> submit(AcademicService service, String captcha) =>
+  Future<bool> submit(EvaluationService service, String captcha) =>
       service.submitEvaluation(teacher.params, score, comment, captcha);
 }
 
@@ -48,13 +48,13 @@ class TextbookSubmitItem extends EvaluationSubmitItem {
       ? l10n.textbookEvaluation
       : textbook.courseName;
   @override
-  Future<bool> submit(AcademicService service, String captcha) =>
+  Future<bool> submit(EvaluationService service, String captcha) =>
       service.submitTextbookEvaluation(textbook, feedback, captcha);
 }
 
 Future<void> showEvaluationCaptchaDialog(
   BuildContext context,
-  AcademicService service,
+  EvaluationService service,
   List<EvaluationSubmitItem> items,
   VoidCallback onSuccess, {
   ValueChanged<EvaluationSubmitItem>? onAccepted,
@@ -95,7 +95,7 @@ Future<void> showEvaluationCaptchaDialog(
 }
 
 class _CaptchaDialogContent extends HookWidget {
-  final AcademicService service;
+  final EvaluationService service;
   final List<EvaluationSubmitItem> items;
   final bool Function() isOpen;
   final Future<bool> Function(EvaluationSubmitItem, String) submit;

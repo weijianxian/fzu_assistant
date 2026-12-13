@@ -2029,11 +2029,19 @@ void main() {
       expect(settings.customThemes.value, isEmpty);
       await _revealPreview(tester);
       await CacheHelper.saveForKey(SpKeys.cacheCoursesMap, '202601', {
-        'courses': [course.toJson()..['name'] = '新缓存课程'],
+        'updatedAt': DateTime.now().millisecondsSinceEpoch,
+        'courses': [
+          course.toJson()
+            ..['name'] = '新缓存课程'
+            ..['rawExamTime'] = '2026年11月6日15:00-17:00旗山西2-102',
+        ],
       });
       await tester.pumpAndSettle();
       expect(find.text('缓存高数'), findsNothing);
       expect(find.text('新缓存课程'), findsOneWidget);
+      final refreshed = tester.widget<ScheduleGrid>(find.byType(ScheduleGrid));
+      expect(refreshed.examRooms.single.time, '15:00-17:00');
+      expect(refreshed.examRooms.single.location, '旗山西2-102');
       settings.selectedSemesterKey.value = 'uncached-term';
       await tester.pumpAndSettle();
       final empty = tester.widget<ScheduleGrid>(find.byType(ScheduleGrid));

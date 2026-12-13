@@ -14,6 +14,79 @@ import 'package:fzu_assistant/service/api/session_expired_exception.dart';
 abstract final class HtmlHelper {
   static Dio get _dio => ApiClient.instance.dio;
 
+  /// 教务处偶尔用 `window.alert('…')` 代替页面内容（例如欠费不能查成绩），
+  /// 命中时必须把提示原文透出，否则用户只会看到"未找到成绩表格"。
+  static final _alertPattern = RegExp(
+    r"""window\.alert\s*\(\s*['"]([^'"]*)['"]\s*\)""",
+  );
+
+  /// 从页面里取出 `window.alert` 的提示原文，没有则返回 null。
+  static String? extractAlertMessage(Document doc) {
+    for (final script in doc.querySelectorAll('script')) {
+      final match = _alertPattern.firstMatch(script.text);
+      if (match == null) continue;
+      final message = match.group(1)!.trim();
+      if (message.isNotEmpty) return message;
+    }
+    return null;
+  }
+
+  static String formResponseBody(Response<List<int>> response) {
+    final bytes = response.data ?? [];
+    final utf8Body = utf8.decode(bytes, allowMalformed: true);
+    final body = utf8Body.contains('\uFFFD')
+        ? gbk.decode(bytes, allowMalformed: true)
+        : utf8Body;
+    if (SessionExpiryDetector.isRedirect(
+          response.statusCode,
+          response.headers.value('Location'),
+        ) ||
+        SessionExpiryDetector.isHtml(body)) {
+      throw const SessionExpiredException();
+    }
+    return body;
+  }
+
+  static String? extractFormAlert(Document doc) {
+    final pattern = RegExp(
+      r'''^\s*(?:window\.)?alert\s*\(\s*['"]([^'"]*)['"]\s*\)''',
+    );
+    for (final script in doc.querySelectorAll('script')) {
+      final message = pattern.firstMatch(script.text)?.group(1)?.trim();
+      if (message != null && message.isNotEmpty) return message;
+    }
+    return null;
+  }
+
+  /// 选课与成绩 DataList 均有两行表头、十二列数据及可选的空白分隔行。
+  static Iterable<List<Element>> courseRows(Element table, String label) sync* {
+    final rows = table
+        .querySelectorAll('tbody > tr')
+        .where((row) => row.parent?.parent == table)
+        .toList();
+    if (rows.length < 2 ||
+        !rows.take(2).any((row) => row.text.contains('课程'))) {
+      throw StateError('教务处$label表头不完整，请稍后重试');
+    }
+    for (final row in rows.skip(2)) {
+      final cells = row.children
+          .where((cell) => cell.localName == 'td')
+          .toList();
+      if (cells.length == 1 &&
+          (row.attributes['style'] ?? '').isEmpty &&
+          (cells.single.attributes['colspan'] == null ||
+              cells.single.attributes['colspan'] == '12') &&
+          cells.single.text.trim().isEmpty &&
+          cells.single.querySelector('input, a, table') == null) {
+        continue;
+      }
+      if (cells.length < 12) {
+        throw StateError('教务处$label记录不完整，请稍后重试');
+      }
+      yield cells;
+    }
+  }
+
   /// 课表与考场页面共用的学期选择框及 WebForms 提交令牌。
   static TermInfo parseTermInfo(Document doc) {
     final terms = doc
@@ -33,9 +106,10 @@ abstract final class HtmlHelper {
   static Future<Document> fetchHtml(
     String url, {
     Map<String, dynamic>? queryParameters,
+    bool allowGbkFallback = false,
   }) => _withSessionRetry(() async {
     final bytes = await _requestBytes(url, queryParameters: queryParameters);
-    return _parse(bytes, url: url);
+    return _parse(bytes, url: url, allowGbkFallback: allowGbkFallback);
   });
 
   static Future<Document> postHtml(
@@ -161,10 +235,17 @@ abstract final class HtmlHelper {
     return _pageBytes(redirected);
   }
 
-  static Document _parse(List<int> bytes, {String? url}) {
+  static Document _parse(
+    List<int> bytes, {
+    required String url,
+    bool allowGbkFallback = false,
+  }) {
     final html = utf8.decode(bytes, allowMalformed: true);
+    if (allowGbkFallback && html.contains('\uFFFD')) {
+      return _parseGbk(bytes, url: url).$1;
+    }
     _checkNologin(html);
-    if (url == null || !_isEvaluationPage(url)) {
+    if (!_isEvaluationPage(url)) {
       _checkEvaluation(html);
     }
     return html_parser.parse(html);

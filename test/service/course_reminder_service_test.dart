@@ -6,6 +6,7 @@ import 'package:fzu_assistant/model/calendar.dart';
 import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/custom_course.dart';
 import 'package:fzu_assistant/model/hidden_course_session.dart';
+import 'package:fzu_assistant/service/schedule_cache.dart';
 import 'package:fzu_assistant/service/course_reminder_service.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
 
@@ -24,7 +25,7 @@ void main() {
         endDate: '2027-01-17',
       ),
     ],
-  ).toJson();
+  );
   Course course(
     String name, {
     int start = 1,
@@ -54,13 +55,15 @@ void main() {
     settings: settings,
     account: 'student',
     l10n: l10n,
-    calendar: calendar,
-    caches: courses == null
-        ? {}
-        : {
-            '202601': {'courses': courses.map((c) => c.toJson()).toList()},
-          },
-    holidays: holidays,
+    schedule: ScheduleCache.decode(
+      calendar: calendar,
+      caches: courses == null
+          ? {}
+          : {
+              '202601': {'courses': courses.map((c) => c.toJson()).toList()},
+            },
+      holidays: settings.useWest2Adjustments ? holidays : const {},
+    ),
     customCourses: customCourses,
     now: now ?? DateTime.utc(2026, 9, 13, 12),
   );

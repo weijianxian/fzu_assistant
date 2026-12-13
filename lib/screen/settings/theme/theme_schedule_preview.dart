@@ -7,11 +7,11 @@ import 'package:fzu_assistant/common/widget/layout/app_scaffold.dart';
 import 'package:fzu_assistant/common/widget/layout/app_theme_background.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
-import 'package:fzu_assistant/model/calendar.dart';
 import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/exam_room.dart';
 import 'package:fzu_assistant/screen/schedule/widgets/schedule_grid.dart';
-import 'package:fzu_assistant/service/api/academic_service.dart';
+import 'package:fzu_assistant/service/schedule_cache.dart';
+import 'package:fzu_assistant/service/api/academic_calendar_service.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
 import 'package:fzu_assistant/service/custom_course_store.dart';
@@ -198,53 +198,33 @@ Future<_PreviewSchedule> _loadSchedule(
   String preferredTerm, {
   required bool useWest2Adjustments,
 }) async {
-  final maps = await Future.wait([
-    CacheHelper.loadMap(SpKeys.cacheSchoolCalendar),
-    CacheHelper.loadMap(SpKeys.cacheCoursesMap),
-    CacheHelper.loadMap(SpKeys.cacheExamRoomsMap),
-    if (useWest2Adjustments)
-      CacheHelper.loadMap(SpKeys.cacheHolidayAdjustmentsMap),
-  ]);
+  final schedule = await ScheduleCache.load(
+    useWest2Adjustments: useWest2Adjustments,
+  );
+  final rooms = await CacheHelper.loadMap(SpKeys.cacheExamRoomsMap);
   session.check();
-  final calendar = maps[0].isEmpty ? null : SchoolCalendar.fromJson(maps[0]);
+  final calendar = schedule.calendar;
   final term = preferredTerm.isNotEmpty
       ? preferredTerm
-      : calendar == null
-      ? (maps[1].keys.toList()..sort()).lastOrNull ?? ''
-      : AcademicService.getCurrentTermFromCalendar(calendar);
-  final calendarTerm = calendar?.terms
+      : calendar.terms.isEmpty
+      ? (schedule.coursesByTerm.keys.toList()..sort()).lastOrNull ?? ''
+      : AcademicCalendarService.getCurrentTermFromCalendar(calendar);
+  final calendarTerm = calendar.terms
       .where((entry) => entry.term == term)
       .firstOrNull;
   final hasAccount = session.account?.isNotEmpty == true;
-  final cached = hasAccount ? maps[1][term] : null;
-  var courses = cached is Map && cached['courses'] is List
-      ? (cached['courses'] as List)
-            .map(
-              (row) => Course.fromJson(Map<String, dynamic>.from(row as Map)),
-            )
-            .toList()
-      : <Course>[];
-  if (useWest2Adjustments) {
-    courses = CourseService.applyHolidayAdjustments(
-      courses,
-      (maps[3][term] as List?) ?? const [],
-    );
-  }
-  final exams = hasAccount ? maps[2][term] : null;
+  final courses = hasAccount ? schedule.coursesByTerm[term] : null;
+  final exams = ExamRoomInfo.cachedTerm(
+    hasAccount ? rooms[term] : null,
+    courses: courses,
+    coursesUpdatedAt: schedule.updatedAt[term],
+  );
   return _PreviewSchedule(
     term: term,
     firstMonday: calendarTerm == null
         ? null
         : CourseService.getFirstMondayFromTerm(calendarTerm),
-    courses: courses,
-    exams: exams is List
-        ? exams
-              .map(
-                (row) => ExamRoomInfo.fromJson(
-                  Map<String, dynamic>.from(row as Map),
-                ),
-              )
-              .toList()
-        : const [],
+    courses: courses ?? const [],
+    exams: exams ?? const [],
   );
 }

@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:fzu_assistant/common/widget/academic_change_notice.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/utils/semester_utils.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/exam_room.dart';
-import 'package:fzu_assistant/service/api/academic_service.dart';
+import 'package:fzu_assistant/service/api/api_client.dart';
+import 'package:fzu_assistant/service/api/exam_room_service.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
 
 class ExamRoomPage extends HookWidget {
@@ -15,13 +15,14 @@ class ExamRoomPage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final settings = AppSettingsProvider.of(context);
     final rooms = useState<List<ExamRoomInfo>>([]);
     final loading = useState(true);
     final error = useState<String?>(null);
     final refreshTime = useState<DateTime?>(null);
     final effectiveTerm = useState<String>('');
-    final service = useMemoized(() => AcademicService());
+    final service = useMemoized(() => ExamRoomService());
     final requestSerial = useRef(0);
     final now = useState(DateTime.now());
 
@@ -33,17 +34,34 @@ class ExamRoomPage extends HookWidget {
       return timer.cancel;
     }, const []);
 
-    Future<void> load({bool useCache = true}) async {
+    Future<void> load() async {
       final request = ++requestSerial.value;
       bool isLatest() => context.mounted && request == requestSerial.value;
       error.value = null;
-      loading.value = true;
+      loading.value = effectiveTerm.value.isEmpty;
       try {
-        // 确定目标学期：优先使用用户选择的，否则使用缓存的
         final selected = settings.selectedSemesterKey.value;
+        final offline = ApiClient.instance.usingCachedSession.value;
+        if (effectiveTerm.value.isEmpty || offline) {
+          final cached = await service.loadCachedExamRooms(selected);
+          if (!isLatest()) return;
+          if (cached != null) {
+            rooms.value = cached.rooms;
+            effectiveTerm.value = cached.term;
+            final time = cached.updatedAt;
+            refreshTime.value =
+                time != null &&
+                    time > 0 &&
+                    time <= DateTime.now().millisecondsSinceEpoch
+                ? DateTime.fromMillisecondsSinceEpoch(time)
+                : null;
+            loading.value = false;
+            if (offline) return;
+          }
+        }
         final (targetTerm, data) = await service.getExamRoomsForPreferredTerm(
           selected,
-          useCache: useCache,
+          useCache: false,
         );
         if (!isLatest()) return;
         rooms.value = data;
@@ -53,12 +71,13 @@ class ExamRoomPage extends HookWidget {
       } catch (e) {
         if (!isLatest()) return;
         error.value = e.toString();
+      } finally {
+        if (isLatest()) loading.value = false;
       }
-      if (isLatest()) loading.value = false;
     }
 
     useEffect(() {
-      load(useCache: false);
+      load();
       return null;
     }, []);
 
@@ -68,7 +87,7 @@ class ExamRoomPage extends HookWidget {
         rooms.value = [];
         refreshTime.value = null;
         effectiveTerm.value = '';
-        load(useCache: false);
+        load();
       }
 
       settings.selectedSemesterKey.addListener(onSemesterChanged);
@@ -78,34 +97,28 @@ class ExamRoomPage extends HookWidget {
 
     final selectedTerm = settings.selectedSemesterKey.value;
     final terms = service.cachedExamTerms;
-    final menuTerm = selectedTerm.isEmpty
-        ? ''
-        : terms.contains(selectedTerm)
-        ? selectedTerm
-        : effectiveTerm.value;
-
     return AppScaffold(
       appBar: AppBar(
         title: Text(
-          menuTerm.isEmpty || terms.isEmpty
-              ? AppLocalizations.of(context)!.examRoom
-              : SemesterUtils.formatSemester(menuTerm),
+          selectedTerm.isEmpty
+              ? l10n.examRoom
+              : SemesterUtils.formatSemester(selectedTerm),
         ),
         actions: [
           TermSelectorButton(
             terms: terms,
-            selected: menuTerm,
+            selected: selectedTerm,
             onSelected: (term) => settings.selectedSemesterKey.value = term,
           ),
         ],
       ),
       body: ToolPageWrapper(
-        onRefresh: () => load(useCache: false),
+        onRefresh: load,
         loading: loading.value,
         error: error.value,
         refreshTime: refreshTime.value,
         hasData: rooms.value.isNotEmpty,
-        emptyText: AppLocalizations.of(context)!.noExamRoomInfo,
+        emptyText: l10n.noExamRoomInfo,
         slivers: _buildSlivers(
           context,
           ExamRoomInfo.sorted(rooms.value, now.value),

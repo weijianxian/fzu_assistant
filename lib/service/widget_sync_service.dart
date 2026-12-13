@@ -12,8 +12,9 @@ import 'package:fzu_assistant/model/calendar_sync.dart';
 import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/model/custom_course.dart';
 import 'package:fzu_assistant/model/next_course_widget.dart';
+import 'package:fzu_assistant/service/schedule_cache.dart';
 import 'package:fzu_assistant/service/android_task_scheduler.dart';
-import 'package:fzu_assistant/service/api/academic_service.dart';
+import 'package:fzu_assistant/service/api/academic_calendar_service.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
 import 'package:fzu_assistant/service/course_reminder_service.dart';
@@ -325,7 +326,7 @@ Future<bool> refreshWidgetData(
       throw StateError('日历账号已变化，请重新开启同步');
     }
     final calendar =
-        await (fetchCalendar ?? AcademicService().getSchoolCalendar)();
+        await (fetchCalendar ?? AcademicCalendarService().getSchoolCalendar)();
     if (calendar.terms.isEmpty) throw StateError('校历数据无效');
     final instant = (now ?? DateTime.now()).toUtc();
     final terms = widgetRefreshTerms(calendar, instant);
@@ -339,32 +340,19 @@ Future<bool> refreshWidgetData(
               term,
               useCache: false,
               persistCache: false,
-              requireCompleteRows: true,
             );
       caches[term] = {
         'courses': courses.map((course) => course.toJson()).toList(),
         'updatedAt': instant.millisecondsSinceEpoch,
       };
     }
-    final holidays = await CacheHelper.loadMap(
-      SpKeys.cacheHolidayAdjustmentsMap,
-    );
-    // Respect the user's independent west2 authorization; cached adjustments
-    // remain available without adding a third-party network dependency here.
-    final coursesByTerm = <String, List<Course>>{};
-    for (final entry in caches.entries) {
-      final raw = entry.value;
-      if (raw is! Map || raw['courses'] is! List) continue;
-      final courses = (raw['courses'] as List)
-          .map((c) => Course.fromJson(Map<String, dynamic>.from(c as Map)))
-          .toList();
-      coursesByTerm[entry.key] = settings.useWest2Adjustments
-          ? CourseService.applyHolidayAdjustments(
-              courses,
-              holidays[entry.key] as List? ?? [],
-            )
-          : courses;
-    }
+    final coursesByTerm = ScheduleCache.decode(
+      calendar: calendar,
+      caches: caches,
+      holidays: settings.useWest2Adjustments
+          ? await CacheHelper.loadMap(SpKeys.cacheHolidayAdjustmentsMap)
+          : const {},
+    ).coursesByTerm;
     final customRaw = preferences.getString(CustomCourseStore.storageKey);
     final custom = customRaw == null
         ? <CustomCourse>[]

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:fzu_assistant/common/widget/feedback/app_refresh_prompt.dart';
 import 'package:fzu_assistant/common/widget/layout/app_scroll_view.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 
@@ -32,11 +33,20 @@ class ToolPageWrapper extends StatelessWidget {
       return Center(child: CircularProgressIndicator.adaptive());
     }
 
+    if (!hasData && error != null) {
+      final l10n = AppLocalizations.of(context)!;
+      return AppRefreshPrompt(
+        controller: scrollController,
+        message: l10n.loadingFailed(error!),
+        actionLabel: l10n.retry,
+        onRefresh: onRefresh,
+      );
+    }
     final content = RefreshIndicator(
       onRefresh: onRefresh,
       child: hasData ? _withFooter(context) : _emptyView(context),
     );
-    if (error == null || !hasData) return content;
+    if (error == null) return content;
     final l10n = AppLocalizations.of(context)!;
     final message = l10n.loadingFailed(error!);
     return Column(
@@ -110,33 +120,6 @@ class ToolPageWrapper extends StatelessWidget {
   }
 
   Widget _emptyView(BuildContext context) {
-    if (error != null) {
-      final l10n = AppLocalizations.of(context)!;
-      return AppCustomScrollView(
-        controller: scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(l10n.loadingFailed(error!), textAlign: TextAlign.center),
-                  const SizedBox(height: 16),
-                  FilledButton.tonalIcon(
-                    onPressed: onRefresh,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(l10n.retry),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-    }
     return AppListView(
       controller: scrollController,
       physics: const AlwaysScrollableScrollPhysics(),

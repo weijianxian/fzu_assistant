@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/hooks/use_async_data.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/academic_change.dart';
+import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/service/academic_changes_service.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:intl/intl.dart';
@@ -41,6 +44,9 @@ class AcademicChangesPage extends HookWidget {
       AcademicChangeType.examAdded => l10n.academicChangeExamAdded,
       AcademicChangeType.examChanged => l10n.academicChangeExamChanged,
       AcademicChangeType.examRemoved => l10n.academicChangeExamRemoved,
+      AcademicChangeType.courseAdded => l10n.academicChangeCourseAdded,
+      AcademicChangeType.courseChanged => l10n.academicChangeCourseChanged,
+      AcademicChangeType.courseRemoved => l10n.academicChangeCourseRemoved,
     };
     String termLabel(String term) {
       final match = RegExp(r'^(\d{4})(\d{2})$').firstMatch(term);
@@ -90,16 +96,15 @@ class AcademicChangesPage extends HookWidget {
             itemCount: changes.length,
             itemBuilder: (context, index) {
               final item = changes[index];
-              final detail = item.before.isNotEmpty && item.after.isNotEmpty
-                  ? l10n.academicChangeFromTo(item.before, item.after)
-                  : item.after.isNotEmpty
-                  ? item.after
-                  : item.before;
+              final detail = _changeDetail(item, l10n);
               return ListTile(
                 leading: Icon(
-                  item.type.isExam
-                      ? Icons.event_note_outlined
-                      : Icons.school_outlined,
+                  switch (item.type.category) {
+                    AcademicChangeCategory.exam => Icons.event_note_outlined,
+                    AcademicChangeCategory.grade => Icons.school_outlined,
+                    AcademicChangeCategory.course =>
+                      Icons.calendar_month_outlined,
+                  },
                   color: item.read
                       ? null
                       : Theme.of(context).colorScheme.primary,
@@ -132,4 +137,117 @@ class AcademicChangesPage extends HookWidget {
       ),
     );
   }
+}
+
+String _changeDetail(AcademicChange item, AppLocalizations l10n) {
+  if (item.type.category != AcademicChangeCategory.course) {
+    if (item.before.isEmpty) return item.after;
+    if (item.after.isEmpty) return item.before;
+    return l10n.academicChangeFromTo(item.before, item.after);
+  }
+  final before = _courseLines(item.before, l10n);
+  final after = _courseLines(item.after, l10n);
+  if (item.type == AcademicChangeType.courseAdded) {
+    return after.map((line) => line.text).join('\n');
+  }
+  if (item.type == AcademicChangeType.courseRemoved) {
+    return before.map((line) => line.text).join('\n');
+  }
+  final removed = before.difference(after);
+  final added = after.difference(before);
+  if (removed.length == 1 && added.length == 1) {
+    final from = removed.single;
+    final to = added.single;
+    if (from.label == to.label &&
+        from.location.isNotEmpty &&
+        to.location.isNotEmpty) {
+      return '${from.label} ${l10n.academicChangeFromTo(from.location, to.location)}';
+    }
+    return l10n.academicChangeFromTo(from.text, to.text);
+  }
+  return [
+    for (final line in removed) '− ${line.text}',
+    for (final line in added) '+ ${line.text}',
+  ].join('\n');
+}
+
+typedef _CourseLine = ({String label, String location});
+
+extension on _CourseLine {
+  String get text => location.isEmpty ? label : '$label $location';
+}
+
+Set<_CourseLine> _courseLines(String value, AppLocalizations l10n) {
+  if (value.isEmpty) return {};
+  final course = Course.fromJson(jsonDecode(value));
+  final weekdays = [
+    l10n.monday,
+    l10n.tuesday,
+    l10n.wednesday,
+    l10n.thursday,
+    l10n.friday,
+    l10n.saturday,
+    l10n.sunday,
+  ];
+  String slot(
+    int startWeek,
+    int endWeek,
+    int day,
+    int start,
+    int end, {
+    String location = '',
+    String parity = '',
+  }) {
+    return [
+      startWeek == endWeek
+          ? l10n.weekN(startWeek)
+          : l10n.academicCourseWeeks(startWeek, endWeek),
+      if (parity.isNotEmpty) parity,
+      if (day >= 1 && day <= 7) weekdays[day - 1],
+      l10n.classPeriodRange(start, end),
+      if (location.isNotEmpty) location,
+    ].join(' ');
+  }
+
+  final lines = <_CourseLine>{
+    if (course.teacher.isNotEmpty) (label: course.teacher, location: ''),
+  };
+  for (final rule in course.scheduleRules) {
+    lines.add((
+      label: slot(
+        rule.startWeek,
+        rule.endWeek,
+        rule.weekday,
+        rule.startClass,
+        rule.endClass,
+        parity: rule.single == rule.double
+            ? ''
+            : rule.single
+            ? l10n.customCourseOddWeeks
+            : l10n.customCourseEvenWeeks,
+      ),
+      location: rule.location,
+    ));
+  }
+  for (final rule in course.adjustRules) {
+    final from = slot(
+      rule.oldWeek,
+      rule.oldWeek,
+      rule.oldWeekday,
+      rule.oldStartClass,
+      rule.oldEndClass,
+    );
+    final to = rule.canceled
+        ? l10n.academicCourseCancelled
+        : slot(
+            rule.newWeek,
+            rule.newWeek,
+            rule.newWeekday,
+            rule.newStartClass,
+            rule.newEndClass,
+            location: rule.newLocation,
+          );
+    lines.add((label: l10n.academicChangeFromTo(from, to), location: ''));
+  }
+  return lines;
 }

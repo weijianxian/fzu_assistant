@@ -785,6 +785,12 @@ abstract class AppLocalizations {
   /// **'暂无课程数据'**
   String get noScheduleData;
 
+  /// No description provided for @scheduleRefreshFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'课表刷新失败，当前显示本地课程'**
+  String get scheduleRefreshFailed;
+
   /// monday
   ///
   /// In zh, this message translates to:
@@ -4724,20 +4730,50 @@ abstract class AppLocalizations {
   /// No description provided for @academicChangesSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'查看查询后发现的成绩和考试变化。'**
+  /// **'查看课表、成绩和考试变化'**
   String get academicChangesSubtitle;
 
   /// No description provided for @academicChangesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'首次查询建立基线，后续成功查询时记录成绩与考试变化，保留最近 100 条；点击记录标为已读。'**
+  /// **'显示首次查询后的最近 100 条变化，点击记录标为已读'**
   String get academicChangesDescription;
 
   /// No description provided for @academicChangesEmpty.
   ///
   /// In zh, this message translates to:
-  /// **'暂无变化记录，请先查询成绩或考试。'**
+  /// **'暂无变化记录'**
   String get academicChangesEmpty;
+
+  /// No description provided for @academicChangeCourseAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'新增课程'**
+  String get academicChangeCourseAdded;
+
+  /// No description provided for @academicChangeCourseChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'课程安排变更'**
+  String get academicChangeCourseChanged;
+
+  /// No description provided for @academicChangeCourseRemoved.
+  ///
+  /// In zh, this message translates to:
+  /// **'课程已移除'**
+  String get academicChangeCourseRemoved;
+
+  /// No description provided for @academicCourseWeeks.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {start}–{end} 周'**
+  String academicCourseWeeks(int start, int end);
+
+  /// No description provided for @academicCourseCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'停课'**
+  String get academicCourseCancelled;
 
   /// No description provided for @academicChangesMarkRead.
   ///

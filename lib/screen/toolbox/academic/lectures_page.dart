@@ -6,7 +6,7 @@ import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/lecture.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
-import 'package:fzu_assistant/service/api/academic_service.dart';
+import 'package:fzu_assistant/service/api/lecture_service.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
 
 class LecturesPage extends HookWidget {
@@ -15,7 +15,7 @@ class LecturesPage extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final service = useMemoized(() => AcademicService());
+    final service = useMemoized(() => LectureService());
     final result = useAsyncData(service.getLectureSchedule);
     final refreshing = useState(false);
     final submitting = useState(false);
@@ -90,7 +90,7 @@ class LecturesPage extends HookWidget {
       await context.pushNamed(
         AppRoutes.webview,
         arguments: WebViewArgs(
-          url: AcademicService.lecturesUrl,
+          url: LectureService.lecturesUrl,
           title: l10n.jiaxiLectures,
         ),
       );

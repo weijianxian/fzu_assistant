@@ -1,13 +1,21 @@
 import 'package:dio/dio.dart';
 import 'package:html/dom.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
+import 'package:fzu_assistant/common/utils/course_sessions.dart';
 import 'package:fzu_assistant/common/utils/html_utils.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/model/calendar.dart';
 import 'package:fzu_assistant/model/course.dart';
-import 'package:fzu_assistant/service/api/academic_service.dart';
+import 'package:fzu_assistant/service/academic_changes_service.dart';
+import 'package:fzu_assistant/service/api/academic_calendar_service.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:fzu_assistant/service/api/html_helper.dart';
+
+typedef CourseLoadResult = ({
+  List<Course> courses,
+  bool fromCache,
+  int? updatedAt,
+});
 
 class CourseService {
   final Dio _holidayClient;
@@ -137,35 +145,23 @@ class CourseService {
 
   // ─── 按学期缓存课程 ───
 
-  Future<Map<String, dynamic>?> _loadCourseCache(String term) {
-    return CacheHelper.loadForKey<Map<String, dynamic>>(
-      SpKeys.cacheCoursesMap,
-      term,
-      (json) => Map<String, dynamic>.from(json as Map),
-    );
-  }
-
-  Future<bool> hasCachedCourses(String term) async {
-    final map = await CacheHelper.loadMap(SpKeys.cacheCoursesMap);
-    return map.containsKey(term);
-  }
-
   Future<void> _saveCourseCache(
     String term,
     List<Course> courses,
-    AcademicSessionGuard session,
+    int updatedAt,
+    void Function() guard,
   ) {
     return CacheHelper.saveForKey(SpKeys.cacheCoursesMap, term, {
       'courses': courses.map((c) => c.toJson()).toList(),
-      'updatedAt': DateTime.now().toUtc().millisecondsSinceEpoch,
-    }, guard: session.check);
+      'updatedAt': updatedAt,
+    }, guard: guard);
   }
 
   // ─── 按学期推算 firstMonday ───
 
   /// 从校历推算指定学期的 firstMonday（学期第一天所在的周一）。
   Future<DateTime?> getFirstMondayForTerm(String term) async {
-    final cal = await AcademicService().loadOrFetchCalendar();
+    final cal = await AcademicCalendarService().loadOrFetchCalendar();
     final match = cal.terms.where((t) => t.term == term);
     if (match.isEmpty) return null;
 
@@ -226,28 +222,53 @@ class CourseService {
 
   /// 获取指定学期的课程列表。
   /// [useCache] 为 true 时优先返回缓存数据。
-  /// 考试变化比对要求完整行，避免把无法解析的课程误判为考试撤回。
+  /// 前台、夜间同步和考场查询使用同一套完整性校验。
   Future<List<Course>> getCourses(
     String term, {
     bool useCache = true,
     bool west2AdjustmentsEnabled = false,
     bool persistCache = true,
-    bool requireCompleteRows = false,
+    TermInfo? termInfo,
+  }) async => (await loadCourses(
+    term,
+    useCache: useCache,
+    west2AdjustmentsEnabled: west2AdjustmentsEnabled,
+    persistCache: persistCache,
+    termInfo: termInfo,
+  )).courses;
+
+  /// 只有完整网络结果可以参与变更比对，缓存命中不能推进基线。
+  Future<CourseLoadResult> loadCourses(
+    String term, {
+    bool useCache = true,
+    bool west2AdjustmentsEnabled = false,
+    bool persistCache = true,
     TermInfo? termInfo,
   }) async {
     final session = ApiClient.instance.captureSession();
-    // 先尝试缓存
-    if (useCache || ApiClient.instance.usingCachedSession.value) {
-      final cached = await _loadCourseCache(term);
+    // 以发起时间对齐独立考场查询，避免迟到的旧课表被当成最新考试。
+    final updatedAt = DateTime.now().millisecondsSinceEpoch;
+    final changes = AcademicChangesService.instance;
+    final observation = persistCache && session.account != null
+        ? changes.begin(session.account!)
+        : null;
+    Future<CourseLoadResult?> readCache() async {
+      final map = await CacheHelper.loadMap(SpKeys.cacheCoursesMap);
       session.check();
-      if (cached != null) {
-        final courses = (cached['courses'] as List)
-            .map((c) => Course.fromJson(c))
-            .toList();
-        return west2AdjustmentsEnabled
-            ? _withHolidayAdjustments(term, courses, useCache, session)
-            : courses;
-      }
+      final cached = Course.cachedTerm(map[term]);
+      if (cached == null) return null;
+      return (
+        courses: west2AdjustmentsEnabled
+            ? await _withHolidayAdjustments(term, cached.courses, true, session)
+            : cached.courses,
+        fromCache: true,
+        updatedAt: cached.updatedAt,
+      );
+    }
+
+    if (useCache || ApiClient.instance.usingCachedSession.value) {
+      final cached = await readCache();
+      if (cached != null) return cached;
     }
     if (ApiClient.instance.usingCachedSession.value) {
       throw Exception('当前为缓存模式，该学期暂无课表缓存');
@@ -257,6 +278,9 @@ class CourseService {
     termInfo ??= await getTerms();
     session.check();
     _cachedTerms = termInfo.terms;
+    if (!termInfo.terms.contains(term)) {
+      throw StateError('教务处未提供该学期的选课结果');
+    }
 
     // 网络请求
     final doc = await HtmlHelper.postHtml(
@@ -274,55 +298,66 @@ class CourseService {
     final table = doc.getElementById('ContentPlaceHolder1_DataList_xxk');
     if (table == null) throw StateError('教务处未返回有效课表，请稍后重试');
 
-    final rows = table.querySelectorAll('tbody > tr');
-    if (requireCompleteRows && rows.length < 2) {
-      throw StateError('教务处课表结构不完整，请稍后重试');
-    }
-    if (rows.length <= 2) return [];
-
     final courses = <Course>[];
-    for (var i = 2; i < rows.length; i++) {
-      final row = rows[i];
-      if (!requireCompleteRows && (row.attributes['style'] ?? '').isEmpty) {
-        continue;
+    final uncertain = <String>{};
+    for (final cells in HtmlHelper.courseRows(table, '课表')) {
+      if (cells[1].text.trim().isEmpty) {
+        throw StateError('教务处课表缺少课程名称，请稍后重试');
       }
-
-      final cells = row.querySelectorAll('td');
-      if (cells.length < 12) {
-        // ASP.NET DataList emits empty separator rows between real course rows.
-        // They carry no course data and are distinct from truncated records.
-        if (cells.length == 1 &&
-            (row.attributes['style'] ?? '').isEmpty &&
-            (cells.single.attributes['colspan'] == null ||
-                cells.single.attributes['colspan'] == '12') &&
-            cells.single.text.replaceAll('\u00a0', ' ').trim().isEmpty &&
-            cells.single.querySelector('input, a, table') == null) {
-          continue;
-        }
-        if (requireCompleteRows) {
-          throw StateError('教务处课表记录不完整，请稍后重试');
-        }
-        continue;
-      }
-
-      courses.add(_parseCourse(cells));
+      final (course, complete) = _parseCourse(cells);
+      courses.add(course);
+      if (!complete) uncertain.add(course.name);
     }
 
-    // 写入缓存
+    if (observation != null) {
+      final saved = await changes.saveIfCurrent(
+        observation,
+        'courses:$term',
+        () => _saveCourseCache(term, courses, updatedAt, session.check),
+      );
+      session.check();
+      if (!saved) {
+        final latest = await readCache();
+        if (latest != null) return latest;
+        throw StateError('课表缓存已清除，请重新查询');
+      }
+      try {
+        await changes.observeCourses(
+          observation,
+          term,
+          courses,
+          uncertain: uncertain,
+        );
+      } catch (_) {
+        // 本地动态存储异常时仍返回查询到的课表。
+      }
+    } else if (persistCache) {
+      await _saveCourseCache(term, courses, updatedAt, session.check);
+    }
     session.check();
-    if (persistCache) await _saveCourseCache(term, courses, session);
-    session.check();
-    return west2AdjustmentsEnabled
-        ? _withHolidayAdjustments(term, courses, false, session)
-        : courses;
+    return (
+      courses: west2AdjustmentsEnabled
+          ? await _withHolidayAdjustments(term, courses, false, session)
+          : courses,
+      fromCache: false,
+      updatedAt: updatedAt,
+    );
   }
 
-  Course _parseCourse(List<Element> cells) {
-    final scheduleRules = _parseScheduleRules(cells[8]);
-    final adjustRules = _parseAdjustRules(cells[11]);
+  (Course, bool) _parseCourse(List<Element> cells) {
+    final scheduleRules = <CourseScheduleRule>[];
+    var complete = true;
+    for (final line in _lines(cells[8])) {
+      // 军训等连续多日安排一行能展开多条规则，必须逐行核对。
+      final rules = _parseScheduleLine(line);
+      if (rules.isEmpty) complete = false;
+      scheduleRules.addAll(rules);
+    }
+    final adjustments = _lines(cells[11]);
+    final adjustRules = _parseAdjustRules(adjustments);
     final links = extractLinks(cells[2]);
 
-    return Course(
+    final course = Course(
       type: _innerText(cells[0]),
       name: _innerText(cells[1]),
       credits: extractText(cells[4], 'span'),
@@ -336,6 +371,7 @@ class CourseService {
       syllabus: links.isNotEmpty ? links[0] : '',
       lessonplan: links.length > 1 ? links[1] : '',
     );
+    return (course, complete && adjustRules.length == adjustments.length);
   }
 
   /// 保留课程参数，去掉会话 id，打开页面时注入当前登录标识。
@@ -357,110 +393,111 @@ class CourseService {
     return links;
   }
 
-  List<CourseScheduleRule> _parseScheduleRules(Element cell) {
-    final lines = _innerTextWithBr(cell).split('\n');
-    final rules = <CourseScheduleRule>[];
+  static final _dateRange = RegExp(
+    r'^(\d{1,2})\s*周\s*星期([1-7])\s*-\s*(\d{1,2})\s*周\s*星期([1-7])$',
+  );
+  static final _weeklySlot = RegExp(
+    r'^(\d{1,2})-(\d{1,2})\s+星期([1-7])[:：](\d{1,2})-(\d{1,2})节'
+    r'(?:\s*[(（]([单双])[)）])?(?:\s+(.+))?$',
+  );
 
-    for (final raw in lines) {
-      final line = raw.trim();
-      if (line.isEmpty) continue;
+  static bool _validPeriods(int start, int end) =>
+      start >= 1 && start <= end && end <= maxCoursePeriod;
 
-      final parts = line.split(RegExp(r'\s+'));
-      if (parts.length < 3) continue;
-
-      if (parts[0].contains('周') && parts.length >= 5) {
-        final startWeek = _parseInt(parts[0].replaceAll('周', ''));
-        final startWeekday = _parseInt(parts[1].replaceAll('星期', ''));
-        final endWeek = _parseInt(parts[3].replaceAll('周', ''));
-        final endWeekday = _parseInt(parts[4].replaceAll('星期', ''));
-
-        for (var wd = 1; wd <= 7; wd++) {
-          var cs = startWeek;
-          var ce = endWeek;
-          if (wd < startWeekday) cs++;
-          if (wd > endWeekday) ce--;
-          if (cs > ce) continue;
-          rules.add(
-            CourseScheduleRule(
-              location: '',
-              startClass: 1,
-              endClass: 8,
-              startWeek: cs,
-              endWeek: ce,
-              weekday: wd,
-              single: true,
-              double: true,
-            ),
-          );
-        }
-        continue;
+  List<CourseScheduleRule> _parseScheduleLine(String line) {
+    final range = _dateRange.firstMatch(line);
+    if (range != null) {
+      final startWeek = int.parse(range[1]!);
+      final startDay = int.parse(range[2]!);
+      final endWeek = int.parse(range[3]!);
+      final endDay = int.parse(range[4]!);
+      if (startWeek < 1) return [];
+      final rules = <CourseScheduleRule>[];
+      for (var day = 1; day <= 7; day++) {
+        final first = day < startDay ? startWeek + 1 : startWeek;
+        final last = day > endDay ? endWeek - 1 : endWeek;
+        if (first > last) continue;
+        rules.add(
+          CourseScheduleRule(
+            location: '',
+            startClass: 1,
+            endClass: 8,
+            startWeek: first,
+            endWeek: last,
+            weekday: day,
+            single: true,
+            double: true,
+          ),
+        );
       }
-
-      final weekInfo = parts[0].split('-');
-      final dayParts = parts[1].split(':');
-      if (weekInfo.length < 2 || dayParts.length < 2) continue;
-
-      final location = parts.length > 2 ? parts[2] : '';
-      final classPart = dayParts[1].split('节')[0];
-      final classRange = classPart.split('-');
-      if (classRange.length < 2) continue;
-
-      final single = !dayParts[1].contains('双');
-      final double = !dayParts[1].contains('单');
-
-      rules.add(
-        CourseScheduleRule(
-          location: location,
-          startClass: _parseInt(classRange[0]),
-          endClass: _parseInt(classRange[1]),
-          startWeek: _parseInt(weekInfo[0]),
-          endWeek: _parseInt(weekInfo[1]),
-          weekday: _parseInt(dayParts[0].replaceAll('星期', '')),
-          single: single,
-          double: double,
-        ),
-      );
+      return rules;
     }
-    return rules;
+    final slot = _weeklySlot.firstMatch(line);
+    if (slot == null) return [];
+    final startWeek = int.parse(slot[1]!);
+    final endWeek = int.parse(slot[2]!);
+    final start = int.parse(slot[4]!);
+    final end = int.parse(slot[5]!);
+    if (startWeek < 1 || startWeek > endWeek || !_validPeriods(start, end)) {
+      return [];
+    }
+    return [
+      CourseScheduleRule(
+        location: (slot[7] ?? '').replaceAll(RegExp(r'\s+'), ' '),
+        startClass: start,
+        endClass: end,
+        startWeek: startWeek,
+        endWeek: endWeek,
+        weekday: int.parse(slot[3]!),
+        single: slot[6] != '双',
+        double: slot[6] != '单',
+      ),
+    ];
   }
 
-  List<CourseAdjustRule> _parseAdjustRules(Element cell) {
-    final lines = _innerTextWithBr(cell).split('\n');
+  List<CourseAdjustRule> _parseAdjustRules(List<String> lines) {
     final rules = <CourseAdjustRule>[];
     final regex = RegExp(
-      r'(\d+)\s*周\s*星期(\d):(\d+)-(\d+)节\s*调至\s*(\d+)\s*周\s*星期(\d):(\d+)-(\d+)节\s*(\S+)',
+      r'^(\d{1,2})\s*周\s*星期([1-7])[:：](\d{1,2})-(\d{1,2})节\s*调至\s*'
+      r'(\d{1,2})\s*周\s*星期([1-7])[:：](\d{1,2})-(\d{1,2})节\s*(.*)$',
     );
 
-    for (final raw in lines) {
-      final line = raw.trim();
-      if (line.isEmpty) continue;
-
+    for (final line in lines) {
       final m = regex.firstMatch(line);
       if (m == null) continue;
 
-      rules.add(
-        CourseAdjustRule(
-          oldWeek: _parseInt(m.group(1)!),
-          oldWeekday: _parseInt(m.group(2)!),
-          oldStartClass: _parseInt(m.group(3)!),
-          oldEndClass: _parseInt(m.group(4)!),
-          newWeek: _parseInt(m.group(5)!),
-          newWeekday: _parseInt(m.group(6)!),
-          newStartClass: _parseInt(m.group(7)!),
-          newEndClass: _parseInt(m.group(8)!),
-          newLocation: m.group(9)!,
-        ),
+      final rule = CourseAdjustRule(
+        oldWeek: int.parse(m[1]!),
+        oldWeekday: int.parse(m[2]!),
+        oldStartClass: int.parse(m[3]!),
+        oldEndClass: int.parse(m[4]!),
+        newWeek: int.parse(m[5]!),
+        newWeekday: int.parse(m[6]!),
+        newStartClass: int.parse(m[7]!),
+        newEndClass: int.parse(m[8]!),
+        newLocation: m[9]!.replaceAll(RegExp(r'\s+'), ' '),
       );
+      if (rule.oldWeek > 0 &&
+          rule.newWeek > 0 &&
+          _validPeriods(rule.oldStartClass, rule.oldEndClass) &&
+          _validPeriods(rule.newStartClass, rule.newEndClass)) {
+        rules.add(rule);
+      }
     }
     return rules;
   }
 
   static String _innerText(Element el) => el.text.trim();
 
-  static String _innerTextWithBr(Element el) {
+  static List<String> _lines(Element el) {
     final buf = StringBuffer();
     _walk(el, buf);
-    return buf.toString();
+    return buf
+        .toString()
+        .split('\n')
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
   }
 
   static void _walk(Node node, StringBuffer buf) {
@@ -474,6 +511,4 @@ class CourseService {
       }
     }
   }
-
-  static int _parseInt(String s) => int.tryParse(s.trim()) ?? 0;
 }
