@@ -788,7 +788,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get evaluation => '一键评议';
 
   @override
-  String get evaluationSubtitle => '批量评议任课教师';
+  String get evaluationSubtitle => '填写教师与教材评议';
 
   @override
   String get noEvaluationData => '暂无待评议的课程';
@@ -798,6 +798,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get textbookEvaluation => '教材评议';
+
+  @override
+  String get fillTeacherEvaluations => '一键填写教师评议';
+
+  @override
+  String textbookDimension(String dimension) {
+    String _temp0 = intl.Intl.selectLogic(dimension, {
+      'alignment': '内容适配性',
+      'suitability': '内容适用性',
+      'editing': '编校质量',
+      'price': '价格合理性',
+      'other': '整体满意度',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String textbookRating(String rating) {
+    String _temp0 = intl.Intl.selectLogic(rating, {
+      'verySatisfied': '非常满意',
+      'satisfied': '满意',
+      'mostlySatisfied': '基本满意',
+      'other': '不满意',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get textbookSuggestion => '意见与建议（选填）';
+
+  @override
+  String evaluationCount(int count) {
+    return '共 $count 项评议';
+  }
 
   @override
   String get evalTabScore => '成绩查询';
@@ -818,7 +852,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get evalSubmit => '提交';
 
   @override
-  String get evalSubmitAll => '全部提交';
+  String get evalSubmitAll => '提交已填写项';
 
   @override
   String get evalFillCaptcha => '填写验证码';

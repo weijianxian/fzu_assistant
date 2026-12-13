@@ -274,16 +274,7 @@ class AcademicService {
       data: {...fields, button!.attributes['name']!: actionLabel},
     );
     session.check();
-    final bytes = response.data ?? [];
-    final utf8Body = utf8.decode(bytes, allowMalformed: true);
-    final body = utf8Body.contains('\uFFFD')
-        ? gbk.decode(bytes, allowMalformed: true)
-        : utf8Body;
-    final location = response.headers.value('Location');
-    if (SessionExpiryDetector.isRedirect(response.statusCode, location) ||
-        SessionExpiryDetector.isHtml(body)) {
-      throw const SessionExpiredException();
-    }
+    final body = _formResponseBody(response);
     if (response.statusCode != 200 && response.statusCode != 302) {
       throw FormatException(unconfirmedMessage);
     }
@@ -294,6 +285,22 @@ class AcademicService {
       throw FormatException(message ?? unconfirmedMessage);
     }
     return refreshed;
+  }
+
+  static String _formResponseBody(Response<List<int>> response) {
+    final bytes = response.data ?? [];
+    final utf8Body = utf8.decode(bytes, allowMalformed: true);
+    final body = utf8Body.contains('\uFFFD')
+        ? gbk.decode(bytes, allowMalformed: true)
+        : utf8Body;
+    if (SessionExpiryDetector.isRedirect(
+          response.statusCode,
+          response.headers.value('Location'),
+        ) ||
+        SessionExpiryDetector.isHtml(body)) {
+      throw const SessionExpiredException();
+    }
+    return body;
   }
 
   static LectureSchedule _parseLectureSchedule(Document doc) {
@@ -1354,15 +1361,19 @@ class AcademicService {
   Future<List<EvaluationTeacher>> getEvaluationTeachers(String type) async =>
       (await getPendingEvaluations(type)).teachers;
 
-  Future<PendingEvaluations> getPendingEvaluations(String type) async {
+  Future<Document> _fetchEvaluationList(String type) {
     final id = ApiClient.instance.userId;
     if (id == null) throw Exception('未登录');
-
-    final doc = await HtmlHelper.fetchHtml(
+    return HtmlHelper.fetchHtml(
       _evalTeacherListUrl,
       queryParameters: {..._idParam, 'bj': type},
     );
+  }
 
+  Future<PendingEvaluations> getPendingEvaluations(String type) async =>
+      _parseEvaluationList(await _fetchEvaluationList(type), type);
+
+  static PendingEvaluations _parseEvaluationList(Document doc, String type) {
     final base = Uri.parse(_evalTeacherListUrl);
     final teacherForm = Uri.parse(_evalTeacherUrl);
     final textbookForm = base.resolve('JCEvaluation.aspx');
@@ -1382,7 +1393,7 @@ class AcademicService {
           EvaluationTeacher(
             courseName: params['kcmc'] ?? '',
             teacherName: params['jsxm'] ?? '',
-            params: params,
+            params: {'bj': type, ...params},
           ),
         );
       } else if (uri.path == textbookForm.path) {
@@ -1390,7 +1401,8 @@ class AcademicService {
         textbooks.add((
           courseName: courseName,
           form: textbookForm.replace(
-            queryParameters: {...uri.queryParametersAll}..remove('id'),
+            queryParameters: {'bj': type, ...uri.queryParametersAll}
+              ..remove('id'),
           ),
         ));
       }
@@ -1415,13 +1427,43 @@ class AcademicService {
     String score,
     String comment,
     String captcha,
+  ) => _submitEvaluationForm(_evalTeacherUrl, teacherParams, {
+    r'ctl00$ContentPlaceHolder1$TB_zf': score,
+    r'ctl00$ContentPlaceHolder1$TB_pj': comment,
+  }, captcha);
+
+  Future<bool> submitTextbookEvaluation(
+    TextbookEvaluation textbook,
+    TextbookFeedback feedback,
+    String captcha,
+  ) {
+    if (!feedback.complete) throw ArgumentError('请完成五项教材评议');
+    return _submitEvaluationForm(
+      '$_evalBaseUrl/student/jscp/JCEvaluation.aspx',
+      textbook.form.queryParameters,
+      {
+        // 教务按固定题号和中文选项值收表。调整界面顺序或翻译时须保留这两者。
+        for (final dimension in TextbookDimension.values)
+          'ctl00\$ContentPlaceHolder1\$RadioButtonList${dimension.fieldNumber}':
+              feedback.ratings[dimension]!.formValue,
+        r'ctl00$ContentPlaceHolder1$TB_pj': feedback.suggestion.trim(),
+      },
+      captcha,
+    );
+  }
+
+  Future<bool> _submitEvaluationForm(
+    String url,
+    Map<String, String> courseParams,
+    Map<String, String> fields,
+    String captcha,
   ) async {
     // Step 1: GET 获取 ASP.NET 表单令牌
-    final params = {...teacherParams, ..._idParam};
-    final getDoc = await HtmlHelper.fetchHtml(
-      _evalTeacherUrl,
-      queryParameters: params,
-    );
+    final session = ApiClient.instance.captureSession();
+    if (session.identifier == null) throw Exception('未登录');
+    final params = {...courseParams, ..._idParam};
+    final getDoc = await HtmlHelper.fetchHtml(url, queryParameters: params);
+    session.check();
 
     final viewState =
         getDoc.getElementById('__VIEWSTATE')?.attributes['value'] ?? '';
@@ -1436,34 +1478,89 @@ class AcademicService {
     }
 
     // Step 2: POST 提交评议
-    final resp = await ApiClient.instance.dio.post<List<int>>(
-      _evalTeacherUrl,
-      queryParameters: {...teacherParams, ..._idParam},
+    final resp = await ApiClient.instance.postOnce<List<int>>(
+      url,
+      session: session,
+      queryParameters: courseParams,
       data: {
         '__VIEWSTATE': viewState,
         '__VIEWSTATEGENERATOR': viewStateGenerator,
         '__EVENTVALIDATION': eventValidation,
-        'ctl00\$ContentPlaceHolder1\$TB_zf': score,
-        'ctl00\$ContentPlaceHolder1\$TB_pj': comment,
+        ...fields,
         'ctl00\$ContentPlaceHolder1\$verifycode': captcha,
         'ctl00\$ContentPlaceHolder1\$Button_xk': '确定',
       },
-      options: Options(responseType: ResponseType.bytes),
     );
 
+    session.check();
+    final body = _formResponseBody(resp);
     if (resp.statusCode != 200 && resp.statusCode != 302) {
       throw Exception('评议提交失败（HTTP ${resp.statusCode}）');
     }
-    final body = utf8.decode(resp.data ?? [], allowMalformed: true);
-    final message = _extractFormAlert(html_parser.parse(body));
-    if (message == null) return true;
-    if (message.contains('验证码校验错误')) return false;
-    throw Exception(message);
+    final doc = html_parser.parse(body);
+    final message = _extractFormAlert(doc);
+    if (message?.contains('验证码校验错误') == true) return false;
+    doc.querySelectorAll('script, style').forEach((node) => node.remove());
+    final text = message ?? doc.body?.text.trim() ?? '';
+    if (resp.statusCode == 200 &&
+        RegExp(r'^(?:评议|评价|提交)成功[！!。]?$').hasMatch(text)) {
+      return true;
+    }
+    if (message != null) throw Exception(message);
+
+    // 部分 WebForms 只返回空白页或跳转。只读回查原入口，绝不重发评议。
+    const unconfirmed = FormatException('教务系统未确认评议结果，请刷新待评议课程后查看');
+    final type = courseParams['bj'];
+    if (type == null ||
+        (type != 'score' && type != 'xqxk') ||
+        RegExp('失败|出错|繁忙|异常').hasMatch(text)) {
+      throw unconfirmed;
+    }
+    if (resp.statusCode == 302) {
+      final location = resp.headers.value('Location');
+      final target = location == null ? null : Uri.parse(url).resolve(location);
+      if (target == null ||
+          target.origin != _evalBaseUrl ||
+          !{
+            Uri.parse(_evalTeacherListUrl).path,
+            if (type == 'score') Uri.parse(_marksUrl).path,
+            if (type == 'xqxk') '/student/glxk/xqxk/xqxk_cszt.aspx',
+          }.contains(target.path)) {
+        throw unconfirmed;
+      }
+    }
+    final list = await _fetchEvaluationList(type);
+    session.check();
+    list.querySelectorAll('script, style').forEach((node) => node.remove());
+    final pending = _parseEvaluationList(list, type);
+    if (pending.teachers.isEmpty && pending.textbooks.isEmpty) {
+      // 完成最后一项后，教务会跳回成绩或选课页。空响应不能证明已完成。
+      if (list.querySelector('#ContentPlaceHolder1_DataList_xxk tr') == null &&
+          !RegExp('暂无待评议|没有待评议|已完成全部评议').hasMatch(list.body?.text ?? '')) {
+        throw unconfirmed;
+      }
+      return true;
+    }
+    final teacher = url == _evalTeacherUrl;
+    final remaining = teacher
+        ? pending.teachers.map((item) => item.params)
+        : pending.textbooks.map((item) => item.form.queryParameters);
+    for (final item in remaining) {
+      // 仅凭缺失字段不能排除同一门课。忽略每次续期都会变化的 id。
+      final keys = ['kkxq', 'kcdm', 'kcmc', if (teacher) 'jsxm'];
+      final different = keys.any((key) {
+        final before = courseParams[key]?.trim() ?? '';
+        final after = item[key]?.trim() ?? '';
+        return before.isNotEmpty && after.isNotEmpty && before != after;
+      });
+      if (!different) throw unconfirmed;
+    }
+    return true;
   }
 
   static String? _extractFormAlert(Document doc) {
     final pattern = RegExp(
-      r'''(?:window\.)?alert\s*\(\s*['"]([^'"]*)['"]\s*\)''',
+      r'''^\s*(?:window\.)?alert\s*\(\s*['"]([^'"]*)['"]\s*\)''',
     );
     for (final script in doc.querySelectorAll('script')) {
       final message = pattern.firstMatch(script.text)?.group(1)?.trim();

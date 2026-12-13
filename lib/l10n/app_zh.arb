@@ -744,7 +744,7 @@
   "@evaluation": {
     "description": "evaluation"
   },
-  "evaluationSubtitle": "批量评议任课教师",
+  "evaluationSubtitle": "填写教师与教材评议",
   "@evaluationSubtitle": {
     "description": "evaluationSubtitle"
   },
@@ -757,6 +757,14 @@
     "description": "evalTabXqxk"
   },
   "textbookEvaluation": "教材评议",
+  "fillTeacherEvaluations": "一键填写教师评议",
+  "textbookDimension": "{dimension, select, alignment{内容适配性} suitability{内容适用性} editing{编校质量} price{价格合理性} other{整体满意度}}",
+  "@textbookDimension": {"placeholders":{"dimension":{"type":"String"}}},
+  "textbookRating": "{rating, select, verySatisfied{非常满意} satisfied{满意} mostlySatisfied{基本满意} other{不满意}}",
+  "@textbookRating": {"placeholders":{"rating":{"type":"String"}}},
+  "textbookSuggestion": "意见与建议（选填）",
+  "evaluationCount": "共 {count} 项评议",
+  "@evaluationCount": {"placeholders":{"count":{"type":"int"}}},
   "evalTabScore": "成绩查询",
   "@evalTabScore": {
     "description": "evalTabScore"
@@ -781,7 +789,7 @@
   "@evalSubmit": {
     "description": "evalSubmit"
   },
-  "evalSubmitAll": "全部提交",
+  "evalSubmitAll": "提交已填写项",
   "@evalSubmitAll": {
     "description": "evalSubmitAll"
   },

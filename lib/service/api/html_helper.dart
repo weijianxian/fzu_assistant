@@ -130,11 +130,18 @@ abstract final class HtmlHelper {
     return (html_parser.parse(html), html);
   }
 
+  static List<int> _pageBytes(Response<List<int>> response) {
+    if (response.statusCode != 200) {
+      throw FormatException('教务页面请求失败（HTTP ${response.statusCode}）');
+    }
+    return response.data ?? [];
+  }
+
   /// 处理 302 重定向：手动跟随并检测评议页面（与 jwch 逻辑一致）。
   static Future<List<int>> _followIfNeeded(Response<List<int>> response) async {
     final location = response.headers.value('Location');
     if (response.statusCode != 302 || location == null) {
-      return response.data ?? [];
+      return _pageBytes(response);
     }
     final source = response.requestOptions.uri;
     final target = source.resolve(location);
@@ -151,7 +158,7 @@ abstract final class HtmlHelper {
       queryParameters: carriesSessionId ? target.queryParametersAll : null,
       options: Options(responseType: ResponseType.bytes),
     );
-    return redirected.data ?? [];
+    return _pageBytes(redirected);
   }
 
   static Document _parse(List<int> bytes, {String? url}) {

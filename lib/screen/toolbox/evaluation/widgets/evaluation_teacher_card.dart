@@ -1,7 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:fzu_assistant/common/widget/layout/app_section.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/evaluation.dart';
-import 'package:fzu_assistant/common/widget/layout/app_section.dart';
+import 'package:material_ui/material_ui.dart';
 
 const defaultComments = [
   '学识渊博，品德高尚，思学生所思，为学生而为，是传道授业解惑之良师。',
@@ -9,7 +11,34 @@ const defaultComments = [
   '课堂结构完整，层次清楚，突出重点，突破难点，各环衔接紧密，时间安排合理。',
 ];
 
-class EvaluationTeacherCard extends StatelessWidget {
+final _scoreFormatter = TextInputFormatter.withFunction((oldValue, newValue) {
+  if (newValue.text.isEmpty) return newValue;
+  final score = int.tryParse(newValue.text);
+  if (score == null) return oldValue;
+  final text = score.clamp(0, 100).toString();
+  if (text == newValue.text) return newValue;
+  return TextEditingValue(
+    text: text,
+    selection: TextSelection.collapsed(offset: text.length),
+  );
+});
+
+TextEditingController _useDraftController(String text) {
+  final controller = useTextEditingController(text: text);
+  useEffect(() {
+    // Only replace the selection when the page fills the field externally.
+    if (controller.text != text) {
+      controller.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+    }
+    return null;
+  }, [text]);
+  return controller;
+}
+
+class EvaluationTeacherCard extends HookWidget {
   final EvaluationTeacher teacher;
   final String score;
   final int? selectedComment;
@@ -17,7 +46,7 @@ class EvaluationTeacherCard extends StatelessWidget {
   final ValueChanged<String> onScoreChanged;
   final ValueChanged<int?> onCommentChanged;
   final ValueChanged<String> onCustomCommentChanged;
-  final VoidCallback onSubmit;
+  final VoidCallback? onSubmit;
 
   const EvaluationTeacherCard({
     super.key,
@@ -34,10 +63,13 @@ class EvaluationTeacherCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final scoreController = _useDraftController(score);
+    final commentController = _useDraftController(customComment);
 
     final hasComment =
         selectedComment != null &&
-        (selectedComment != defaultComments.length || customComment.isNotEmpty);
+        (selectedComment != defaultComments.length ||
+            customComment.trim().isNotEmpty);
     final canSubmit = score.isNotEmpty && hasComment;
 
     return Padding(
@@ -69,36 +101,21 @@ class EvaluationTeacherCard extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(
-                width: 110,
-                child: TextField(
-                  controller:
-                      TextEditingController(text: score.isEmpty ? '0' : score)
-                        ..selection = TextSelection.collapsed(
-                          offset: score.isEmpty ? 1 : score.length,
-                        ),
-                  keyboardType: TextInputType.number,
-                  textAlign: TextAlign.center,
-                  maxLength: 3,
-                  style: const TextStyle(fontSize: 16),
-                  decoration: InputDecoration(
-                    suffixText: ' /100',
-                    suffixStyle: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    counterText: '',
+              const SizedBox(width: 8),
+              Flexible(
+                child: Semantics(
+                  label: '${teacher.courseName} · ${teacher.teacherName}',
+                  child: TextField(
+                    controller: scoreController,
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      _scoreFormatter,
+                    ],
+                    decoration: InputDecoration(labelText: l10n.evalScoreHint),
+                    onChanged: onScoreChanged,
                   ),
-                  onChanged: (text) {
-                    final numeric = text.replaceAll(RegExp(r'[^0-9]'), '');
-                    if (numeric.isEmpty) {
-                      onScoreChanged('');
-                      return;
-                    }
-                    final num = int.parse(numeric);
-                    final clamped = num.clamp(0, 100);
-                    onScoreChanged(clamped.toString());
-                  },
                 ),
               ),
             ],
@@ -141,12 +158,9 @@ class EvaluationTeacherCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 48, top: 4),
               child: TextField(
-                controller: TextEditingController(text: customComment)
-                  ..selection = TextSelection.collapsed(
-                    offset: customComment.length,
-                  ),
+                controller: commentController,
                 maxLines: 3,
-                decoration: InputDecoration(hintText: l10n.evalCustomHint),
+                decoration: InputDecoration(labelText: l10n.evalCustomHint),
                 onChanged: onCustomCommentChanged,
               ),
             ),

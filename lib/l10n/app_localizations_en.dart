@@ -835,7 +835,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evaluation => 'One-Key Evaluation';
 
   @override
-  String get evaluationSubtitle => 'Batch evaluate your teachers';
+  String get evaluationSubtitle => 'Evaluate your teachers and textbooks';
 
   @override
   String get noEvaluationData => 'No courses to evaluate';
@@ -845,6 +845,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get textbookEvaluation => 'Textbook evaluation';
+
+  @override
+  String get fillTeacherEvaluations => 'Fill teacher evaluations';
+
+  @override
+  String textbookDimension(String dimension) {
+    String _temp0 = intl.Intl.selectLogic(dimension, {
+      'alignment': 'Alignment with the course',
+      'suitability': 'Suitability of content',
+      'editing': 'Editing and printing quality',
+      'price': 'Value for money',
+      'other': 'Overall satisfaction',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String textbookRating(String rating) {
+    String _temp0 = intl.Intl.selectLogic(rating, {
+      'verySatisfied': 'Very satisfied',
+      'satisfied': 'Satisfied',
+      'mostlySatisfied': 'Mostly satisfied',
+      'other': 'Dissatisfied',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get textbookSuggestion => 'Suggestions (optional)';
+
+  @override
+  String evaluationCount(int count) {
+    return '$count evaluations';
+  }
 
   @override
   String get evalTabScore => 'Grade Query';
@@ -865,7 +899,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evalSubmit => 'Submit';
 
   @override
-  String get evalSubmitAll => 'Submit All';
+  String get evalSubmitAll => 'Submit completed evaluations';
 
   @override
   String get evalFillCaptcha => 'Enter Captcha';

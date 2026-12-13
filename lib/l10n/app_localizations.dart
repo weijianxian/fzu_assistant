@@ -1598,7 +1598,7 @@ abstract class AppLocalizations {
   /// evaluationSubtitle
   ///
   /// In zh, this message translates to:
-  /// **'批量评议任课教师'**
+  /// **'填写教师与教材评议'**
   String get evaluationSubtitle;
 
   /// noEvaluationData
@@ -1618,6 +1618,36 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'教材评议'**
   String get textbookEvaluation;
+
+  /// No description provided for @fillTeacherEvaluations.
+  ///
+  /// In zh, this message translates to:
+  /// **'一键填写教师评议'**
+  String get fillTeacherEvaluations;
+
+  /// No description provided for @textbookDimension.
+  ///
+  /// In zh, this message translates to:
+  /// **'{dimension, select, alignment{内容适配性} suitability{内容适用性} editing{编校质量} price{价格合理性} other{整体满意度}}'**
+  String textbookDimension(String dimension);
+
+  /// No description provided for @textbookRating.
+  ///
+  /// In zh, this message translates to:
+  /// **'{rating, select, verySatisfied{非常满意} satisfied{满意} mostlySatisfied{基本满意} other{不满意}}'**
+  String textbookRating(String rating);
+
+  /// No description provided for @textbookSuggestion.
+  ///
+  /// In zh, this message translates to:
+  /// **'意见与建议（选填）'**
+  String get textbookSuggestion;
+
+  /// No description provided for @evaluationCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'共 {count} 项评议'**
+  String evaluationCount(int count);
 
   /// evalTabScore
   ///
@@ -1658,7 +1688,7 @@ abstract class AppLocalizations {
   /// evalSubmitAll
   ///
   /// In zh, this message translates to:
-  /// **'全部提交'**
+  /// **'提交已填写项'**
   String get evalSubmitAll;
 
   /// evalFillCaptcha

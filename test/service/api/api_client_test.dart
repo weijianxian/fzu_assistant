@@ -4,13 +4,16 @@ import '../../fixtures/reminder_channel.dart';
 
 import 'dart:io';
 
+import 'package:charset/charset.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fzu_assistant/model/evaluation.dart';
 import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:fzu_assistant/service/api/academic_service.dart';
 import 'package:fzu_assistant/service/auth_storage.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
+import 'package:fzu_assistant/service/api/session_expired_exception.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -200,7 +203,9 @@ class _EvaluationAdapter extends _RedirectOnlyAdapter {
   final requests = <RequestOptions>[];
   String? listRedirect;
   String? evaluationHtml;
-  String submitResponse = '';
+  String submitResponse = "<script>alert('评议成功！');</script>";
+  ResponseBody Function()? submitResult;
+  int listStatus = 200;
 
   @override
   Future<ResponseBody> fetch(
@@ -220,7 +225,7 @@ class _EvaluationAdapter extends _RedirectOnlyAdapter {
         );
       }
       if (evaluationHtml case final html?) {
-        return ResponseBody.fromString(html, 200);
+        return ResponseBody.fromString(html, listStatus);
       }
       return ResponseBody.fromString('''
         <html><body><a href="/login.aspx">重新登录</a>
@@ -234,9 +239,11 @@ class _EvaluationAdapter extends _RedirectOnlyAdapter {
     if (options.uri.path.endsWith('/xqxk_cszt.aspx')) {
       return ResponseBody.fromString('<p>学期选课</p>', 200);
     }
-    if (options.uri.path.endsWith('/TeaEvaluation.aspx')) {
+    if (options.uri.path.endsWith('/TeaEvaluation.aspx') ||
+        options.uri.path.endsWith('/JCEvaluation.aspx')) {
       if (options.method == 'POST') {
-        return ResponseBody.fromString(submitResponse, 200);
+        return submitResult?.call() ??
+            ResponseBody.fromString(submitResponse, 200);
       }
       return ResponseBody.fromString('''
         <input id="__VIEWSTATE" value="state">
@@ -585,6 +592,79 @@ void main() {
       }
     });
 
+    test('教材按官方题号发送中文选项，五项必填、建议可空', () async {
+      final adapter = _EvaluationAdapter();
+      ApiClient.instance.dio.httpClientAdapter = adapter;
+      await ApiClient.instance.login('20210001', 'secret', '12');
+      adapter.requests.clear();
+      final service = AcademicService();
+      final textbook = (
+        courseName: '材料学',
+        form: Uri(
+          queryParameters: {
+            'id': 'OLD',
+            'kcdm': 'A1',
+            'kcmc': '材料学',
+            'kkxq': '202601',
+            'bj': 'score',
+          },
+        ),
+      );
+      const feedback = TextbookFeedback(
+        ratings: {
+          TextbookDimension.overall: TextbookRating.satisfied,
+          TextbookDimension.price: TextbookRating.dissatisfied,
+          TextbookDimension.editing: TextbookRating.mostlySatisfied,
+          TextbookDimension.suitability: TextbookRating.satisfied,
+          TextbookDimension.alignment: TextbookRating.verySatisfied,
+        },
+      );
+      expect(
+        () => service.submitTextbookEvaluation(
+          textbook,
+          const TextbookFeedback(),
+          '12',
+        ),
+        throwsArgumentError,
+      );
+      expect(adapter.requests, isEmpty);
+      expect(
+        await service.submitTextbookEvaluation(textbook, feedback, '12'),
+        isTrue,
+      );
+      expect(adapter.requests.map((request) => request.method), [
+        'GET',
+        'POST',
+      ]);
+      for (final request in adapter.requests) {
+        expect(request.uri.origin, 'https://jwcjwxt2.fzu.edu.cn:81');
+        expect(request.uri.path, '/student/jscp/JCEvaluation.aspx');
+        expect(request.uri.queryParameters, {
+          ...textbook.form.queryParameters,
+          'id': 'IDENTIFIER',
+        });
+      }
+      const prefix = r'ctl00$ContentPlaceHolder1$';
+      expect(adapter.requests.last.data, {
+        '__VIEWSTATE': 'state',
+        '__VIEWSTATEGENERATOR': 'generator',
+        '__EVENTVALIDATION': 'validation',
+        '${prefix}RadioButtonList1': '非常满意',
+        '${prefix}RadioButtonList2': '满意',
+        '${prefix}RadioButtonList3': '基本满意',
+        '${prefix}RadioButtonList4': '不满意',
+        '${prefix}RadioButtonList5': '满意',
+        '${prefix}TB_pj': '',
+        '${prefix}verifycode': '12',
+        '${prefix}Button_xk': '确定',
+      });
+      adapter.submitResponse = "<script>alert('验证码校验错误');</script>";
+      expect(
+        await service.submitTextbookEvaluation(textbook, feedback, '0'),
+        isFalse,
+      );
+    });
+
     test('评议 GET/POST 使用当前 id 和表单令牌，透出服务器拒绝原因', () async {
       final evaluationAdapter = _EvaluationAdapter();
       ApiClient.instance.dio.httpClientAdapter = evaluationAdapter;
@@ -611,6 +691,71 @@ void main() {
         service.submitEvaluation(params, '90', '评语', '12'),
         throwsA(predicate((error) => error.toString().contains('评语不能少于20字'))),
       );
+    });
+
+    test('评议提交遇到过期或错误响应时只发送一次，不自动重登或报告成功', () async {
+      final adapter = _EvaluationAdapter();
+      final api = ApiClient.instance;
+      api.dio.httpClientAdapter = adapter;
+      await api.login('20210001', 'secret', '12');
+      final service = AcademicService();
+      for (final expired in [true, false]) {
+        adapter.requests.clear();
+        adapter.submitResult = () => expired
+            ? ResponseBody.fromString('nologin', 410)
+            : ResponseBody.fromString('<p>系统繁忙，提交失败，请稍后再试</p>', 200);
+        await expectLater(
+          service.submitEvaluation({}, '80', '评语', '12'),
+          throwsA(expired ? isA<SessionExpiredException>() : isFormatException),
+        );
+        expect(adapter.requests.map((request) => request.method), [
+          'GET',
+          'POST',
+        ]);
+      }
+      adapter.submitResult = () => ResponseBody.fromBytes(
+        gbk.encode("<script>alert('验证码校验错误');</script>"),
+        200,
+      );
+      expect(await service.submitEvaluation({}, '80', '评语', '12'), isFalse);
+    });
+
+    test('评议空白回执按原标签回查，仍在列表、异常页和无关跳转均不算成功', () async {
+      final adapter = _EvaluationAdapter();
+      ApiClient.instance.dio.httpClientAdapter = adapter;
+      await ApiClient.instance.login('20210001', 'secret', '12');
+      final service = AcademicService();
+      final teacher = (await service.getEvaluationTeachers('xqxk')).single;
+      Future<bool> submit() =>
+          service.submitEvaluation(teacher.params, '80', '评语', '12');
+      adapter.submitResponse = '';
+      await expectLater(submit(), throwsFormatException);
+      expect(adapter.requests.last.uri.queryParameters['bj'], 'xqxk');
+      adapter.evaluationHtml = '<p>服务维护</p>';
+      await expectLater(submit(), throwsFormatException);
+      adapter.evaluationHtml = '<p>暂无待评议课程</p>';
+      adapter.listStatus = 503;
+      await expectLater(submit(), throwsFormatException);
+      adapter.listStatus = 200;
+      expect(await submit(), isTrue);
+      adapter.submitResult = () => ResponseBody.fromString(
+        '',
+        302,
+        headers: {
+          'location': ['/error.aspx'],
+        },
+      );
+      await expectLater(submit(), throwsFormatException);
+      adapter.submitResult = () => ResponseBody.fromString(
+        '',
+        302,
+        headers: {
+          'location': ['TeaList.aspx?bj=xqxk'],
+        },
+      );
+      adapter.evaluationHtml =
+          '<a href="TeaEvaluation.aspx?kcmc=数学&amp;jsxm=另一位老师">评议</a>';
+      expect(await submit(), isTrue);
     });
 
     test('页面上的学号与登录学号不一致时拒绝这次会话', () async {

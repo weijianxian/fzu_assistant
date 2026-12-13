@@ -426,6 +426,7 @@ class ApiClient {
     String url, {
     required AcademicSessionGuard session,
     required Map<String, String> data,
+    Map<String, String> queryParameters = const {},
   }) {
     session.check();
     final identifier = session.identifier;
@@ -434,7 +435,7 @@ class ApiClient {
     }
     return _dio.post<T>(
       url,
-      queryParameters: {'id': identifier},
+      queryParameters: {...queryParameters, 'id': identifier},
       data: data,
       options: Options(
         responseType: ResponseType.bytes,

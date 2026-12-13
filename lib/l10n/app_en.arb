@@ -744,7 +744,7 @@
   "@evaluation": {
     "description": "evaluation"
   },
-  "evaluationSubtitle": "Batch evaluate your teachers",
+  "evaluationSubtitle": "Evaluate your teachers and textbooks",
   "@evaluationSubtitle": {
     "description": "evaluationSubtitle"
   },
@@ -757,6 +757,11 @@
     "description": "evalTabXqxk"
   },
   "textbookEvaluation": "Textbook evaluation",
+  "fillTeacherEvaluations": "Fill teacher evaluations",
+  "textbookDimension": "{dimension, select, alignment{Alignment with the course} suitability{Suitability of content} editing{Editing and printing quality} price{Value for money} other{Overall satisfaction}}",
+  "textbookRating": "{rating, select, verySatisfied{Very satisfied} satisfied{Satisfied} mostlySatisfied{Mostly satisfied} other{Dissatisfied}}",
+  "textbookSuggestion": "Suggestions (optional)",
+  "evaluationCount": "{count} evaluations",
   "evalTabScore": "Grade Query",
   "@evalTabScore": {
     "description": "evalTabScore"
@@ -781,7 +786,7 @@
   "@evalSubmit": {
     "description": "evalSubmit"
   },
-  "evalSubmitAll": "Submit All",
+  "evalSubmitAll": "Submit completed evaluations",
   "@evalSubmitAll": {
     "description": "evalSubmitAll"
   },

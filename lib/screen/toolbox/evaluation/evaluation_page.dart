@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -5,19 +6,23 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/evaluation.dart';
-import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/screen/toolbox/evaluation/evaluation_captcha_dialog.dart';
 import 'package:fzu_assistant/screen/toolbox/evaluation/widgets/evaluation_teacher_card.dart';
 import 'package:fzu_assistant/service/api/academic_service.dart';
 
 class EvaluationPage extends HookWidget {
-  const EvaluationPage({super.key});
+  const EvaluationPage({super.key, this.service});
+
+  final AcademicService? service;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final service = useMemoized(() => AcademicService());
-    final oneKeyTrigger = useState(0);
+    final evaluationService = useMemoized(() => service ?? AcademicService(), [
+      service,
+    ]);
+    final selectionFill = useValueNotifier<VoidCallback?>(null);
+    final gradeFill = useValueNotifier<VoidCallback?>(null);
 
     return DefaultTabController(
       length: 2,
@@ -25,10 +30,18 @@ class EvaluationPage extends HookWidget {
         appBar: AppBar(
           title: Text(l10n.evaluation),
           actions: [
-            IconButton(
-              icon: const Icon(Icons.done_all),
-              tooltip: '一键填写',
-              onPressed: () => oneKeyTrigger.value++,
+            HookBuilder(
+              builder: (context) {
+                final tabs = useListenable(DefaultTabController.of(context));
+                final fill = useValueListenable(
+                  tabs.index == 0 ? selectionFill : gradeFill,
+                );
+                return IconButton(
+                  icon: const Icon(Icons.done_all),
+                  tooltip: l10n.fillTeacherEvaluations,
+                  onPressed: fill,
+                );
+              },
             ),
           ],
           bottom: TabBar(
@@ -42,13 +55,13 @@ class EvaluationPage extends HookWidget {
           children: [
             _EvaluationTab(
               type: 'xqxk',
-              service: service,
-              oneKeyTrigger: oneKeyTrigger,
+              service: evaluationService,
+              fillAction: selectionFill,
             ),
             _EvaluationTab(
               type: 'score',
-              service: service,
-              oneKeyTrigger: oneKeyTrigger,
+              service: evaluationService,
+              fillAction: gradeFill,
             ),
           ],
         ),
@@ -57,50 +70,94 @@ class EvaluationPage extends HookWidget {
   }
 }
 
+extension on EvaluationTeacher {
+  // Form parameters may be reordered and the session id changes on renewal.
+  Uri get form => Uri(
+    pathSegments: [courseName, teacherName],
+    queryParameters: SplayTreeMap.of(params)..remove('id'),
+  );
+}
+
+typedef _TeacherDraft = ({
+  String score,
+  int? selectedComment,
+  String customComment,
+});
+
+const _TeacherDraft _emptyDraft = (
+  score: '',
+  selectedComment: null,
+  customComment: '',
+);
+
 class _EvaluationTab extends HookWidget {
   final String type;
   final AcademicService service;
-  final ValueNotifier<int> oneKeyTrigger;
+  final ValueNotifier<VoidCallback?> fillAction;
 
   const _EvaluationTab({
     required this.type,
     required this.service,
-    required this.oneKeyTrigger,
+    required this.fillAction,
   });
 
   @override
   Widget build(BuildContext context) {
+    useAutomaticKeepAlive();
     final l10n = AppLocalizations.of(context)!;
     final teachers = useState<List<EvaluationTeacher>>([]);
     final textbooks = useState<List<TextbookEvaluation>>([]);
+    final teacherDrafts = useState(<Uri, _TeacherDraft>{});
+    final drafts = useState(<Uri, TextbookFeedback>{});
     final loading = useState(true);
     final error = useState<String?>(null);
     final refreshTime = useState<DateTime?>(null);
+    final submitting = useState(false);
+    final request = useRef(0);
 
-    final scores = useState<List<String>>([]);
-    final selectedComments = useState<List<int?>>([]);
-    final customComments = useState<List<String>>([]);
+    void fillTeachers() {
+      if (submitting.value || loading.value) return;
+      final random = Random();
+      teacherDrafts.value = {
+        for (final teacher in teachers.value)
+          teacher.form: (
+            score: '100',
+            selectedComment: random.nextInt(defaultComments.length),
+            customComment: '',
+          ),
+      };
+    }
 
-    Future<void> load({bool textbooksOnly = false}) async {
+    Future<void> load() async {
+      if (!context.mounted) return;
+      final serial = ++request.value;
+      bool current() => context.mounted && serial == request.value;
+      fillAction.value = null;
       loading.value = true;
       error.value = null;
       try {
         final data = await service.getPendingEvaluations(type);
-        if (!context.mounted) return;
+        if (!current()) return;
         textbooks.value = data.textbooks;
-        if (!textbooksOnly) {
-          teachers.value = data.teachers;
-          scores.value = List.filled(data.teachers.length, '');
-          selectedComments.value = List.filled(data.teachers.length, null);
-          customComments.value = List.filled(data.teachers.length, '');
-        }
+        drafts.value = {
+          for (final book in data.textbooks)
+            book.form: ?drafts.value[book.form],
+        };
+        teachers.value = data.teachers;
+        teacherDrafts.value = {
+          for (final teacher in data.teachers)
+            teacher.form: ?teacherDrafts.value[teacher.form],
+        };
         refreshTime.value = DateTime.now();
         error.value = null;
       } catch (e) {
-        if (!context.mounted) return;
+        if (!current()) return;
         error.value = e.toString();
       }
-      if (context.mounted) loading.value = false;
+      if (current()) {
+        loading.value = false;
+        fillAction.value = teachers.value.isEmpty ? null : fillTeachers;
+      }
     }
 
     useEffect(() {
@@ -108,68 +165,70 @@ class _EvaluationTab extends HookWidget {
       return null;
     }, []);
 
-    // 一键填写
-    useEffect(() {
-      if (oneKeyTrigger.value == 0) return null;
-      if (teachers.value.isEmpty) return null;
-      final rng = Random();
-      scores.value = List.filled(teachers.value.length, '100');
-      selectedComments.value = List.generate(
-        teachers.value.length,
-        (_) => rng.nextInt(defaultComments.length),
-      );
-      customComments.value = List.filled(teachers.value.length, '');
-      return null;
-    }, [oneKeyTrigger.value]);
-
-    void submitSingle(int i) {
-      final commentIdx = selectedComments.value[i];
-      final comment = commentIdx == defaultComments.length
-          ? customComments.value[i]
-          : defaultComments[commentIdx!];
-      showEvaluationCaptchaDialog(context, service, [
-        EvaluationSubmitItem(
-          teacher: teachers.value[i],
-          score: scores.value[i],
-          comment: comment,
-        ),
-      ], load);
-    }
-
-    Future<void> submitAll() async {
-      final toSubmit = <EvaluationSubmitItem>[];
-      for (var i = 0; i < teachers.value.length; i++) {
-        if (scores.value[i].isEmpty) continue;
-        final commentIdx = selectedComments.value[i];
-        if (commentIdx == null) continue;
-        if (commentIdx == defaultComments.length &&
-            customComments.value[i].isEmpty) {
-          continue;
-        }
-        final comment = commentIdx == defaultComments.length
-            ? customComments.value[i]
-            : defaultComments[commentIdx];
-        toSubmit.add(
-          EvaluationSubmitItem(
-            teacher: teachers.value[i],
-            score: scores.value[i],
-            comment: comment,
-          ),
+    Future<void> submit(List<EvaluationSubmitItem> items) async {
+      if (submitting.value || loading.value || items.isEmpty) return;
+      submitting.value = true;
+      fillAction.value = null;
+      try {
+        await showEvaluationCaptchaDialog(
+          context,
+          service,
+          items,
+          load,
+          onAccepted: (item) {
+            // A failed follow-up read must not offer an accepted form again.
+            switch (item) {
+              case TeacherSubmitItem(:final teacher):
+                teachers.value = teachers.value
+                    .where((entry) => entry.form != teacher.form)
+                    .toList();
+                teacherDrafts.value = {...teacherDrafts.value}
+                  ..remove(teacher.form);
+              case TextbookSubmitItem(:final textbook):
+                textbooks.value = textbooks.value
+                    .where((entry) => entry.form != textbook.form)
+                    .toList();
+                drafts.value = {...drafts.value}..remove(textbook.form);
+            }
+          },
         );
+      } finally {
+        if (context.mounted) {
+          submitting.value = false;
+          if (!loading.value && teachers.value.isNotEmpty) {
+            fillAction.value = fillTeachers;
+          }
+        }
       }
-
-      if (toSubmit.isEmpty) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.evalNoFilled)));
-        return;
-      }
-
-      showEvaluationCaptchaDialog(context, service, toSubmit, load);
     }
 
+    EvaluationSubmitItem? teacherItem(EvaluationTeacher teacher) {
+      final draft = teacherDrafts.value[teacher.form] ?? _emptyDraft;
+      final index = draft.selectedComment;
+      if (draft.score.isEmpty || index == null) return null;
+      final comment = index == defaultComments.length
+          ? draft.customComment
+          : defaultComments[index];
+      if (comment.trim().isEmpty) return null;
+      return EvaluationSubmitItem(
+        teacher: teacher,
+        score: draft.score,
+        comment: comment,
+      );
+    }
+
+    final filled = <EvaluationSubmitItem>[
+      for (final teacher in teachers.value) ?teacherItem(teacher),
+      for (final textbook in textbooks.value)
+        if (drafts.value[textbook.form] case final feedback?
+            when feedback.complete)
+          TextbookSubmitItem(textbook, feedback),
+    ];
     return AppScaffold(
       body: ToolPageWrapper(
-        onRefresh: load,
+        onRefresh: () async {
+          if (!submitting.value) await load();
+        },
         loading: loading.value,
         error: error.value,
         refreshTime: refreshTime.value,
@@ -179,58 +238,77 @@ class _EvaluationTab extends HookWidget {
           if (teachers.value.isNotEmpty)
             AppSliverList(
               itemCount: teachers.value.length,
-              itemBuilder: (context, i) => EvaluationTeacherCard(
-                teacher: teachers.value[i],
-                score: scores.value[i],
-                selectedComment: selectedComments.value[i],
-                customComment: customComments.value[i],
-                onScoreChanged: (v) {
-                  final newList = List<String>.from(scores.value);
-                  newList[i] = v;
-                  scores.value = newList;
-                },
-                onCommentChanged: (idx) {
-                  final newList = List<int?>.from(selectedComments.value);
-                  newList[i] = idx;
-                  selectedComments.value = newList;
-                },
-                onCustomCommentChanged: (v) {
-                  final newList = List<String>.from(customComments.value);
-                  newList[i] = v;
-                  customComments.value = newList;
-                },
-                onSubmit: () => submitSingle(i),
-              ),
+              itemBuilder: (context, i) {
+                final teacher = teachers.value[i];
+                final form = teacher.form;
+                final draft = teacherDrafts.value[form] ?? _emptyDraft;
+                void update(_TeacherDraft Function(_TeacherDraft) change) {
+                  teacherDrafts.value = {
+                    ...teacherDrafts.value,
+                    form: change(teacherDrafts.value[form] ?? _emptyDraft),
+                  };
+                }
+
+                return EvaluationTeacherCard(
+                  key: ValueKey(form),
+                  teacher: teacher,
+                  score: draft.score,
+                  selectedComment: draft.selectedComment,
+                  customComment: draft.customComment,
+                  onScoreChanged: (score) => update(
+                    (d) => (
+                      score: score,
+                      selectedComment: d.selectedComment,
+                      customComment: d.customComment,
+                    ),
+                  ),
+                  onCommentChanged: (index) => update(
+                    (d) => (
+                      score: d.score,
+                      selectedComment: index,
+                      customComment: d.customComment,
+                    ),
+                  ),
+                  onCustomCommentChanged: (text) => update(
+                    (d) => (
+                      score: d.score,
+                      selectedComment: d.selectedComment,
+                      customComment: text,
+                    ),
+                  ),
+                  onSubmit: submitting.value
+                      ? null
+                      : () => submit([?teacherItem(teacher)]),
+                );
+              },
             ),
           if (textbooks.value.isNotEmpty)
             AppSliverList(
               title: l10n.textbookEvaluation,
               itemCount: textbooks.value.length,
-              itemBuilder: (context, index) {
+              itemBuilder: (_, index) {
                 final textbook = textbooks.value[index];
-                return ListTile(
-                  title: Text(
-                    textbook.courseName.isEmpty
-                        ? l10n.textbookEvaluation
-                        : textbook.courseName,
-                  ),
-                  trailing: const Icon(Icons.open_in_new),
-                  onTap: () async {
-                    await context.pushNamed(
-                      AppRoutes.webview,
-                      arguments: WebViewArgs(
-                        url: textbook.form.toString(),
-                        title: l10n.textbookEvaluation,
-                      ),
-                    );
-                    if (context.mounted) await load(textbooksOnly: true);
+                final feedback =
+                    drafts.value[textbook.form] ?? const TextbookFeedback();
+                return _TextbookCard(
+                  key: PageStorageKey(textbook.form),
+                  textbook: textbook,
+                  feedback: feedback,
+                  onChanged: (updated) {
+                    drafts.value = {...drafts.value, textbook.form: updated};
                   },
+                  onSubmit: submitting.value
+                      ? null
+                      : () => submit([TextbookSubmitItem(textbook, feedback)]),
                 );
               },
             ),
         ],
       ),
-      bottomNavigationBar: teachers.value.isNotEmpty
+      bottomNavigationBar:
+          !loading.value &&
+              error.value == null &&
+              (teachers.value.isNotEmpty || textbooks.value.isNotEmpty)
           ? AppBottomBar(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -243,7 +321,9 @@ class _EvaluationTab extends HookWidget {
                       vertical: 8,
                     ),
                     child: FilledButton.icon(
-                      onPressed: submitAll,
+                      onPressed: filled.isEmpty || submitting.value
+                          ? null
+                          : () => submit(filled),
                       icon: const Icon(Icons.send),
                       label: Text(l10n.evalSubmitAll),
                       style: FilledButton.styleFrom(
@@ -255,6 +335,82 @@ class _EvaluationTab extends HookWidget {
               ),
             )
           : null,
+    );
+  }
+}
+
+class _TextbookCard extends StatelessWidget {
+  const _TextbookCard({
+    super.key,
+    required this.textbook,
+    required this.feedback,
+    required this.onChanged,
+    required this.onSubmit,
+  });
+
+  final TextbookEvaluation textbook;
+  final TextbookFeedback feedback;
+  final ValueChanged<TextbookFeedback> onChanged;
+  final VoidCallback? onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AppExpansionTile(
+      title: Text(
+        textbook.courseName.isEmpty
+            ? l10n.textbookEvaluation
+            : textbook.courseName,
+      ),
+      childrenPadding: const EdgeInsets.all(16),
+      children: [
+        for (final dimension in TextbookDimension.values)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: DropdownButtonFormField<TextbookRating>(
+              key: PageStorageKey(dimension),
+              initialValue: feedback.ratings[dimension],
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: l10n.textbookDimension(dimension.name),
+              ),
+              items: [
+                for (final rating in TextbookRating.values)
+                  DropdownMenuItem(
+                    value: rating,
+                    child: Text(l10n.textbookRating(rating.name)),
+                  ),
+              ],
+              onChanged: (rating) {
+                if (rating == null) return;
+                onChanged(
+                  TextbookFeedback(
+                    ratings: {...feedback.ratings, dimension: rating},
+                    suggestion: feedback.suggestion,
+                  ),
+                );
+              },
+            ),
+          ),
+        TextFormField(
+          key: const PageStorageKey('suggestion'),
+          initialValue: feedback.suggestion,
+          minLines: 1,
+          maxLines: 3,
+          decoration: InputDecoration(labelText: l10n.textbookSuggestion),
+          onChanged: (value) => onChanged(
+            TextbookFeedback(ratings: feedback.ratings, suggestion: value),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton(
+            onPressed: feedback.complete ? onSubmit : null,
+            child: Text(l10n.evalSubmit),
+          ),
+        ),
+      ],
     );
   }
 }
