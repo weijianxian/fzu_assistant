@@ -339,6 +339,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolboxAcademicShortcutsTitle => 'Academics';
 
   @override
+  String get toolboxSearch => 'Search tools and services';
+
+  @override
+  String get toolboxSearchEmpty => 'No matching tools or services';
+
+  @override
   String get navMy => 'Profile';
 
   @override

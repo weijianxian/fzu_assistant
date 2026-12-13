@@ -307,6 +307,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolboxAcademicShortcutsTitle => '教务入口';
 
   @override
+  String get toolboxSearch => '搜索工具和服务';
+
+  @override
+  String get toolboxSearchEmpty => '没有找到匹配的工具或服务';
+
+  @override
   String get navMy => '我的';
 
   @override

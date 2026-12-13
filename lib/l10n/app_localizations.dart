@@ -683,6 +683,18 @@ abstract class AppLocalizations {
   /// **'教务入口'**
   String get toolboxAcademicShortcutsTitle;
 
+  /// No description provided for @toolboxSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索工具和服务'**
+  String get toolboxSearch;
+
+  /// No description provided for @toolboxSearchEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到匹配的工具或服务'**
+  String get toolboxSearchEmpty;
+
   /// navMy
   ///
   /// In zh, this message translates to:

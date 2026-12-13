@@ -11,9 +11,10 @@ import 'package:fzu_assistant/screen/toolbox/evaluation/widgets/evaluation_teach
 import 'package:fzu_assistant/service/api/academic_service.dart';
 
 class EvaluationPage extends HookWidget {
-  const EvaluationPage({super.key, this.service});
+  const EvaluationPage({super.key, this.service, this.showTextbooks = false});
 
   final AcademicService? service;
+  final bool showTextbooks;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +27,7 @@ class EvaluationPage extends HookWidget {
 
     return DefaultTabController(
       length: 2,
+      initialIndex: showTextbooks ? 1 : 0,
       child: AppScaffold(
         appBar: AppBar(
           title: Text(l10n.evaluation),

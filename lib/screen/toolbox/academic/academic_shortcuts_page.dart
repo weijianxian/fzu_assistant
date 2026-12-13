@@ -4,55 +4,79 @@ import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 
+typedef AcademicShortcut = (String, String);
+
+const _specialSelectionPath = 'glxk/bxk/bxk_cszt.aspx';
+
+extension AcademicShortcutNavigation on AcademicShortcut {
+  RouteSettings get destination => switch ($2) {
+    'glbm/lecture/jxjt_cszt.aspx' => const RouteSettings(
+      name: AppRoutes.lectures,
+    ),
+    _specialSelectionPath => RouteSettings(
+      name: AppRoutes.webview,
+      arguments: WebViewArgs(
+        url: 'https://jwcjwxt2.fzu.edu.cn:81/student/$_specialSelectionPath',
+        title: $1,
+      ),
+    ),
+    _ => RouteSettings(
+      name: AppRoutes.academicReadable,
+      arguments: AcademicReadableArgs(path: $2, title: $1),
+    ),
+  };
+}
+
+List<(String, List<AcademicShortcut>)> academicShortcutSections(
+  AppLocalizations l10n,
+) => [
+  (
+    l10n.courseSelection,
+    [
+      (l10n.evalTabXqxk, 'glxk/xqxk/xqxk_cszt.aspx'),
+      (l10n.campusElectiveSelection, 'glxk/xxk/xxk_cszt.aspx'),
+      (l10n.retakeSelection, 'glxk/cxxk/cxxk_cszt.aspx'),
+      (l10n.minorSelection, 'glxk/erzyxk/erzyxk_cszt.aspx'),
+      (l10n.specialSupplementarySelection, _specialSelectionPath),
+    ],
+  ),
+  (
+    l10n.academicApplications,
+    [
+      (l10n.majorTransferApplication, 'glsq/zzysq/zzyapplication.aspx'),
+      (l10n.examDeferralApplication, 'glsq/hksq/hkapplication.aspx'),
+      (l10n.courseExemptionApplication, 'glsq/mxsq/mxapplication.aspx'),
+      (l10n.minorApplication, 'glsq/fxsq/fxapplication.aspx'),
+      (l10n.classroomApplication, 'glsq/jssq/classroomapplication.aspx'),
+      (l10n.creditRecognition, 'glsq/xftd/xftd_cszt.aspx'),
+      (l10n.majorAllocation, 'glsq/majordistribution/major_cszt.aspx'),
+      (l10n.electiveCreditConversion, 'glsq/xxzcy/xxzcy_cszt.aspx'),
+    ],
+  ),
+  (
+    l10n.studentCardServices,
+    [
+      (l10n.replaceStudentCard, 'xszfk/xsz_bk.aspx'),
+      (l10n.replaceSupplementaryCard, 'xszfk/xsz_bfk.aspx'),
+      (l10n.changeTravelRoute, 'xszfk/xsz_gg.aspx'),
+    ],
+  ),
+  (
+    l10n.campusInfo,
+    [
+      (l10n.graduationProject, 'bylw/bylw_list.aspx'),
+      (l10n.jiaxiLectures, 'glbm/lecture/jxjt_cszt.aspx'),
+    ],
+  ),
+];
+
 class AcademicShortcutsPage extends HookWidget {
   const AcademicShortcutsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    const specialSelectionUrl =
-        'https://jwcjwxt2.fzu.edu.cn:81/student/glxk/bxk/bxk_cszt.aspx';
-    final sections = [
-      (
-        l10n.courseSelection,
-        [
-          (l10n.evalTabXqxk, 'glxk/xqxk/xqxk_cszt.aspx'),
-          (l10n.campusElectiveSelection, 'glxk/xxk/xxk_cszt.aspx'),
-          (l10n.retakeSelection, 'glxk/cxxk/cxxk_cszt.aspx'),
-          (l10n.minorSelection, 'glxk/erzyxk/erzyxk_cszt.aspx'),
-          (l10n.specialSupplementarySelection, specialSelectionUrl),
-        ],
-      ),
-      (
-        l10n.academicApplications,
-        [
-          (l10n.majorTransferApplication, 'glsq/zzysq/zzyapplication.aspx'),
-          (l10n.examDeferralApplication, 'glsq/hksq/hkapplication.aspx'),
-          (l10n.courseExemptionApplication, 'glsq/mxsq/mxapplication.aspx'),
-          (l10n.minorApplication, 'glsq/fxsq/fxapplication.aspx'),
-          (l10n.classroomApplication, 'glsq/jssq/classroomapplication.aspx'),
-          (l10n.creditRecognition, 'glsq/xftd/xftd_cszt.aspx'),
-          (l10n.majorAllocation, 'glsq/majordistribution/major_cszt.aspx'),
-          (l10n.electiveCreditConversion, 'glsq/xxzcy/xxzcy_cszt.aspx'),
-        ],
-      ),
-      (
-        l10n.studentCardServices,
-        [
-          (l10n.replaceStudentCard, 'xszfk/xsz_bk.aspx'),
-          (l10n.replaceSupplementaryCard, 'xszfk/xsz_bfk.aspx'),
-          (l10n.changeTravelRoute, 'xszfk/xsz_gg.aspx'),
-        ],
-      ),
-      (
-        l10n.campusInfo,
-        [
-          (l10n.graduationProject, 'bylw/bylw_list.aspx'),
-          (l10n.jiaxiLectures, 'glbm/lecture/jxjt_cszt.aspx'),
-        ],
-      ),
-    ];
-
+    final sections = academicShortcutSections(l10n);
     return AppScaffold(
       appBar: AppBar(title: Text(l10n.academicShortcuts)),
       body: ToolPageWrapper(
@@ -68,32 +92,14 @@ class AcademicShortcutsPage extends HookWidget {
                 childCount: section.$2.length,
                 itemBuilder: (context, index) {
                   final entry = section.$2[index];
+                  final destination = entry.destination;
                   return ListTile(
                     title: Text(entry.$1),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      if (entry.$2 == 'glbm/lecture/jxjt_cszt.aspx') {
-                        context.pushNamed(AppRoutes.lectures);
-                        return;
-                      }
-                      if (entry.$2 == specialSelectionUrl) {
-                        context.pushNamed(
-                          AppRoutes.webview,
-                          arguments: WebViewArgs(
-                            url: entry.$2,
-                            title: entry.$1,
-                          ),
-                        );
-                        return;
-                      }
-                      context.pushNamed(
-                        AppRoutes.academicReadable,
-                        arguments: AcademicReadableArgs(
-                          path: entry.$2,
-                          title: entry.$1,
-                        ),
-                      );
-                    },
+                    onTap: () => context.pushNamed(
+                      destination.name!,
+                      arguments: destination.arguments,
+                    ),
                   );
                 },
               ),

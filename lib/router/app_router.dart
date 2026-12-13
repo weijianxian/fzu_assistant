@@ -59,7 +59,9 @@ import 'package:fzu_assistant/screen/toolbox/gpa/gpa_page.dart';
 import 'package:fzu_assistant/screen/toolbox/marks/marks_page.dart';
 import 'package:fzu_assistant/screen/toolbox/notice/notice_page.dart';
 import 'package:fzu_assistant/screen/toolbox/notice/notice_detail_page.dart';
+import 'package:fzu_assistant/screen/toolbox/toolbox_search_page.dart';
 import 'package:fzu_assistant/screen/toolbox/unified_exam/unified_exam_page.dart';
+import 'package:fzu_assistant/service/api/academic_readable_service.dart';
 
 abstract final class AppRouter {
   static final _routes = <String, WidgetBuilder>{
@@ -77,6 +79,9 @@ abstract final class AppRouter {
     AppRoutes.jobFair: (_) => const JobFairPage(),
     AppRoutes.lectures: (_) => const LecturesPage(),
     AppRoutes.evaluation: (_) => const EvaluationPage(),
+    AppRoutes.textbookEvaluation: (_) =>
+        const EvaluationPage(showTextbooks: true),
+    AppRoutes.toolboxSearch: (_) => const ToolboxSearchPage(),
     AppRoutes.academicShortcuts: (_) => const AcademicShortcutsPage(),
     AppRoutes.cultivatePlan: (_) => const CultivatePlanPage(),
     AppRoutes.learningCenter: (_) => const LearningCenterPage(),
@@ -186,15 +191,22 @@ abstract final class AppRouter {
         },
       ),
       AppRoutes.webview => _webViewRoute(settings),
-      AppRoutes.academicReadable => MaterialPageRoute(
-        settings: settings,
-        builder: (_) => AcademicShortcutDetailPage(
-          args: settings.arguments as AcademicReadableArgs,
-        ),
-      ),
+      AppRoutes.academicReadable => _academicReadableRoute(settings),
       AppRoutes.editor => _editorRoute(settings),
       _ => null,
     };
+  }
+
+  static Route<void>? _academicReadableRoute(RouteSettings settings) {
+    final args = settings.arguments;
+    if (args is! AcademicReadableArgs ||
+        !AcademicReadableService.allowedPaths.contains(args.path)) {
+      return null;
+    }
+    return MaterialPageRoute<void>(
+      settings: settings,
+      builder: (_) => AcademicShortcutDetailPage(args: args),
+    );
   }
 
   static Route<dynamic> _welcomeRoute(RouteSettings settings) {

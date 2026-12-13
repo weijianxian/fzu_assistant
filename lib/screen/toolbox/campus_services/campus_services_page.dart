@@ -50,12 +50,7 @@ class CampusServicesPage extends HookWidget {
                       trailing: const Icon(Icons.open_in_new),
                       onTap: () => context.pushNamed(
                         AppRoutes.webview,
-                        arguments: WebViewArgs(
-                          url: service.url,
-                          title: service.title(l10n),
-                          injectCookies: false,
-                          injectSsoCookies: service.requiresSso,
-                        ),
+                        arguments: service.webViewArgs(l10n),
                       ),
                     ),
                 ],
@@ -78,7 +73,14 @@ extension on CampusServiceCategory {
   };
 }
 
-extension on CampusService {
+extension CampusServicePresentation on CampusService {
+  WebViewArgs webViewArgs(AppLocalizations l10n) => WebViewArgs(
+    url: url,
+    title: title(l10n),
+    injectCookies: false,
+    injectSsoCookies: requiresSso,
+  );
+
   String title(AppLocalizations l10n) => switch (this) {
     CampusService.dormRepair => l10n.campusDormRepair,
     CampusService.accommodation => l10n.campusAccommodation,

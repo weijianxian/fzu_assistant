@@ -8,9 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/common/widget/layout/app_theme_background.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/feature_access.dart';
+import 'package:fzu_assistant/model/campus_service.dart';
+import 'package:fzu_assistant/router/app_router.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
+import 'package:fzu_assistant/screen/toolbox/academic/academic_shortcuts_page.dart';
 import 'package:fzu_assistant/screen/toolbox/toolbox.dart';
 import 'package:fzu_assistant/screen/toolbox/widgets/toolbox_menu.dart';
+import 'package:fzu_assistant/service/api/academic_readable_service.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
 
 Widget _app(
@@ -172,6 +176,182 @@ void main() {
       expect(tester.takeException(), isNull);
     }
     expect(find.text(l10n.downloadLibrary), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'search opens service routes with their original session policy',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(400, 860);
+      addTearDown(tester.view.reset);
+      final settings = AppSettings()..papersAccess.value = FeatureAccess.hide;
+      addTearDown(settings.dispose);
+      final root = GlobalKey<NavigatorState>();
+      RouteSettings? opened;
+      await tester.pumpWidget(
+        _app(
+          settings,
+          navigatorKey: root,
+          onGenerateRoute: (route) {
+            if (route.name == AppRoutes.toolboxSearch) {
+              return AppRouter.onGenerateRoute(route);
+            }
+            opened = route;
+            return MaterialPageRoute<void>(
+              settings: route,
+              builder: (_) => const Scaffold(),
+            );
+          },
+        ),
+      );
+      await tester.tap(find.byTooltip('搜索工具和服务'));
+      await tester.pumpAndSettle();
+      final input = find.byType(TextField);
+      Future<void> search(String query) async {
+        await tester.enterText(input, query);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> openResult(String label) async {
+        await tester.tap(find.widgetWithText(ListTile, label));
+        await tester.pumpAndSettle();
+        root.currentState!.pop();
+        await tester.pumpAndSettle();
+      }
+
+      await search('  GpA   绩点 ');
+      expect(find.byType(ListTile), findsOneWidget);
+      await openResult('绩点信息');
+      expect(opened!.name, AppRoutes.gpa);
+      await search('CET-6');
+      await openResult('统考成绩');
+      expect(opened!.name, AppRoutes.unifiedExam);
+      await search('  Library  预约 ');
+      await openResult('图书馆预约');
+      final library = opened!.arguments as WebViewArgs;
+      expect(library.title, '图书馆预约');
+      expect(library.url, CampusService.libraryReservation.url);
+      expect(library.injectCookies, isFalse);
+      expect(
+        library.injectSsoCookies,
+        CampusService.libraryReservation.requiresSso,
+      );
+      await search('defer exam');
+      await openResult('缓考申请');
+      final deferral = opened!.arguments as AcademicReadableArgs;
+      expect(deferral.title, '缓考申请');
+      expect(deferral.path, 'glsq/hksq/hkapplication.aspx');
+      await search('报修');
+      expect(find.byType(ListTile), findsNWidgets(2));
+      await _capture(tester, 'search-phone');
+      await openResult('公寓报修');
+      final dorm = opened!.arguments as WebViewArgs;
+      expect(opened!.name, AppRoutes.webview);
+      expect(dorm.url, CampusService.dormRepair.url);
+      expect(dorm.injectCookies, isFalse);
+      expect(dorm.injectSsoCookies, CampusService.dormRepair.requiresSso);
+      expect(tester.widget<TextField>(input).controller!.text, '报修');
+      await openResult('校园网报修');
+      expect(
+        (opened!.arguments as WebViewArgs).url,
+        CampusService.networkRepair.url,
+      );
+      await search('缓考');
+      await openResult('缓考申请');
+      expect(opened!.name, AppRoutes.academicReadable);
+      expect(
+        (opened!.arguments as AcademicReadableArgs).path,
+        'glsq/hksq/hkapplication.aspx',
+      );
+      final l10n = AppLocalizations.of(tester.element(input))!;
+      final openedPaths = <String>[];
+      for (final section in academicShortcutSections(l10n)) {
+        for (final (title, path) in section.$2) {
+          if (!AcademicReadableService.allowedPaths.contains(path)) continue;
+          await search(title);
+          await openResult(title);
+          expect(opened!.name, AppRoutes.academicReadable);
+          final args = opened!.arguments as AcademicReadableArgs;
+          expect(args.title, title);
+          expect(args.path, path);
+          openedPaths.add(args.path);
+        }
+      }
+      expect(
+        openedPaths,
+        unorderedEquals(AcademicReadableService.allowedPaths),
+      );
+      await search('特殊补选');
+      await openResult('特殊补选');
+      expect(opened!.name, AppRoutes.webview);
+      final special = opened!.arguments as WebViewArgs;
+      expect(special.url, endsWith('/student/glxk/bxk/bxk_cszt.aspx'));
+      expect(special.injectCookies, isTrue);
+      expect(special.injectSsoCookies, isFalse);
+      await search('嘉锡讲坛');
+      expect(find.byType(ListTile), findsOneWidget);
+      await openResult('嘉锡讲坛');
+      expect(opened!.name, AppRoutes.lectures);
+      await search('电费');
+      await openResult('水电缴费');
+      expect(opened!.name, AppRoutes.utilityPayment);
+      await search('课本评议');
+      await openResult('教材评议');
+      expect(opened!.name, AppRoutes.textbookEvaluation);
+      await search('历年卷');
+      expect(find.text('没有找到匹配的工具或服务'), findsOneWidget);
+      await search('past papers');
+      expect(find.text('没有找到匹配的工具或服务'), findsOneWidget);
+      await search('真题');
+      expect(find.text('没有找到匹配的工具或服务'), findsOneWidget);
+      settings.papersAccess.value = FeatureAccess.tip;
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ListTile, '历年卷'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('landscape search opens the textbook tab in the detail pane', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(960, 480);
+    addTearDown(tester.view.reset);
+    final settings = AppSettings();
+    addTearDown(settings.dispose);
+    await tester.pumpWidget(_app(settings, locale: const Locale('en')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Search tools and services'));
+    await tester.pumpAndSettle();
+    for (final (query, title) in [
+      ('缓考', 'Defer an exam'),
+      ('图书馆 预约', 'Library reservations'),
+      ('教室占用', 'Classroom availability'),
+      ('嘉锡讲坛', 'Jiaxi lectures'),
+      ('调课', 'Academic updates'),
+    ]) {
+      await tester.enterText(find.byType(TextField), query);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ListTile, title), findsOneWidget);
+    }
+    await tester.enterText(find.byType(TextField), '  TEXTBOOK  ');
+    await tester.pumpAndSettle();
+    await _capture(tester, 'search-landscape');
+    await tester.tap(find.widgetWithText(ListTile, 'Textbook evaluation'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ToolboxMenu), findsOneWidget);
+    expect(
+      DefaultTabController.of(tester.element(find.byType(TabBar))).index,
+      1,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(
+      find.widgetWithText(ListTile, 'Textbook evaluation'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
 

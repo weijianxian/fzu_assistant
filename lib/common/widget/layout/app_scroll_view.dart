@@ -121,6 +121,7 @@ class AppListView extends StatelessWidget {
     ScrollController? controller,
     ScrollPhysics? physics,
     EdgeInsetsGeometry? padding,
+    ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior,
     required int itemCount,
     required IndexedWidgetBuilder itemBuilder,
   }) : this.builder(
@@ -128,6 +129,7 @@ class AppListView extends StatelessWidget {
          controller: controller,
          physics: physics,
          padding: padding,
+         keyboardDismissBehavior: keyboardDismissBehavior,
          itemCount: itemCount,
          itemBuilder: (context, index) => AppListItem(
            index: index,

@@ -109,6 +109,8 @@
   "toolboxJobFairTitle": "招聘会",
   "toolboxClassroomUsageTitle": "教室占用",
   "toolboxAcademicShortcutsTitle": "教务入口",
+  "toolboxSearch": "搜索工具和服务",
+  "toolboxSearchEmpty": "没有找到匹配的工具或服务",
   "navMy": "我的",
   "@navMy": {
     "description": "navMy"

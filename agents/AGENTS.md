@@ -110,7 +110,9 @@ lib/
     home/                # 首页导航壳
       home_screen.dart   # 首页壳，管理自适应导航与首页、工具箱、一码通、我的四个主 Tab
     toolbox/             # 工具箱（首页 tab）
-      toolbox.dart       # 工具箱主页（MasonrySliverGrid 自适应多列）
+      toolbox.dart       # 工具箱主页（自适应网格与横屏分栏）
+      toolbox_destinations.dart # 工具箱与搜索共用的分组和功能入口
+      toolbox_search_page.dart # 按名称和别名搜索工具、教务快捷入口和校园服务
       gpa/               # 绩点信息
       marks/             # 成绩查询（MasonrySliverGrid 自适应多列）
       unified_exam/      # 统考成绩
@@ -241,6 +243,7 @@ lib/
 
 ## 教务快捷入口
 
+- 工具箱搜索和菜单共用 `toolboxSections`、`AcademicShortcut.destination` 和校园服务的 `webViewArgs`，遵循历年卷可见性、教务与 SSO 会话策略。搜索匹配本地中英文名称、短标题和别名，允许跨语言组合关键词。结果标题和跳转参数跟随当前界面语言，横屏在右侧导航栈打开，返回保留关键词。教材评议直达评议页的成绩查询标签，嘉锡讲坛只列一次。
 - 学生证补办、附卡补办、乘车区间更改与毕业设计（论文）统一放在 AcademicShortcutsPage，不引入第三方服务。
 - 选课组的「特殊补选」直接打开带教务会话的官方 WebView，地址为 `/student/glxk/bxk/bxk_cszt.aspx`。
 - `service/api/academic_readable_service.dart` 使用现有教务 Cookie 和会话代次读取 16 个选课、申请、学生证与毕业设计入口，不提交 WebForms 操作；嘉锡讲坛保留原有原生页面。`academic_readable_parser.dart` 从真实旧版 `form1` / `LB_bt` / `DataList` DOM 提取数据，分开处理分隔行、标题、空记录和说明；异常或截断记录不得静默丢弃。回归样本位于 `test/fixtures/academic_readable/`，仅保留匿名化结构，不保存原始认证 HTML、Cookie 或表单值。

@@ -109,6 +109,8 @@
   "toolboxJobFairTitle": "Job fairs",
   "toolboxClassroomUsageTitle": "Room usage",
   "toolboxAcademicShortcutsTitle": "Academics",
+  "toolboxSearch": "Search tools and services",
+  "toolboxSearchEmpty": "No matching tools or services",
   "navMy": "Profile",
   "@navMy": {
     "description": "navMy"

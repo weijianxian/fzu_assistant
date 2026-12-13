@@ -21,6 +21,8 @@ abstract final class AppRoutes {
   static const lectures = '/lectures';
   static const papers = '/papers';
   static const evaluation = '/evaluation';
+  static const textbookEvaluation = '/evaluation/textbooks';
+  static const toolboxSearch = '/toolbox/search';
   static const academicShortcuts = '/academic-shortcuts';
   static const academicReadable = '/academic-readable';
   static const cultivatePlan = '/cultivate-plan';

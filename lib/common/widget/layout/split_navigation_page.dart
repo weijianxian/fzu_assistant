@@ -43,6 +43,7 @@ class SplitNavigationPage extends HookWidget {
     required this.initialRoute,
     required this.onGenerateRoute,
     this.menuBuilder,
+    this.navigationActionBuilder,
     this.navigationBackgroundColor,
     this.footer,
     this.isActive = true,
@@ -56,6 +57,7 @@ class SplitNavigationPage extends HookWidget {
   /// Customizes menu content while keeping the shared nested navigator.
   /// A custom menu owns its scroll content; [footer] belongs to the default menu.
   final NavigationPaneBuilder? menuBuilder;
+  final Widget Function(ValueChanged<String> select)? navigationActionBuilder;
 
   /// Independent menu surfaces can use the normal page background.
   final Color? navigationBackgroundColor;
@@ -99,6 +101,10 @@ class SplitNavigationPage extends HookWidget {
               backgroundColor: navigationSurface,
               appBar: AppBar(
                 title: Text(title),
+                actions: [
+                  if (navigationActionBuilder != null)
+                    navigationActionBuilder!(selectDestination),
+                ],
                 automaticallyImplyLeading: false,
                 backgroundColor: navigationSurface,
               ),
