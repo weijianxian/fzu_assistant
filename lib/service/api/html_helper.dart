@@ -68,6 +68,16 @@ abstract final class HtmlHelper {
         !rows.take(2).any((row) => row.text.contains('课程'))) {
       throw StateError('教务处$label表头不完整，请稍后重试');
     }
+    // 成绩单末尾的说明前可能有一个跨两列的空行。其他位置的缺列行仍需报错。
+    if (rows.length > 2 &&
+        rows.take(2).any((row) => row.text.contains('成绩')) &&
+        RegExp(r'^注\s*[:：]\s*成绩')
+            .hasMatch(_footerText(rows.last, '12') ?? '')) {
+      rows.removeLast();
+      if (rows.length > 2 && _footerText(rows.last, '2') == '') {
+        rows.removeLast();
+      }
+    }
     for (final row in rows.skip(2)) {
       final cells = row.children
           .where((cell) => cell.localName == 'td')
@@ -85,6 +95,17 @@ abstract final class HtmlHelper {
       }
       yield cells;
     }
+  }
+
+  static String? _footerText(Element row, String span) {
+    final cell = row.children.singleOrNull;
+    if (cell == null ||
+        cell.localName != 'td' ||
+        cell.attributes['colspan'] != span ||
+        cell.querySelector('input, a, table, button, select') != null) {
+      return null;
+    }
+    return cell.text.trim();
   }
 
   /// 课表与考场页面共用的学期选择框及 WebForms 提交令牌。

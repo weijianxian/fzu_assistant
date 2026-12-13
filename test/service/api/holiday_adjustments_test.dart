@@ -5,6 +5,7 @@ import 'package:fzu_assistant/common/utils/cache_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fzu_assistant/common/utils/course_sessions.dart';
 import 'package:fzu_assistant/model/course.dart';
+import 'package:fzu_assistant/service/api/api_client.dart';
 import 'package:fzu_assistant/service/api/course_service.dart';
 
 void main() {
@@ -77,6 +78,18 @@ void main() {
       ),
     );
     final service = CourseService(holidayClient: dio);
+    addTearDown(dio.close);
+    final offline = ApiClient.instance.usingCachedSession;
+    addTearDown(() => offline.value = false);
+    offline.value = true;
+    final local = await service.getCourses(
+      '202601',
+      west2AdjustmentsEnabled: true,
+      useCache: false,
+    );
+    expect(local.single.adjustRules, isEmpty);
+    expect(requests, 0);
+    offline.value = false;
     expect((await service.getCourses('202601')).single.adjustRules, isEmpty);
     expect(requests, 0);
     final adjusted = await service.getCourses(

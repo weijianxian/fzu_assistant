@@ -234,6 +234,85 @@ void main() {
     expect(service.nextReminder.value, isNull);
   });
 
+  notificationTest(
+    'a 1–8 course starts a fresh Windows progress bar at 14:00',
+    (tester) async {
+      final afternoonEnd = day.add(const Duration(hours: 17, minutes: 30));
+      data = plan(
+        courses: [
+          NextCourseWidgetEntry(
+            name: 'Course design',
+            location: 'Lab',
+            start: firstStart,
+            end: afternoonEnd,
+            startClass: 1,
+            endClass: 8,
+            week: 1,
+          ),
+        ],
+      );
+      now = day.add(const Duration(hours: 12));
+      await service.synchronize(settings);
+      expect(backend.shown.single.body, contains(l10n.courseLiveMorningEnded));
+      now = day.add(const Duration(hours: 12, minutes: 30));
+      await tester.pump(const Duration(seconds: 30));
+      expect(backend.shown, hasLength(1));
+      now = day.add(const Duration(hours: 15));
+      await tester.pump(const Duration(seconds: 30));
+      expect(backend.shown.last.body, contains('14:00–17:30'));
+      expect(backend.shown.last.progress, closeTo(60 / 210, 0.0001));
+      now = afternoonEnd;
+      await tester.pump(const Duration(seconds: 30));
+      expect(backend.shown.last.body, contains(l10n.courseLiveAfternoonEnded));
+      expect(backend.shown.last.progress, isNull);
+    },
+  );
+
+  for (final (lateSeconds, resumeFirst) in [
+    (0, false),
+    (30, false),
+    (61, false),
+    (10, true),
+    (75, true),
+  ]) {
+    notificationTest(
+      'Beijing midnight ${resumeFirst ? 'resume' : 'timer'} handles a reminder $lateSeconds seconds late',
+      (tester) async {
+        settings.courseReminderEnabled.value = true;
+        settings.courseReminderMinutes.value = 0;
+        now = day.subtract(const Duration(seconds: 10));
+        var loads = 0;
+        service = make(
+          load: (settings, account, instant) {
+            loads++;
+            return WindowsCourseNotifications.loadData(
+              settings,
+              account,
+              instant,
+            );
+          },
+        );
+        service.bind(settings);
+        await tester.pump();
+        expect(service.nextReminder.value, day);
+        final before = loads;
+        now = day.add(Duration(seconds: lateSeconds));
+        if (resumeFirst) {
+          service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+          await tester.pump();
+        }
+        await tester.pump(const Duration(seconds: 10));
+        expect(loads, greaterThan(before));
+        expect(service.nextReminder.value, day.add(const Duration(days: 1)));
+        await service.synchronize(settings);
+        expect(backend.shown.map((toast) => toast.id), [
+          if (lateSeconds <= 60)
+            WindowsCourseNotifications.reminderNotificationId,
+        ]);
+      },
+    );
+  }
+
   notificationTest('a stale wake does not replay an old tomorrow reminder', (
     tester,
   ) async {

@@ -67,6 +67,56 @@ void main() {
     ]);
   });
 
+  test('a 1–8 course keeps its grid entry and restarts after lunch', () {
+    final design = course('课程设计', 1, 8, at(8, 20), at(17, 30));
+    final grid = [design];
+    final live = CourseLiveUpdateTimeline(grid);
+    expect(grid.single, same(design));
+    expect((design.startClass, design.endClass), (1, 8));
+    expect(live.courses.map((c) => (c.startClass, c.endClass)), [
+      (1, 4),
+      (5, 8),
+    ]);
+    for (final block in live.courses) {
+      expect((block.name, block.location, block.week), ('课程设计', 'Room A', 9));
+    }
+    final morning = live.at(at(9))!;
+    expect(morning.end, at(12));
+    expect(morning.progressSegments, [(seconds: 220 * 60, isBreak: false)]);
+    expect(live.nextChangeAfter(at(9)), at(12));
+    expect(live.at(at(12))!.state, CourseLiveUpdatePreview.ended);
+    expect(live.at(at(12, 30)), isNull);
+    expect(live.nextChangeAfter(at(12, 30)), at(13, 55));
+    expect(live.at(at(13, 55))!.state, CourseLiveUpdatePreview.nextClass);
+    final afternoon = live.at(at(15))!;
+    expect(afternoon.part, CourseDayPart.afternoon);
+    expect(afternoon.progressStart, at(14));
+    expect(afternoon.progressEnd, at(17, 30));
+    expect(afternoon.progressSegments, [(seconds: 210 * 60, isBreak: false)]);
+    final ended = live.at(at(17, 30))!;
+    expect(ended.state, CourseLiveUpdatePreview.ended);
+    expect(ended.part, CourseDayPart.afternoon);
+  });
+
+  test('a partial block spanning both breaks retains its outer times', () {
+    final live = CourseLiveUpdateTimeline([
+      course('Workshop', 4, 9, at(11, 15), at(19, 45)),
+    ]);
+    expect(
+      live.courses.map((c) => (c.startClass, c.endClass, c.start, c.end)),
+      [
+        (4, 4, at(11, 15), at(12)),
+        (5, 8, at(14), at(17, 30)),
+        (9, 9, at(19), at(19, 45)),
+      ],
+    );
+    expect(live.at(at(18)), isNull);
+    expect(live.nextChangeAfter(at(18)), at(18, 55));
+    expect(live.at(at(18, 55))!.state, CourseLiveUpdatePreview.nextClass);
+    expect(live.at(at(19))!.part, CourseDayPart.evening);
+    expect(live.at(at(19, 45))!.state, CourseLiveUpdatePreview.ended);
+  });
+
   test('a single period has one segment without an invented break', () {
     final single = CourseLiveUpdateTimeline([
       course('Single lesson', 11, 11, at(20, 50), at(21, 35)),

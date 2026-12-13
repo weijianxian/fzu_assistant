@@ -207,9 +207,8 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
   Future<void> observeCourses(
     AcademicObservation token,
     String term,
-    List<Course> courses, {
-    Set<String> uncertain = const {},
-  }) {
+    List<Course> courses,
+  ) {
     final grouped = <String, Map<String, String>>{};
     List<Object> sortedRules(Iterable<Object> rules) {
       final unique = {for (final rule in rules) jsonEncode(rule): rule};
@@ -230,12 +229,7 @@ class AcademicChangesService extends ValueNotifier<List<AcademicChange>> {
         if (previous['value'] != value) previous['unknown'] = 'true';
         continue;
       }
-      grouped[key] = {
-        'course': course.name,
-        'term': term,
-        'value': value,
-        if (uncertain.contains(course.name)) 'unknown': 'true',
-      };
+      grouped[key] = {'course': course.name, 'term': term, 'value': value};
     }
     return _observe(
       token,

@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/service/account_cache.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
+import 'package:fzu_assistant/common/utils/course_sessions.dart';
 import 'package:fzu_assistant/model/course.dart';
 import 'package:fzu_assistant/service/academic_changes_service.dart';
 import 'package:fzu_assistant/service/api/academic_service.dart';
@@ -146,6 +147,116 @@ void main() {
     expect(await service.getCourses(term), isEmpty);
     final cache = await CacheHelper.loadMap(AccountCache('20230001').courses);
     expect(cache[term]['updatedAt'], isA<int>());
+  });
+
+  test('连续排课附带说明或地点时，首页刷新和缓存均覆盖周末并止于结束日', () async {
+    adapter.page = adapter.page
+        .replaceFirst('高等数学', '课程设计')
+        .replaceFirst(
+          '<td>李老师</td><td></td>',
+          '<td>李老师</td><td>'
+              '13周  星期1  -  14周  星期5&nbsp;教学楼  实验中心<br>'
+              '15周  星期1  -  17周  星期5&nbsp;具体安排详见指导书<br>   </td>',
+        );
+    final academic = AcademicService();
+    final service = CourseService();
+    for (final useCache in [false, true]) {
+      final schedule = await academic.getSchedule(
+        service,
+        '202601',
+        useCache: useCache,
+        west2AdjustmentsEnabled: false,
+      );
+      expect(schedule.fromCache, useCache);
+      List<CourseSession> sessions(int week, int weekday) =>
+          CourseSessions.forDay(
+            courses: schedule.courses,
+            week: week,
+            weekday: weekday,
+            autoAdjust: true,
+          );
+
+      expect(sessions(14, 5).single.location, '教学楼 实验中心');
+      expect(sessions(14, 6), isEmpty);
+      final sunday = sessions(15, 7).single;
+      expect(sunday.course.name, '课程设计');
+      expect((sunday.startClass, sunday.endClass), (1, 8));
+      expect(sunday.location, '具体安排详见指导书');
+      expect(sessions(17, 5), hasLength(1));
+      expect(sessions(17, 6), isEmpty);
+    }
+  });
+
+  test('周次、连续排课和调课兼容不同连接符，保留地点原文', () async {
+    final service = CourseService();
+    adapter.page = adapter.page
+        .replaceFirst(
+          '<td>李老师</td><td></td>',
+          '<td>李老师</td><td>1–18 星期1：1 － 2节 东1–101<br>'
+              '15周 星期1 — 17周 星期5 指导书</td>',
+        )
+        .replaceFirst(
+          RegExp(r'<td></td><td></td>\s*</tr>'),
+          '<td></td><td>4周 星期1:1–2节 调至 5周 星期2:3～4节 西1</td></tr>',
+        );
+    for (final useCache in [false, true]) {
+      final course = (await service.getCourses(
+        '202601',
+        useCache: useCache,
+      )).single;
+      expect(course.scheduleRules, hasLength(8));
+      final first = course.scheduleRules.first;
+      expect(
+        (first.startWeek, first.endWeek, first.location),
+        (1, 18, '东1–101'),
+      );
+      expect(course.adjustRules.single.newEndClass, 4);
+    }
+  });
+
+  test('回显学期不符或排课缺行时，前台、夜间与考场均拒绝覆盖已保存的数据', () async {
+    const term = '202601';
+    final service = CourseService();
+    final academic = AcademicService();
+    final cache = api.captureSession().cache;
+    final keys = [cache.courses, cache.exams, cache.changes];
+    final original = adapter.page.replaceFirst(
+      '<td>李老师</td><td></td>',
+      '<td>李老师</td><td>1-18 星期1:1-2节 东1</td>',
+    );
+    const selector =
+        '<select id="ContentPlaceHolder1_DDL_xnxq">'
+        '<option value="202601" selected>秋季</option>'
+        '<option value="202502">春季</option></select>';
+    adapter.page = '$selector$original';
+    Future<void> refresh() => academic.getSchedule(
+      service,
+      term,
+      useCache: false,
+      west2AdjustmentsEnabled: false,
+    );
+    await refresh();
+    final saved = await CacheHelper.loadMaps(keys);
+    for (final invalid in [
+      selector
+              .replaceFirst(' selected', '')
+              .replaceFirst('202502"', '202502" selected') +
+          original,
+      original.replaceFirst('1-18 星期1:1-2节 东1', '未知排课'),
+      original.replaceFirst('东1</td>', '东1<br>未知排课</td>'),
+    ]) {
+      adapter.page = invalid.replaceFirst('高等数学', '无效课程');
+      await expectLater(refresh(), throwsStateError);
+      await expectLater(
+        service.getCourses(term, useCache: false, persistCache: false),
+        throwsStateError,
+      );
+      await expectLater(
+        academic.getExamRooms(term, useCache: false),
+        throwsStateError,
+      );
+      expect(await CacheHelper.loadMaps(keys), saved);
+    }
   });
 
   test('缺失有效课表报错，不把上次考场缓存清空', () async {

@@ -194,6 +194,43 @@ void main() {
   });
 
   test(
+    'a single course design entry ends at lunch and resumes in the afternoon',
+    () async {
+      snapshot = jsonEncode(
+        NextCourseWidgetSnapshot(
+          generatedAt: at(8),
+          locale: 'zh',
+          days: [
+            NextCourseWidgetDay(
+              start: at(0),
+              known: true,
+              courses: [course('课程设计', 1, 8, 8, 20, 17, 30)],
+            ),
+          ],
+        ).toJson(),
+      );
+      await CourseLiveUpdatesController.synchronize(now: at(12));
+      expect(shown()['body'], contains('上午课程已结束'));
+      final alarm = calls.singleWhere(
+        (call) => call.method == 'Alarm.oneShotAt',
+      );
+      expect((alarm.arguments as List)[5], at(13, 55).millisecondsSinceEpoch);
+      calls.clear();
+      await CourseLiveUpdatesController.synchronize(now: at(12, 30));
+      expect(calls.where((call) => call.method == 'show'), isEmpty);
+      await CourseLiveUpdatesController.synchronize(now: at(15));
+      expect(shown()['body'], contains('14:00–17:30'));
+      final details = shown()['platformSpecifics'] as Map;
+      expect(details['when'], at(17, 30).millisecondsSinceEpoch);
+      final style = details['styleInformation'] as Map;
+      expect(style['progress'], 60 * 60);
+      expect((style['segments'] as List).single['length'], 210 * 60);
+      await CourseLiveUpdatesController.synchronize(now: at(17, 30));
+      expect(shown()['body'], contains('下午课程已结束'));
+    },
+  );
+
+  test(
     'next-class text and alarm refresh by minute until the exact class start',
     () async {
       for (final minute in [0, 1, 19]) {

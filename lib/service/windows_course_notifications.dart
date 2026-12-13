@@ -173,9 +173,8 @@ class WindowsCourseNotifications with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final settings = _settings;
-    if (state == AppLifecycleState.resumed && settings != null) {
-      unawaited(synchronize(settings, activate: false));
+    if (state == AppLifecycleState.resumed && _settings != null) {
+      unawaited(_handleWake(_revision, resumed: true));
     }
   }
 
@@ -279,6 +278,14 @@ class WindowsCourseNotifications with WidgetsBindingObserver {
     final data = _data;
     final now = _now().toUtc();
     if (data != null) {
+      final frame = data.liveEnabled ? frameAt(data.snapshot, now) : null;
+      if (frame == null && _frameKey != null) {
+        // Clearing an expired stage clears all history on unpackaged Windows.
+        // Do it before posting a reminder that became due during sleep.
+        await _backend.clear();
+        _frameKey = null;
+        if (!_current(revision)) return;
+      }
       final due = data.reminders.where((plan) {
         final at = DateTime.fromMillisecondsSinceEpoch(
           plan['at'] as int,
@@ -302,14 +309,7 @@ class WindowsCourseNotifications with WidgetsBindingObserver {
         );
       }
       if (!_current(revision)) return;
-      final frame = data.liveEnabled ? frameAt(data.snapshot, now) : null;
-      if (frame == null) {
-        if (_frameKey != null) {
-          // Per-ID history removal is unavailable in unpackaged builds.
-          await _backend.clear();
-          _frameKey = null;
-        }
-      } else {
+      if (frame != null) {
         final key = frameKey(frame, data.l10n.localeName);
         final toast = courseToast(frame, now: now, l10n: data.l10n);
         if (key != _frameKey) {
@@ -349,10 +349,10 @@ class WindowsCourseNotifications with WidgetsBindingObserver {
       }
       if (data.liveEnabled) {
         for (final day in data.snapshot.days.where((day) => day.known)) {
-          final change = CourseLiveUpdateTimeline(day.courses)
-              .nextChangeAfter(now);
+          final timeline = CourseLiveUpdateTimeline(day.courses);
+          final change = timeline.nextChangeAfter(now);
           if (change != null && change.isBefore(next)) next = change;
-          for (final course in day.courses) {
+          for (final course in timeline.courses) {
             final clearAt = course.end.add(
               CourseLiveUpdateTimeline.endedLifetime,
             );
@@ -366,34 +366,35 @@ class WindowsCourseNotifications with WidgetsBindingObserver {
 
   void _scheduleWake(int revision, Duration delay) {
     _wake?.cancel();
-    _wake = Timer(delay, () async {
-      if (_shutDown || _suspended || revision != _revision) return;
-      final settings = _settings;
-      if (_account() != _activeAccount ||
-          (_data == null && _account() != null) ||
-          !(_acceptedSession?.call() ?? false)) {
-        if (settings != null) {
-          await synchronize(settings, activate: false);
-        }
-        return;
-      }
-      // Rebuild the finite local plan once the Beijing date changes.
-      final generated = _data?.snapshot.generatedAt;
-      if (settings != null &&
-          generated != null &&
-          _beijingDate(generated) != _beijingDate(_now())) {
-        await synchronize(settings, activate: false);
-        return;
-      }
-      try {
+    _wake = Timer(delay, () => _handleWake(revision));
+  }
+
+  Future<void> _handleWake(int revision, {bool resumed = false}) async {
+    if (_shutDown || _suspended || revision != _revision) return;
+    final settings = _settings;
+    if (!_current(revision) || (_data == null && _account() != null)) {
+      if (settings != null) await synchronize(settings);
+      return;
+    }
+    final now = _now().toUtc();
+    final generated = _data?.snapshot.generatedAt;
+    final dayChanged =
+        generated != null && _beijingDate(generated) != _beijingDate(now);
+    final refresh = settings != null && (resumed || dayChanged);
+    try {
+      // Reloading builds only future plans. A timer or a resume event can
+      // reach Beijing midnight first, so handle an armed reminder first.
+      final pending = nextReminder.value;
+      if (!refresh || (pending != null && !pending.isAfter(now))) {
         await _serialize(() => _tick(revision));
-      } catch (_) {
-        if (_current(revision)) {
-          error.value = true;
-          _scheduleWake(revision, const Duration(minutes: 1));
-        }
       }
-    });
+      if (refresh && _current(revision)) await synchronize(settings);
+    } catch (_) {
+      if (_current(revision)) {
+        error.value = true;
+        _scheduleWake(revision, const Duration(minutes: 1));
+      }
+    }
   }
 
   static String _beijingDate(DateTime now) => now

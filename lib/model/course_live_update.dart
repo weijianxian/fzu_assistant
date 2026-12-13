@@ -1,20 +1,24 @@
+import 'dart:math' show min;
+
+import 'package:fzu_assistant/constants/course_periods.dart';
 import 'package:fzu_assistant/model/next_course_widget.dart';
 
 enum CourseLiveUpdatePreview { inProgress, ended, nextClass }
 
 enum CourseDayPart {
-  morning('Morning'),
-  afternoon('Afternoon'),
-  evening('Evening');
+  morning('Morning', 4),
+  afternoon('Afternoon', 8),
+  evening('Evening', 11);
 
-  const CourseDayPart(this.label);
+  const CourseDayPart(this.label, this.lastPeriod);
   final String label;
+  final int lastPeriod;
 
-  static CourseDayPart forPeriod(int period) => switch (period) {
-    <= 4 => morning,
-    <= 8 => afternoon,
-    _ => evening,
-  };
+  static CourseDayPart forPeriod(int period) {
+    if (period <= morning.lastPeriod) return morning;
+    if (period <= afternoon.lastPeriod) return afternoon;
+    return evening;
+  }
 }
 
 class CourseLiveUpdateFrame {
@@ -79,14 +83,55 @@ class CourseLiveUpdateTimeline {
                 (course) =>
                     course.startClass >= 1 &&
                     course.endClass >= course.startClass &&
-                    course.endClass <= 11 &&
+                    course.endClass <= CourseDayPart.evening.lastPeriod &&
                     course.end.isAfter(course.start),
               )
+              .expand(_splitByPart)
               .toList()
             ..sort((a, b) => a.start.compareTo(b.start));
 
   final List<NextCourseWidgetEntry> courses;
   static const endedLifetime = Duration(minutes: 5);
+
+  // Course design can span an entire day in the grid. Only Live Updates
+  // suspend it at lunch and dinner, keeping each part's internal breaks intact.
+  static Iterable<NextCourseWidgetEntry> _splitByPart(
+    NextCourseWidgetEntry course,
+  ) sync* {
+    if (course.endClass <=
+        CourseDayPart.forPeriod(course.startClass).lastPeriod) {
+      yield course;
+      return;
+    }
+    const offset = NextCourseWidgetSnapshot.beijingOffset;
+    final date = course.start.toUtc().add(offset);
+
+    var first = course.startClass;
+    while (first <= course.endClass) {
+      final last = min(
+        CourseDayPart.forPeriod(first).lastPeriod,
+        course.endClass,
+      );
+      final start = first == course.startClass
+          ? course.start
+          : coursePeriodInstant(date, first, end: false);
+      final end = last == course.endClass
+          ? course.end
+          : coursePeriodInstant(date, last, end: true);
+      if (start.isBefore(end)) {
+        yield NextCourseWidgetEntry(
+          name: course.name,
+          location: course.location,
+          week: course.week,
+          startClass: first,
+          endClass: last,
+          start: start,
+          end: end,
+        );
+      }
+      first = last + 1;
+    }
+  }
 
   CourseLiveUpdateFrame? at(DateTime now) {
     final active = courses

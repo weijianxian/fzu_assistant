@@ -16,6 +16,7 @@ import 'exam_rooms_fetch_test.dart' show ExamAdapter;
 class ChangesAdapter extends ExamAdapter {
   String score = '成绩尚未录入';
   bool invalidMarks = false;
+  String marksFooter = '';
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -38,6 +39,7 @@ class ChangesAdapter extends ExamAdapter {
           <td><font>$score</font></td><td>3</td><td>3</td><td>必修</td>
           <td>期末</td><td>李老师</td><td>旗山</td><td></td>
         </tr>
+        $marksFooter
       </table>
     ''',
     );
@@ -88,6 +90,28 @@ void main() {
     );
   });
 
+  test('成绩单末尾的空行和成绩注释不算课程，残缺的成绩行仍然报错', () async {
+    final academic = AcademicService();
+    const note = '<tr><td colspan="12">注：成绩后**表示作弊或违纪。</td></tr>';
+    adapter.marksFooter = '<tr><td colspan="2"></td></tr>$note';
+    expect((await academic.getMarks()).single.name, '高等数学');
+    adapter.score = '90';
+    for (final badRow in [
+      '<tr><td colspan="2">残缺课程</td></tr>$note',
+      '<tr><td colspan="2"></td></tr>',
+      '<tr><td colspan="12">未识别内容</td></tr>',
+      '<tr><td colspan="12">注：成绩<a href="#">详情</a></td></tr>',
+      '$note<tr><td></td></tr>',
+    ]) {
+      adapter.marksFooter = badRow;
+      await expectLater(academic.getMarks(), throwsStateError, reason: badRow);
+      expect(changes.value, isEmpty);
+    }
+    adapter.marksFooter = note;
+    expect((await academic.getMarks()).single.score, '90');
+    expect(changes.value.single.type, AcademicChangeType.gradeAdded);
+  });
+
   test('课表只比对完整的官方数据，识别教师、教室、调课、撤课和新增', () async {
     final service = CourseService();
     const term = '202601';
@@ -108,7 +132,8 @@ void main() {
     await refresh();
     expect(changes.value, isEmpty);
     adapter.page = page('$first<br>无法识别');
-    await refresh();
+    await expectLater(refresh(), throwsStateError);
+    expect((await service.getCourses(term)).single.scheduleRules, hasLength(3));
     expect(changes.value, isEmpty);
     adapter.page = page('$first<br>$second').replaceFirst('西1-101', '西1-102');
     await refresh();
@@ -170,10 +195,16 @@ void main() {
       '01-16 星期1:1-12节',
       '05周 星期4 - 05周 星期1',
     ]) {
-      await refresh('$range<br>$line');
+      await expectLater(refresh('$range<br>$line'), throwsStateError);
       expect(changes.value, isEmpty, reason: line);
     }
-    await refresh(range, adjustment: '4 周 星期2:3-4节 调至 05周 星期2:0-8节');
+    await expectLater(
+      refresh(range, adjustment: '4 周 星期2:3-4节 调至 05周 星期2:0-8节'),
+      throwsStateError,
+    );
+    final saved = (await service.getCourses('202601')).single;
+    expect(saved.scheduleRules.single.location, '旗山 西1-101');
+    expect(saved.adjustRules, isEmpty);
     expect(changes.value, isEmpty);
     await refresh(
       '$range<br>01-15 星期3:5-6节（单）',

@@ -30,102 +30,184 @@ class AcademicService
   static const extractAlertMessage = HtmlHelper.extractAlertMessage;
   static const cultivatePlanListUrl =
       'https://jwcjwxt2.fzu.edu.cn:81/pyfa/pyjh/pyjh_list.aspx';
+  static final _planList = Uri.parse(cultivatePlanListUrl);
+  static final _planDetail = _planList.resolve('pyfa_bzy.aspx');
 
   /// Match the user's cohort/college/major using the official WebForms page.
   Future<String> getCultivatePlan() async {
+    final session = ApiClient.instance.captureSession();
     final student = await UserService().getUserInfo();
-    final doc = await _fetch(cultivatePlanListUrl);
-    String? option(Document page, String name, bool Function(String) match) =>
-        page
-            .querySelectorAll('select[id\$="$name"] option')
-            .where((e) => match(e.text.trim()))
-            .map((e) => e.attributes['value'])
-            .whereType<String>()
-            .firstOrNull;
-    final college = option(
-      doc,
-      'xymcdpl',
-      (name) =>
-          name == student.college ||
-          (student.college.contains('数学与计算机') &&
-              (name.contains('计算机与大数据') || name.contains('数学与统计'))),
-    );
-    final selected = await _post(cultivatePlanListUrl, {
-      for (final input in doc.querySelectorAll('input[type="hidden"][name]'))
-        input.attributes['name']!: input.attributes['value'] ?? '',
-      '__EVENTTARGET': college == null ? '' : 'ctl00\$njdpl',
-      '__EVENTARGUMENT': '',
-      'ctl00\$njdpl': student.grade,
-      'ctl00\$xymcdpl': ?college,
-      'ctl00\$dldpl': college == null ? '【全部】' : '<-全部->',
-      'ctl00\$zymcdpl': college == null ? '【全部】' : '<-全部->',
-      'ctl00\$zylbdpl': '本专业',
-      'ctl00\$ContentPlaceHolder1\$DDL_syxw': college == null
-          ? '【全部】'
-          : '<-全部->',
-      'ctl00\$ContentPlaceHolder1\$BT_submit': '确定',
-    });
-    final major = option(selected, 'zymcdpl', (name) => name == student.major);
-    if (college != null && major != null) {
-      return Uri.parse(cultivatePlanListUrl)
-          .resolve('pyfa_bzy.aspx')
-          .replace(
-            queryParameters: {
-              'nj': student.grade,
-              'xyh': college,
-              'zyh': major,
-              'zylb': '本专业',
-              ..._idParam,
-            },
-          )
-          .toString();
+    session.check();
+    if (student.grade.isEmpty || student.major.isEmpty) {
+      throw Exception('教务处未返回年级或专业，请手动选择培养计划');
     }
-    final fallback = college == null
-        ? selected
-        : await _post(cultivatePlanListUrl, {
-            for (final input in selected.querySelectorAll(
-              'input[type="hidden"][name]',
-            ))
-              input.attributes['name']!: input.attributes['value'] ?? '',
-            '__EVENTTARGET': '',
-            '__EVENTARGUMENT': '',
-            'ctl00\$njdpl': student.grade,
-            'ctl00\$dldpl': '【全部】',
-            'ctl00\$zymcdpl': '【全部】',
-            'ctl00\$zylbdpl': '本专业',
-            'ctl00\$ContentPlaceHolder1\$DDL_syxw': '【全部】',
-            'ctl00\$ContentPlaceHolder1\$BT_submit': '确定',
-          });
+    var page = await _fetch(cultivatePlanListUrl);
+    session.check();
+
+    List<Element> options(String name) =>
+        page.querySelectorAll('select[id\$="$name"] option');
+
+    String? code(Iterable<Element> matches) => matches
+        .map((option) => option.attributes['value']?.trim())
+        .whereType<String>()
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .singleOrNull;
+
+    final colleges = options('xymcdpl');
+    var college = student.college.isEmpty
+        ? null
+        : code(colleges.where((e) => e.text.trim() == student.college));
+    if (college == null && student.college.contains('数学与计算机')) {
+      college = code(
+        colleges.where(
+          (e) => e.text.contains('计算机与大数据') || e.text.contains('数学与统计'),
+        ),
+      );
+    }
+
+    if (college != null) {
+      String? majorCode({required bool initial}) {
+        final grades = options('njdpl');
+        final collegeOptions = options('xymcdpl');
+        final selectedCollege = _selectedPlanOption(collegeOptions);
+        // 首屏的专业列表由当前学院和年级决定。回发后可能只返回专业列表。
+        if ((initial || grades.isNotEmpty) &&
+            !_matchesPlanGrade(grades, student.grade)) {
+          return null;
+        }
+        if ((initial || collegeOptions.isNotEmpty) &&
+            selectedCollege?.attributes['value'] != college) {
+          return null;
+        }
+        if (initial && selectedCollege?.text.trim() != student.college) {
+          return null;
+        }
+        return code(
+          options('zymcdpl').where((e) => e.text.trim() == student.major),
+        );
+      }
+
+      var major = majorCode(initial: true);
+      if (major == null) {
+        page = await _queryCultivatePlan(page, student.grade, college: college);
+        session.check();
+        major = majorCode(initial: false);
+      }
+      if (major != null) {
+        return _planDetail
+            .replace(
+              queryParameters: {
+                'nj': student.grade,
+                'xyh': college,
+                'zyh': major,
+                'zylb': '本专业',
+                ..._idParam,
+              },
+            )
+            .toString();
+      }
+    }
+    page = await _queryCultivatePlan(page, student.grade);
+    session.check();
     final fallbackUrl = Uri.parse(
-      parseCultivatePlanLink(fallback, student.major),
+      parseCultivatePlanLink(
+        page,
+        student.major,
+        grade: student.grade,
+        college: college,
+      ),
     );
     return fallbackUrl
         .replace(queryParameters: {...fallbackUrl.queryParameters, ..._idParam})
         .toString();
   }
 
-  static String parseCultivatePlanLink(Document doc, String major) {
+  Future<Document> _queryCultivatePlan(
+    Document page,
+    String grade, {
+    String? college,
+  }) {
+    final fields = {
+      for (final input in page.querySelectorAll('input[type="hidden"][name]'))
+        input.attributes['name']!: input.attributes['value'] ?? '',
+    };
+    if ((fields['__VIEWSTATE'] ?? '').isEmpty ||
+        (fields['__EVENTVALIDATION'] ?? '').isEmpty) {
+      throw Exception('培养计划查询表单不完整，请重试');
+    }
+    final all = college == null ? '【全部】' : '<-全部->';
+    return _post(cultivatePlanListUrl, {
+      ...fields,
+      '__EVENTTARGET': college == null ? '' : 'ctl00\$njdpl',
+      '__EVENTARGUMENT': '',
+      'ctl00\$njdpl': grade,
+      'ctl00\$xymcdpl': ?college,
+      'ctl00\$dldpl': all,
+      'ctl00\$zymcdpl': all,
+      'ctl00\$zylbdpl': '本专业',
+      'ctl00\$ContentPlaceHolder1\$DDL_syxw': all,
+      'ctl00\$ContentPlaceHolder1\$BT_submit': '确定',
+    });
+  }
+
+  static Element? _selectedPlanOption(List<Element> options) {
+    final selected = options.where((e) => e.attributes.containsKey('selected'));
+    return selected.isEmpty ? options.firstOrNull : selected.singleOrNull;
+  }
+
+  static bool _matchesPlanGrade(List<Element> options, String grade) {
+    final selected = _selectedPlanOption(options);
+    if (selected == null) return false;
+    bool matches(Element option) =>
+        option.text.trim() == grade && option.attributes['value'] == grade;
+    // 默认选中“全部”时，仍须在同一选项上核实本人的年级文字和提交值。
+    const all = {'全部', '【全部】', '<-全部->'};
+    if (all.contains(selected.text.trim())) return options.any(matches);
+    return matches(selected);
+  }
+
+  static String parseCultivatePlanLink(
+    Document doc,
+    String major, {
+    String? grade,
+    String? college,
+  }) {
     if (major.isEmpty) throw Exception('教务处未返回专业，请在教务页面手动选择培养计划');
+    final prefix = RegExp(r'^[（(].*?[）)]');
     for (final row in doc.querySelectorAll('tr')) {
-      final matches = row
-          .querySelectorAll('td')
-          .any(
-            (cell) =>
-                cell.text.trim().replaceFirst(RegExp(r'^[（(].*?[）)]'), '') ==
-                major,
-          );
+      // 外层布局表格可能把整张结果表包在同一个单元格里。
+      final cells = row.children.where(
+        (cell) => cell.localName == 'td' && cell.querySelector('table') == null,
+      );
+      final matches = cells.any(
+        (cell) => cell.text.trim().replaceFirst(prefix, '').trim() == major,
+      );
       if (!matches) continue;
-      for (final link in row.querySelectorAll('a[href]')) {
+      for (final link in cells.expand(
+        (cell) => cell.querySelectorAll('a[href]'),
+      )) {
         var href = link.attributes['href']!;
         if (href.startsWith('javascript:')) {
           href = RegExp(r"pop1\('([^']+)'\)").firstMatch(href)?.group(1) ?? '';
         }
-        if (!href.contains('pyfa')) continue;
-        final uri = Uri.parse(cultivatePlanListUrl).resolve(href);
-        if (uri.origin == Uri.parse(cultivatePlanListUrl).origin &&
-            uri.path.startsWith('/pyfa/')) {
-          return uri.toString();
+        final target = Uri.tryParse(href);
+        if (target == null) continue;
+        final uri = _planList.resolveUri(target);
+        if (uri.scheme != _planDetail.scheme ||
+            uri.authority != _planDetail.authority ||
+            uri.path != _planDetail.path) {
+          continue;
         }
+        final params = uri.queryParameters;
+        if (grade != null && params['nj'] != grade) continue;
+        if (college != null &&
+            params.containsKey('xyh') &&
+            params['xyh'] != college) {
+          continue;
+        }
+        if ((params['zyh'] ?? '').trim().isEmpty) continue;
+        return uri.toString();
       }
     }
     throw Exception('未找到当前年级和专业的培养计划，可在教务页面手动选择');

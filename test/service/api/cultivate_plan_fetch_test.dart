@@ -16,6 +16,8 @@ class _PlanAdapter implements HttpClientAdapter {
   String collegeName = '计算机与大数据学院';
   bool matchingCollege = true;
   bool matchingMajor = true;
+  String? initialFilters;
+  String? postResponse;
   final requests = <RequestOptions>[];
   final postedForms = <Map<String, String>>[];
 
@@ -79,17 +81,21 @@ class _PlanAdapter implements HttpClientAdapter {
       ''');
     }
     if (path.endsWith('pyjh_list.aspx') && options.method == 'GET') {
-      return html('''${fields(1)}
+      final filters =
+          initialFilters ??
+          '''
         <select name="ctl00\$xymcdpl" id="xymcdpl">
           <option value="unrelated-college">其他学院</option>
           <option value="CS">${matchingCollege ? '计算机与大数据学院' : '另一个学院'}</option>
         </select>
-      ''');
+      ''';
+      return html('${fields(1)}$filters');
     }
     if (path.endsWith('pyjh_list.aspx') && options.method == 'POST') {
       final bytes = await requestStream!.expand((part) => part).toList();
       final form = Uri.splitQueryString(utf8.decode(bytes));
       postedForms.add(form);
+      if (postResponse != null) return html(postResponse!);
       final version = postedForms.length;
       expect(form['__VIEWSTATE'], 'state-$version');
       expect(form['__VIEWSTATEGENERATOR'], 'generator-$version');
@@ -133,6 +139,38 @@ class _PlanAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+String _initialFilters({
+  String selectedGrade = '全部',
+  String selectedCollege = 'CS',
+  String gradeValue = '2023',
+  String majorOptions = '<option value="CS04">计算机科学与技术</option>',
+}) =>
+    '''
+    <select name="ctl00\$njdpl" id="njdpl">
+      <option value="【全部】" ${selectedGrade == '全部' ? 'selected' : ''}>全部</option>
+      <option value="2024" ${selectedGrade == '2024' ? 'selected' : ''}>2024</option>
+      <option value="$gradeValue" ${selectedGrade == '2023' ? 'selected' : ''}>2023</option>
+    </select>
+    <select name="ctl00\$xymcdpl" id="xymcdpl">
+      ${selectedCollege == 'CS' ? '' : '<option selected value="other">其他学院</option>'}
+      <option value="CS" ${selectedCollege == 'CS' ? 'selected' : ''}>计算机与大数据学院</option>
+    </select>
+    <select name="ctl00\$dldpl" id="dldpl"><option selected>全部</option></select>
+    <select name="ctl00\$zylbdpl" id="zylbdpl">
+      <option selected>全部</option><option>本专业</option><option>辅修</option>
+    </select>
+    <select name="ctl00\$ContentPlaceHolder1\$DDL_syxw" id="ContentPlaceHolder1_DDL_syxw">
+      <option selected>全部</option>
+    </select>
+    <select name="ctl00\$zymcdpl" id="zymcdpl">
+      <option selected value="【全部】">【全部】</option>
+      <option value="CS03">计算机科学与技术（实验班）</option>
+      $majorOptions
+      <option value="CS05">计算机科学与技术（第二学位）</option>
+      <option value="CS06">软件工程</option>
+    </select>
+    ''';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final api = ApiClient.instance;
@@ -151,6 +189,85 @@ void main() {
   tearDown(() async {
     await api.clearSession();
     api.dio.httpClientAdapter = previousAdapter;
+  });
+
+  test('all grades and majors selected: use the exact listed grade and major without posting', () async {
+    adapter.initialFilters = _initialFilters();
+    adapter.postResponse = '';
+    final result = Uri.parse(await AcademicService().getCultivatePlan());
+    expect(result.path, '/pyfa/pyjh/pyfa_bzy.aspx');
+    expect(result.queryParameters, {
+      'nj': '2023',
+      'xyh': 'CS',
+      'zyh': 'CS04',
+      'zylb': '本专业',
+      'id': 'CURRENT-IDENTIFIER',
+    });
+    expect(adapter.requests.map((request) => request.method), ['GET', 'GET']);
+  });
+
+  test('the selected student grade also permits a direct plan link', () async {
+    adapter.initialFilters = _initialFilters(selectedGrade: '2023');
+    final result = Uri.parse(await AcademicService().getCultivatePlan());
+    expect(adapter.postedForms, isEmpty);
+    expect(result.queryParameters['zyh'], 'CS04');
+  });
+
+  test('all grades requires the grade label and value to agree', () async {
+    adapter.initialFilters = _initialFilters(gradeValue: '2022');
+    final result = Uri.parse(await AcademicService().getCultivatePlan());
+    expect(adapter.postedForms, hasLength(1));
+    expect(result.queryParameters['zyh'], 'CS01');
+  });
+
+  test('ambiguous exact majors require a fresh query', () async {
+    adapter.initialFilters = _initialFilters(
+      majorOptions: '''
+        <option value="CS07">计算机科学与技术</option>
+        <option value="CS08">计算机科学与技术</option>
+      ''',
+    );
+    final result = Uri.parse(await AcademicService().getCultivatePlan());
+    expect(adapter.postedForms, hasLength(1));
+    expect(result.queryParameters['zyh'], 'CS01');
+  });
+
+  test(
+    'partial names and a missing major code cannot produce a plan link',
+    () async {
+      adapter.initialFilters = _initialFilters(
+        majorOptions: '<option value="">计算机科学与技术</option>',
+      );
+      adapter.postResponse = '';
+      await expectLater(
+        AcademicService().getCultivatePlan(),
+        throwsA(
+          isA<Exception>().having(
+            (error) => error.toString(),
+            'message',
+            contains('查询表单不完整'),
+          ),
+        ),
+      );
+      expect(adapter.postedForms, hasLength(1));
+    },
+  );
+
+  test(
+    'an available but unselected grade cannot supply the major code',
+    () async {
+      adapter.initialFilters = _initialFilters(selectedGrade: '2024');
+      final result = Uri.parse(await AcademicService().getCultivatePlan());
+      expect(adapter.postedForms, hasLength(1));
+      expect(result.queryParameters['zyh'], 'CS01');
+    },
+  );
+
+  test('another selected college cannot supply the major code', () async {
+    adapter.initialFilters = _initialFilters(selectedCollege: 'other');
+    final result = Uri.parse(await AcademicService().getCultivatePlan());
+    expect(adapter.postedForms, hasLength(1));
+    expect(result.queryParameters['zyh'], 'CS01');
   });
 
   test('GET/POST matches exact college and major and keeps the live user identifier', () async {
