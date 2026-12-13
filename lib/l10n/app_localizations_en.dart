@@ -2041,13 +2041,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lecturesDescription =>
-      'View registered lectures and attendance; register on the official academic website.';
+      'Register for Jiaxi lectures and check attendance and credits';
+
+  @override
+  String get lectureListTab => 'Lectures';
+
+  @override
+  String get lectureCreditsTab => 'Credits';
+
+  @override
+  String get lectureEarnedCredits => 'Credits earned';
+
+  @override
+  String get lectureCreditRules => 'Credit requirements';
+
+  @override
+  String get lectureNoCreditRecords => 'No lecture credit records';
+
+  @override
+  String get lectureCreditsUnavailable =>
+      'Could not load credit records. View them on the academic website.';
 
   @override
   String get lecturesEmpty => 'No registered lectures';
 
   @override
-  String get lecturesOpenOfficial => 'Register / view on official website';
+  String get lecturesOpenOfficial => 'Open academic website';
+
+  @override
+  String get lecturesAvailable => 'Lecture registration';
+
+  @override
+  String get lecturesAvailableEmpty => 'No lectures open for registration';
+
+  @override
+  String get lecturesRegistered => 'Registered lectures';
+
+  @override
+  String get lectureRegister => 'Register';
+
+  @override
+  String get lectureRegisterConfirm => 'Register for this lecture?';
+
+  @override
+  String get lectureRegisterSuccess => 'Registration confirmed';
+
+  @override
+  String get lectureCancel => 'Cancel registration';
+
+  @override
+  String get lectureCancelConfirm => 'Cancel registration for this lecture?';
+
+  @override
+  String get lectureCancelSuccess => 'Registration cancelled';
+
+  @override
+  String get lectureRegistrationUnavailable => 'Registration unavailable';
+
+  @override
+  String get lectureRegistrationTime => 'Registration time';
+
+  @override
+  String get lectureRemainingSeats => 'Seats remaining';
 
   @override
   String get lectureCategory => 'Category';

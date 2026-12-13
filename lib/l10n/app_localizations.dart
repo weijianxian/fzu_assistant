@@ -3752,8 +3752,44 @@ abstract class AppLocalizations {
   /// No description provided for @lecturesDescription.
   ///
   /// In zh, this message translates to:
-  /// **'查看已报名讲座及出勤情况，报名请前往教务处官方页面。'**
+  /// **'报名嘉锡讲坛，查看出勤情况和学分'**
   String get lecturesDescription;
+
+  /// No description provided for @lectureListTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'讲座列表'**
+  String get lectureListTab;
+
+  /// No description provided for @lectureCreditsTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'讲座学分'**
+  String get lectureCreditsTab;
+
+  /// No description provided for @lectureEarnedCredits.
+  ///
+  /// In zh, this message translates to:
+  /// **'已获学分'**
+  String get lectureEarnedCredits;
+
+  /// No description provided for @lectureCreditRules.
+  ///
+  /// In zh, this message translates to:
+  /// **'学分认定方式'**
+  String get lectureCreditRules;
+
+  /// No description provided for @lectureNoCreditRecords.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无讲座学分记录'**
+  String get lectureNoCreditRecords;
+
+  /// No description provided for @lectureCreditsUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能读取学分记录，可在教务原网页查看'**
+  String get lectureCreditsUnavailable;
 
   /// No description provided for @lecturesEmpty.
   ///
@@ -3764,8 +3800,80 @@ abstract class AppLocalizations {
   /// No description provided for @lecturesOpenOfficial.
   ///
   /// In zh, this message translates to:
-  /// **'打开官方页面报名 / 查看'**
+  /// **'打开教务原网页'**
   String get lecturesOpenOfficial;
+
+  /// No description provided for @lecturesAvailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'讲座报名'**
+  String get lecturesAvailable;
+
+  /// No description provided for @lecturesAvailableEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无开放报名的讲座'**
+  String get lecturesAvailableEmpty;
+
+  /// No description provided for @lecturesRegistered.
+  ///
+  /// In zh, this message translates to:
+  /// **'已报名讲座'**
+  String get lecturesRegistered;
+
+  /// No description provided for @lectureRegister.
+  ///
+  /// In zh, this message translates to:
+  /// **'报名'**
+  String get lectureRegister;
+
+  /// No description provided for @lectureRegisterConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认报名这场讲座？'**
+  String get lectureRegisterConfirm;
+
+  /// No description provided for @lectureRegisterSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'报名成功'**
+  String get lectureRegisterSuccess;
+
+  /// No description provided for @lectureCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消报名'**
+  String get lectureCancel;
+
+  /// No description provided for @lectureCancelConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认取消报名这场讲座？'**
+  String get lectureCancelConfirm;
+
+  /// No description provided for @lectureCancelSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消报名'**
+  String get lectureCancelSuccess;
+
+  /// No description provided for @lectureRegistrationUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前不可报名'**
+  String get lectureRegistrationUnavailable;
+
+  /// No description provided for @lectureRegistrationTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'报名时间'**
+  String get lectureRegistrationTime;
+
+  /// No description provided for @lectureRemainingSeats.
+  ///
+  /// In zh, this message translates to:
+  /// **'剩余名额'**
+  String get lectureRemainingSeats;
 
   /// No description provided for @lectureCategory.
   ///

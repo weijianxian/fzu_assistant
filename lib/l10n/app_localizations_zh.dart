@@ -1899,13 +1899,67 @@ class AppLocalizationsZh extends AppLocalizations {
   String get jobFairPartialData => '部分活动格式异常，已略过，请以官方公告为准。';
 
   @override
-  String get lecturesDescription => '查看已报名讲座及出勤情况，报名请前往教务处官方页面。';
+  String get lecturesDescription => '报名嘉锡讲坛，查看出勤情况和学分';
+
+  @override
+  String get lectureListTab => '讲座列表';
+
+  @override
+  String get lectureCreditsTab => '讲座学分';
+
+  @override
+  String get lectureEarnedCredits => '已获学分';
+
+  @override
+  String get lectureCreditRules => '学分认定方式';
+
+  @override
+  String get lectureNoCreditRecords => '暂无讲座学分记录';
+
+  @override
+  String get lectureCreditsUnavailable => '未能读取学分记录，可在教务原网页查看';
 
   @override
   String get lecturesEmpty => '暂无已报名讲座';
 
   @override
-  String get lecturesOpenOfficial => '打开官方页面报名 / 查看';
+  String get lecturesOpenOfficial => '打开教务原网页';
+
+  @override
+  String get lecturesAvailable => '讲座报名';
+
+  @override
+  String get lecturesAvailableEmpty => '暂无开放报名的讲座';
+
+  @override
+  String get lecturesRegistered => '已报名讲座';
+
+  @override
+  String get lectureRegister => '报名';
+
+  @override
+  String get lectureRegisterConfirm => '确认报名这场讲座？';
+
+  @override
+  String get lectureRegisterSuccess => '报名成功';
+
+  @override
+  String get lectureCancel => '取消报名';
+
+  @override
+  String get lectureCancelConfirm => '确认取消报名这场讲座？';
+
+  @override
+  String get lectureCancelSuccess => '已取消报名';
+
+  @override
+  String get lectureRegistrationUnavailable => '当前不可报名';
+
+  @override
+  String get lectureRegistrationTime => '报名时间';
+
+  @override
+  String get lectureRemainingSeats => '剩余名额';
 
   @override
   String get lectureCategory => '类别';

@@ -422,6 +422,31 @@ class ApiClient {
     return _dio.fetch(options);
   }
 
+  Future<Response<T>> postOnce<T>(
+    String url, {
+    required AcademicSessionGuard session,
+    required Map<String, String> data,
+  }) {
+    session.check();
+    final identifier = session.identifier;
+    if (identifier == null || identifier != _userId) {
+      throw const SessionExpiredException();
+    }
+    return _dio.post<T>(
+      url,
+      queryParameters: {'id': identifier},
+      data: data,
+      options: Options(
+        responseType: ResponseType.bytes,
+        extra: {
+          _AuthInterceptor.skipExpiryKey: true,
+          _AuthInterceptor._guardKey: session,
+          _AuthInterceptor._expectedIdentifierKey: identifier,
+        },
+      ),
+    );
+  }
+
   void _refreshIdentifier(RequestOptions options) {
     if (options.queryParameters.containsKey('id') && _userId != null) {
       options.queryParameters = {...options.queryParameters, 'id': _userId};
@@ -436,6 +461,7 @@ class _AuthInterceptor extends Interceptor {
   /// 标记"正在重建会话"的请求（登录取证链路），使其跳过过期重登处理。
   static const skipExpiryKey = '_skipExpiryHandling';
   static const _guardKey = '_academicSessionGuard';
+  static const _expectedIdentifierKey = '_expectedAcademicIdentifier';
 
   final ApiClient _api;
   _AuthInterceptor(this._api);
@@ -443,16 +469,17 @@ class _AuthInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (_needsSessionRetry(options)) {
-      final guard = options.extra.putIfAbsent(
-        _guardKey,
-        _api.captureSession,
-      ) as AcademicSessionGuard;
-      try {
-        guard.check();
-      } on SessionExpiredException catch (error) {
-        handler.reject(DioException(requestOptions: options, error: error));
-        return;
+      options.extra.putIfAbsent(_guardKey, _api.captureSession);
+    }
+    try {
+      (options.extra[_guardKey] as AcademicSessionGuard?)?.check();
+      final identifier = options.extra[_expectedIdentifierKey];
+      if (identifier != null && identifier != _api.userId) {
+        throw const SessionExpiredException();
       }
+    } on SessionExpiredException catch (error) {
+      handler.reject(DioException(requestOptions: options, error: error));
+      return;
     }
     // 业务层可能在重登前已经构造了参数，发送前统一刷新 id。
     _api._refreshIdentifier(options);

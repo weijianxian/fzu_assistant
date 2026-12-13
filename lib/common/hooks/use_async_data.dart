@@ -6,7 +6,7 @@ class AsyncData<T> {
   final bool loading;
   final String? error;
   final DateTime? updatedAt;
-  final Future<void> Function() refresh;
+  final Future<void> Function({Future<T> Function()? load}) refresh;
 
   const AsyncData({
     required this.data,
@@ -32,11 +32,11 @@ AsyncData<T> useAsyncData<T>(
   final onLoadedRef = useRef(onLoaded)..value = onLoaded;
   final serial = useRef(0);
 
-  Future<void> refresh() async {
+  Future<void> refresh({Future<T> Function()? load}) async {
     final request = ++serial.value;
     bool isLatest() => context.mounted && request == serial.value;
     try {
-      final result = await fetchRef.value();
+      final result = await (load ?? fetchRef.value)();
       if (!isLatest()) return;
       data.value = result;
       updatedAt.value = DateTime.now();
