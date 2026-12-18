@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/constants/breakpoints.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
@@ -232,41 +232,67 @@ class _UpdateSheetContentState extends State<_UpdateSheetContent> {
               color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: MarkdownBody(
-              data: widget.release.body.isEmpty ? '-' : widget.release.body,
-              selectable: true,
-              styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context))
-                  .copyWith(
-                    tableColumnWidth: FixedColumnWidth(
-                      kUpdateTableColumnWidth *
-                          MediaQuery.textScalerOf(context).scale(14) /
-                          14,
+            child: SelectionArea(
+              child: MarkdownBody(
+                data: widget.release.body.isEmpty ? '-' : widget.release.body,
+                styleSheet: MarkdownStyleSheet(
+                  a: TextStyle(color: colorScheme.primary),
+                  h4: textTheme.bodyLarge,
+                  h5: textTheme.bodyLarge,
+                  h6: textTheme.bodyLarge,
+                  blockquote: textTheme.bodyMedium,
+                  img: textTheme.bodyMedium,
+                  checkbox: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.primary,
+                  ),
+                  listBullet: textTheme.bodyMedium,
+                  tableHead: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                  tableBody: textTheme.bodyMedium,
+                  tableBorder: TableBorder.all(
+                    color: colorScheme.outlineVariant,
+                  ),
+                  codeblockDecoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                  horizontalRuleDecoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: colorScheme.outlineVariant),
                     ),
-                    tableScrollbarThumbVisibility: true,
-                    p: textTheme.bodyMedium?.copyWith(height: 1.6),
-                    h1: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    h2: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    h3: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    code: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      backgroundColor: colorScheme.surfaceContainerHighest,
-                    ),
-                    blockquoteDecoration: BoxDecoration(
-                      border: Border(
-                        left: BorderSide(
-                          color: colorScheme.outlineVariant,
-                          width: 4,
-                        ),
+                  ),
+                  tableColumnWidth: FixedColumnWidth(
+                    kUpdateTableColumnWidth *
+                        MediaQuery.textScalerOf(context).scale(14) /
+                        14,
+                  ),
+                  tableScrollbarThumbVisibility: true,
+                  p: textTheme.bodyMedium?.copyWith(height: 1.6),
+                  h1: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  h2: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  h3: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  code: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    backgroundColor: colorScheme.surfaceContainerHighest,
+                  ),
+                  blockquoteDecoration: BoxDecoration(
+                    border: Border(
+                      left: BorderSide(
+                        color: colorScheme.outlineVariant,
+                        width: 4,
                       ),
                     ),
                   ),
-              onTapLink: (text, href, title) => _openMarkdownLink(href),
+                ),
+                onTapLink: (text, href, title) => _openMarkdownLink(href),
+              ),
             ),
           ),
           const SizedBox(height: 16),

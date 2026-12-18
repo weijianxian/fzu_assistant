@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fzu_assistant/common/widget/layout/app_top_banner.dart';
 
 /// Keeps page content inside system insets while surfaces remain edge to edge.

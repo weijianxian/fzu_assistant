@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:fzu_assistant/common/widget/layout/app_scroll_view.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fzu_assistant/common/widget/layout/app_section.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 

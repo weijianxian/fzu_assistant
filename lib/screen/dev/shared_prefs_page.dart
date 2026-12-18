@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:fzu_assistant/common/utils/widget_preference_bridge.dart';
 
 import 'package:fzu_assistant/common/widget/layout/app_scroll_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fzu_assistant/model/custom_course.dart';
 import 'package:fzu_assistant/service/theme_customization_service.dart';
 

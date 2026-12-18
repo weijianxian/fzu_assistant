@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:fzu_assistant/model/feature_access.dart';
 
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';
 import 'package:fzu_assistant/common/utils/github_proxy.dart';

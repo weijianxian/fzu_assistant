@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 成功对勾动画（类似 Mastercard 付款成功）
 class SuccessCheckmark extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fzu_assistant/service/course_color_palettes.dart';
 
 /// Colors outside ColorScheme belong to the timetable, not to a global tint.

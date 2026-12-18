@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -176,11 +176,17 @@ Future<void> _setSlider(
   final track = padding
       .resolve(TextDirection.ltr)
       .deflateRect(tester.getRect(slider));
+  final trackShape = theme.trackShape ?? const RoundedRectSliderTrackShape();
+  final trackInset = widget.divisions != null && trackShape.isRounded
+      ? (theme.trackHeight ?? 4) / 2
+      : 0.0;
   // Tap the actual track, excluding the native thumb/overlay padding.
   await tester.tapAt(
     Offset(
       track.left +
-          track.width * ((value - widget.min) / (widget.max - widget.min)),
+          trackInset +
+          (track.width - trackInset * 2) *
+              ((value - widget.min) / (widget.max - widget.min)),
       track.center.dy,
     ),
   );

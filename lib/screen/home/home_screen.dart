@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:fzu_assistant/service/custom_course_store.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fzu_assistant/common/utils/cache_helper.dart';
 import 'package:fzu_assistant/service/course_reminder_service.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fzu_assistant/model/feature_access.dart';
 import 'package:fzu_assistant/constants/sp_keys.dart';

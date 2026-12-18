@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fzu_assistant/common/widget/layout/app_section.dart';
 
 /// Consumes system insets for scroll content without shrinking its viewport.

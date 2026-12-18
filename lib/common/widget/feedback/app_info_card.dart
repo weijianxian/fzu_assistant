@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared informational notices, including in the classic list style.
 class AppInfoCard extends StatelessWidget {

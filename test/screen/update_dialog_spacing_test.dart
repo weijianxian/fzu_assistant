@@ -1,11 +1,98 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:fzu_assistant/common/widget/layout/app_scaffold.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/github_release.dart';
 import 'package:fzu_assistant/screen/my/about/widgets/update_dialog.dart';
 
 void main() {
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'release notes follow the $brightness theme and support text selection',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(800, 1000);
+        addTearDown(tester.view.reset);
+        final theme = ThemeData(
+          brightness: brightness,
+          colorSchemeSeed: Colors.teal,
+        );
+        final release = GitHubRelease(
+          tagName: 'v99.0.0',
+          version: '99.0.0',
+          body: '''
+# Release notes
+
+Select this release note
+
+[Details](https://example.invalid/release)
+
+| Platform | Download |
+| --- | --- |
+| Windows | Available |
+
+```text
+flutter upgrade
+```
+''',
+          htmlUrl: 'https://example.invalid/release',
+          publishedAt: '2026-12-18T00:00:00Z',
+          prerelease: false,
+          assets: const [],
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showUpdateSheet(
+                    context,
+                    release: release,
+                    onSkip: () {},
+                    onSkipForever: () {},
+                  ),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+        final markdown = tester.widget<MarkdownBody>(find.byType(MarkdownBody));
+        expect(markdown.selectable, isFalse);
+        expect(
+          find.ancestor(
+            of: find.byType(MarkdownBody),
+            matching: find.byType(SelectionArea),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          markdown.styleSheet!.p!.color,
+          theme.textTheme.bodyMedium!.color,
+        );
+        expect(markdown.styleSheet!.a!.color, theme.colorScheme.primary);
+        expect(
+          markdown.styleSheet!.tableBorder!.top.color,
+          theme.colorScheme.outlineVariant,
+        );
+        expect(find.byType(Table), findsOneWidget);
+        await tester.longPress(
+          find.text('Select this release note', findRichText: true),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Copy'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   for (final (landscape, keyboard) in [
     (true, 0.0),
     (false, 0.0),

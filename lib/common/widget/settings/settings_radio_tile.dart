@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A native radio row aligned with the app's 24 dp leading icons.
 class SettingsRadioTile<T> extends StatelessWidget {

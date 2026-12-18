@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Extends the native banner surface behind system bars and insets its content.
 class AppTopBanner extends StatelessWidget {

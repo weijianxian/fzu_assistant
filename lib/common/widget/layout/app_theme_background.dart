@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fzu_assistant/service/theme_visuals.dart';
 
 /// Wallpaper used behind the navigator, within route transitions and previews.
