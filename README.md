@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/weijianxian/fzu_assistant/releases"><img src="https://img.shields.io/github/v/release/weijianxian/fzu_assistant?logo=github&label=release" alt="Release" /></a>
-  <img src="https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white" alt="Flutter 3.47" />
+  <img src="https://img.shields.io/badge/Flutter-3.50.3-02569B?logo=flutter&logoColor=white" alt="Flutter 3.50.3" />
   <img src="https://img.shields.io/badge/Android-ready-3DDC84?logo=android&logoColor=white" alt="Android" />
   <img src="https://img.shields.io/badge/Windows-ready-0078D4?logo=windows&logoColor=white" alt="Windows" />
   <img src="https://img.shields.io/badge/Linux-x86__64-FCC624?logo=linux&logoColor=black" alt="Linux" />
@@ -123,19 +123,20 @@ flutter pub get
 flutter run
 ```
 
-环境要求、目录结构、架构说明、构建与 CI、发布流程等完整技术指南统一维护在 [AGENTS.md](./AGENTS.md)；界面设计规范见 [design.md](./design.md)。
+环境要求、目录结构、架构说明、构建与 CI、发布流程等完整技术指南统一维护在 [agents/AGENTS.md](./agents/AGENTS.md)；界面设计规范见 [agents/DESIGN.md](./agents/DESIGN.md)。
 
 ## 🧭 项目导航
 
 | 文件 | 说明 |
 | --- | --- |
 | [README.md](./README.md) | 面向使用者的功能概览、下载与安装说明 |
-| [AGENTS.md](./AGENTS.md) | 开发技术指南：环境、结构、架构、构建、CI 与发布流程 |
-| [design.md](./design.md) | Material 3 界面设计与组件规范 |
+| [AGENTS.md](./AGENTS.md) | 编码代理的项目规则入口 |
+| [agents/AGENTS.md](./agents/AGENTS.md) | 开发技术指南：环境、结构、架构、构建、CI 与发布流程 |
+| [agents/DESIGN.md](./agents/DESIGN.md) | Material 3 界面设计与组件规范 |
 
 ## 🤝 参与贡献
 
-欢迎提交 Issue 与 Pull Request。开发前请先阅读 [AGENTS.md](./AGENTS.md) 了解项目结构、提交规范与平台差异：
+欢迎提交 Issue 与 Pull Request。开发前请先阅读 [agents/AGENTS.md](./agents/AGENTS.md) 了解项目结构、提交规范与平台差异：
 
 1. Fork 本仓库并新建分支。
 2. 提交说明使用一行中文：`<emoji> <type>: <描述>`，例如 `✨ feat: 增加招聘会月历`。
