@@ -170,14 +170,9 @@ class WebDavSnapshot {
     // Only migrations backed by an actual released format are allowed. The
     // first release predated interface_style; all other v1 fields were required.
     final raw = Map<Object?, Object?>.of(source['values'] as Map);
-    switch (version) {
-      case 1:
-        raw.putIfAbsent(
-          SpKeys.interfaceStyle,
-          () => InterfaceStyle.classic.name,
-        );
-      case currentSchemaVersion:
-        break;
+    // v1 backups predate interface_style; current backups require it.
+    if (version == 1) {
+      raw.putIfAbsent(SpKeys.interfaceStyle, () => InterfaceStyle.classic.name);
     }
     if (raw.keys.any((key) => !WebDavSyncService.defaults.containsKey(key)) ||
         WebDavSyncService.defaults.keys.any((key) => !raw.containsKey(key))) {

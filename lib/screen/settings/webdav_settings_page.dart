@@ -140,7 +140,7 @@ class WebDavSettingsPage extends HookWidget {
       WebDavSnapshot local,
       bool Function() isCurrent,
     ) async {
-      if (!context.mounted || !isCurrent()) return null;
+      if (!isCurrent()) return null;
       if (!await confirm(
         l10n.webdavHistoryRestore,
         l10n.webdavHistoryRestoreDescription,
@@ -212,7 +212,7 @@ class WebDavSettingsPage extends HookWidget {
                         ? null
                         : () => perform((current, isCurrent) async {
                             await api.testConnection(current);
-                            if (!context.mounted || !isCurrent()) {
+                            if (!isCurrent()) {
                               throw WebDavLocalChanged();
                             }
                             await api.saveConfig(
