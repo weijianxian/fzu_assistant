@@ -23,27 +23,14 @@ class AccountManagementPage extends HookWidget {
 
     Future<void> logout(bool academic) async {
       if (busy.value) return;
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          scrollable: true,
-          title: Text(academic ? l10n.accountAcademicLogout : l10n.ssoLogout),
-          content: Text(
-            academic
-                ? l10n.accountAcademicLogoutDescription
-                : l10n.ssoLogoutDescription,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.learningCancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.logout),
-            ),
-          ],
-        ),
+      final confirmed = await showConfirmDialog(
+        context,
+        title: academic ? l10n.accountAcademicLogout : l10n.ssoLogout,
+        content: academic
+            ? l10n.accountAcademicLogoutDescription
+            : l10n.ssoLogoutDescription,
+        cancelLabel: l10n.learningCancel,
+        confirmLabel: l10n.logout,
       );
       if (confirmed != true || !context.mounted) return;
       busy.value = true;

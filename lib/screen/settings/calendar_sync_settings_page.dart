@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
+import 'package:fzu_assistant/common/utils/beijing_time.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/service/android_permissions_service.dart';
 import 'package:fzu_assistant/service/calendar_sync_service.dart';
@@ -225,13 +226,8 @@ class CalendarSyncSettingsPage extends HookWidget {
       if (state == AppLifecycleState.resumed) unawaited(reload());
     });
 
-    String dateTime(DateTime instant) {
-      final time = instant.toUtc().add(const Duration(hours: 8));
-      return l10n.reminderBeijingTime(
-        '${MaterialLocalizations.of(context).formatMediumDate(time)} '
-        '${TimeOfDay.fromDateTime(time).format(context)}',
-      );
-    }
+    String dateTime(DateTime instant) =>
+        l10n.reminderBeijingTime(instant.formatBeijing(context));
 
     final needsCalendar = ready.value && !status.granted;
     final failure =

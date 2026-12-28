@@ -37,28 +37,16 @@ class LecturesPage extends HookWidget {
       final session = ApiClient.instance.captureSession();
       confirming.value = true;
       try {
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(
-              cancel ? l10n.lectureCancelConfirm : l10n.lectureRegisterConfirm,
-            ),
-            content: Text(lecture.title),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(
-                  cancel
-                      ? MaterialLocalizations.of(context).backButtonTooltip
-                      : MaterialLocalizations.of(context).cancelButtonLabel,
-                ),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: Text(cancel ? l10n.lectureCancel : l10n.lectureRegister),
-              ),
-            ],
-          ),
+        final confirmed = await showConfirmDialog(
+          context,
+          title: cancel
+              ? l10n.lectureCancelConfirm
+              : l10n.lectureRegisterConfirm,
+          content: lecture.title,
+          cancelLabel: cancel
+              ? MaterialLocalizations.of(context).backButtonTooltip
+              : MaterialLocalizations.of(context).cancelButtonLabel,
+          confirmLabel: cancel ? l10n.lectureCancel : l10n.lectureRegister,
         );
         if (!context.mounted || confirmed != true) return;
         session.check();

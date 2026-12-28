@@ -7,6 +7,7 @@ export 'widget/layout/app_top_banner.dart';
 export 'widget/feedback/app_info_card.dart';
 export 'widget/feedback/app_refresh_prompt.dart';
 export 'widget/feedback/success_checkmark.dart';
+export 'widget/feedback/confirm_dialog.dart';
 export 'widget/layout/masonry_sliver_grid.dart';
 export 'widget/layout/section.dart';
 export 'widget/layout/split_navigation_page.dart';

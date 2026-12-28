@@ -58,22 +58,12 @@ class PaperLibraryPage extends HookWidget {
       busy.value = true;
       try {
         if (action == 'delete') {
-          final confirmed = await showDialog<bool>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: Text(l10n.downloadDelete),
-              content: Text('${paper.name}\n${l10n.downloadDeletePrompt}'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: Text(l10n.learningCancel),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  child: Text(l10n.downloadDelete),
-                ),
-              ],
-            ),
+          final confirmed = await showConfirmDialog(
+            context,
+            title: l10n.downloadDelete,
+            content: '${paper.name}\n${l10n.downloadDeletePrompt}',
+            cancelLabel: l10n.learningCancel,
+            confirmLabel: l10n.downloadDelete,
           );
           if (confirmed != true || !context.mounted) return;
           await library.delete(paper);

@@ -3,8 +3,7 @@ import 'package:fzu_assistant/common/utils/error_message.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/router/app_routes.dart';
 import 'package:fzu_assistant/service/api/sso_service.dart';
-import 'package:fzu_assistant/common/widget/layout/app_scaffold.dart';
-import 'package:fzu_assistant/common/widget/layout/app_section.dart';
+import 'package:fzu_assistant/common/widgets.dart';
 
 Future<void> showLearningSeatGuide(BuildContext context) => showDialog<void>(
   context: context,
@@ -38,24 +37,13 @@ Future<bool> confirmLearningAction(
   required String period,
   required String action,
 }) async {
-  return await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(seat),
-          content: Text(period),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(MaterialLocalizations.of(context).backButtonTooltip),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(action),
-            ),
-          ],
-        ),
-      ) ??
-      false;
+  return await showConfirmDialog(
+    context,
+    title: seat,
+    content: period,
+    cancelLabel: MaterialLocalizations.of(context).backButtonTooltip,
+    confirmLabel: action,
+  );
 }
 
 Future<void> showLearningError(BuildContext context, Object error) async {
