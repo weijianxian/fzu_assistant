@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fzu_assistant/common/widgets.dart';
 import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
 
-class GeneralSettingsPage extends HookWidget {
+class GeneralSettingsPage extends StatelessWidget {
   const GeneralSettingsPage({super.key});
 
   @override

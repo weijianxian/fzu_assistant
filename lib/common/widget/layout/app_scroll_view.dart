@@ -86,36 +86,6 @@ class AppListView extends StatelessWidget {
          key: key,
        );
 
-  AppListView.separated({
-    Key? key,
-    Axis scrollDirection = Axis.vertical,
-    bool reverse = false,
-    ScrollController? controller,
-    bool? primary,
-    ScrollPhysics? physics,
-    bool shrinkWrap = false,
-    EdgeInsetsGeometry? padding,
-    required int itemCount,
-    required NullableIndexedWidgetBuilder itemBuilder,
-    required IndexedWidgetBuilder separatorBuilder,
-    ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior,
-  }) : this.fromListView(
-         ListView.separated(
-           scrollDirection: scrollDirection,
-           reverse: reverse,
-           controller: controller,
-           primary: primary,
-           physics: physics,
-           shrinkWrap: shrinkWrap,
-           padding: padding,
-           itemCount: itemCount,
-           itemBuilder: itemBuilder,
-           separatorBuilder: separatorBuilder,
-           keyboardDismissBehavior: keyboardDismissBehavior,
-         ),
-         key: key,
-       );
-
   AppListView.grouped({
     Key? key,
     ScrollController? controller,

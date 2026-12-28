@@ -9,8 +9,6 @@
   "welcomeLoginTitle": "Sign in to academic services",
   "welcomeSignedInDescription": "Setup complete",
   "welcomeMascotBlink": "Make the mascot blink",
-  "welcomeReminderHelp": "Reminders need notifications and exact alarms; your timetable is used after sign-in",
-  "welcomeReminderPaused": "Permission missing; reminders are paused",
   "welcomeBack": "Back",
   "welcomeNext": "Continue",
   "welcomeFinish": "View schedule",
@@ -27,9 +25,7 @@
   "webdavLocalRecoveryDescription": "Settings and course records saved before the last restore",
   "webdavHistorySaved": "Sync snapshot",
   "webdavHistoryPrevious": "Remote backup before replacement",
-  "webdavHistoryRecordedAt": "Snapshot saved",
   "windowsNotifications": "Course notifications",
-  "windowsNotificationsDescription": "Tomorrow’s courses and course live updates",
   "windowsNotificationsHelp": "Keep the app open for notifications, or turn on “Keep running after closing the window”",
   "windowsNotificationsSystemHint": "Windows notification settings and Do not disturb control banners and sounds",
   "windowsCourseStages": "Course live updates",
@@ -57,7 +53,6 @@
   "settingsDataSection": "Data management",
   "settingsConnectionSection": "Connection",
   "settingsPermissionsSection": "System permissions",
-  "settingsRefreshSection": "Timetable updates",
   "settingsManualSyncSection": "Manual sync",
   "settingsExportSection": "Export settings",
   "scheduleSync": "Nightly timetable updates",
@@ -192,10 +187,6 @@
       }
     }
   },
-  "thisWeek": "This week",
-  "@thisWeek": {
-    "description": "thisWeek"
-  },
   "noScheduleData": "No schedule available",
   "scheduleRefreshFailed": "Couldn’t refresh the schedule. Showing saved classes.",
   "@noScheduleData": {
@@ -293,10 +284,6 @@
   "@githubProxyBaseUrl": {
     "description": "githubProxyBaseUrl"
   },
-  "githubProxyBaseUrlDescription": "Enter a GitHub download proxy such as https://gh-proxy.org/.",
-  "@githubProxyBaseUrlDescription": {
-    "description": "githubProxyBaseUrlDescription"
-  },
   "webEnhancement": "Improve web page layout",
   "@webEnhancement": {
     "description": "webEnhancement"
@@ -312,14 +299,6 @@
   "language": "Language",
   "@language": {
     "description": "language"
-  },
-  "chinese": "中文",
-  "@chinese": {
-    "description": "chinese"
-  },
-  "english": "English",
-  "@english": {
-    "description": "english"
   },
   "gradesAndCredits": "Grades & credits",
   "@gradesAndCredits": {
@@ -376,10 +355,6 @@
   "noGpaData": "No GPA records",
   "@noGpaData": {
     "description": "noGpaData"
-  },
-  "dataParseError": "Data parse error",
-  "@dataParseError": {
-    "description": "dataParseError"
   },
   "noMarksData": "No grades yet",
   "@noMarksData": {
@@ -597,14 +572,6 @@
   "@noNoticeData": {
     "description": "noNoticeData"
   },
-  "pageN": "Page {page}",
-  "@pageN": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "totalPages": "{total} pages total",
   "@totalPages": {
     "placeholders": {
@@ -789,33 +756,9 @@
   "@evalSuccess": {
     "description": "evalSuccess"
   },
-  "evalScoreRequired": "Score not filled for {course}",
-  "@evalScoreRequired": {
-    "placeholders": {
-      "course": {
-        "type": "String"
-      }
-    }
-  },
-  "evalCommentRequired": "Comment not filled for {course}",
-  "@evalCommentRequired": {
-    "placeholders": {
-      "course": {
-        "type": "String"
-      }
-    }
-  },
   "evalRefreshCaptcha": "Refresh captcha",
   "@evalRefreshCaptcha": {
     "description": "evalRefreshCaptcha"
-  },
-  "evalNotAvailable": "There are no courses awaiting evaluation.",
-  "@evalNotAvailable": {
-    "description": "evalNotAvailable"
-  },
-  "evalNoFilled": "Please fill in evaluation content first",
-  "@evalNoFilled": {
-    "description": "evalNoFilled"
   },
   "evalSubmitFailed": "Submission failed ({error})",
   "@evalSubmitFailed": {
@@ -986,9 +929,6 @@
   "permissionLoadFailed": "Couldn’t check permissions",
   "permissionAllowed": "Allowed",
   "permissionNotAllowed": "Not allowed",
-  "permissionSpecial": "Special access",
-  "permissionRuntime": "Runtime permission",
-  "permissionInstall": "Install-time permission",
   "reminderNotificationStyle": "Notification style",
   "reminderNotificationStyleDescription": "Lock screen, sounds and banners",
   "permissionPurposeNotifications": "Send class reminders and scheduled notifications",
@@ -1030,7 +970,6 @@
   "campusAttendance": "Evening attendance",
   "campusElectricBike": "Electric bike management",
   "campusYiban": "Yiban campus services",
-  "webViewLoadError": "Could not load webpage",
   "customCourses": "Custom courses",
   "customCoursesDescription": "Manage this account’s courses by semester",
   "customCoursesEmpty": "No custom courses this semester",
@@ -1094,7 +1033,6 @@
   "papersHidden": "Past papers are hidden",
   "papersSearch": "Search this folder",
   "papersEmpty": "This folder is empty",
-  "papersOpenDescription": "View or download the paper in your browser, or copy its link.",
   "papersOpenFailed": "Copy the link and open it manually in your browser.",
   "utilityPayment": "Utility payments",
   "utilityDescription": "Choose a campus to view and pay dorm utility bills in the CCB app",
@@ -1280,7 +1218,6 @@
   "nextCourseWidgetPinFailed": "Couldn’t add the widget. Try again or add it from the home screen’s widget list.",
   "nextCourseWidgetPinUnavailable": "This launcher can’t add widgets directly. Touch and hold the home screen, then choose Widgets.",
   "nextCourseWidgetRefresh": "Refresh from academic services",
-  "nextCourseWidgetRefreshDescription": "Sign in and refresh your cached calendar, timetable and all widgets.",
   "nextCourseWidgetUpdated": "Widget updated",
   "nextCourseWidgetFailed": "Couldn’t update the widget",
   "nextCourseWidgetPrivacy": "Class names, times and locations are visible on the home screen. Signing out of your academic account clears them.",
@@ -1296,7 +1233,6 @@
   "widgetAddVariant": "Add {variant} widget to home screen",
   "@widgetAddVariant": {"placeholders": {"variant": {"type": "String"}}},
   "widgetSyncEnabled": "Automatic nightly refresh",
-  "widgetSyncDescription": "Sign in daily to update your cached timetable and home screen widgets.",
   "widgetSyncTime": "Update time",
   "widgetSyncLastSuccess": "Last successful update",
   "widgetSyncNever": "No successful updates yet",
@@ -1324,7 +1260,6 @@
   "calendarSyncClearHint": "This turns off calendar sync and deletes class and exam events created by FZU Assistant for all accounts on this device. Events you added separately and other calendars are kept.",
   "calendarSyncCleared": "App events deleted and calendar sync turned off",
   "calendarSyncClearFailed": "Some events may remain. Check calendar access and try again.",
-  "calendarSyncStartHint": "Write your timetable to the system calendar when enabled.",
   "calendarSyncNever": "Not synced yet",
   "calendarSyncOff": "Sync is off",
   "calendarSyncPending": "Changes pending",
@@ -1336,18 +1271,10 @@
   "calendarSyncOccurrences": "Classes and exams · {count}",
   "@calendarSyncOccurrences": {"placeholders": {"count": {"type": "int"}}},
   "calendarSyncNoChanges": "No changes",
-  "calendarSyncSharedTime": "Time shared with home screen widgets",
-  "calendarSyncPermissions": "System permissions",
-  "calendarSyncPermissionsReady": "Calendar access and scheduled sync allowed",
   "calendarSyncCalendarNeeded": "Calendar access needed",
-  "calendarSyncAlarmNeeded": "Scheduled sync needs permission",
   "calendarSyncAlarmHint": "Allow exact alarms to run automatic sync on time.",
   "calendarSyncGrantCalendar": "Allow calendar access",
-  "calendarSyncGrantAlarm": "Allow scheduled sync",
-  "calendarSyncAllowed": "Allowed",
-  "calendarSyncNotAllowed": "Not allowed",
   "calendarSyncCalendarPurpose": "Read and update events created by FZU Assistant",
-  "calendarSyncAlarmPurpose": "Run automatic sync at the selected time",
   "calendarSyncHelp": "About calendar sync",
   "calendarSyncRecurrenceHint": "Classes use recurring events. Changes and cancellations affect only the dates involved. Syncing again won’t create duplicates.",
   "calendarSyncPauseHelp": "Turning off sync or signing out keeps existing events. You can delete them at the bottom of this page.",
@@ -1440,7 +1367,6 @@
   "themeCardRadius": "Interface card radius",
   "themeCourseRadius": "Course card radius",
   "themeDividerWidth": "Divider width",
-  "themeScheduleColors": "Timetable colors",
   "themeResetColor": "Reset to default",
   "themeColorHex": "Hex color",
   "themeColorHexHelp": "#RRGGBB or #AARRGGBB",
@@ -1452,7 +1378,6 @@
   "themeSaved": "Theme saved and applied",
   "themeNameRequired": "Enter a theme name of 1 to 80 characters",
   "themeColorInvalid": "Enter 6 or 8 hex digits",
-  "themeImageHelp": "Set separate background images for light and dark modes",
   "academicChangeDetectedAt": "Detected {time} (Beijing time)",
   "@academicChangeDetectedAt": {"placeholders": {"time": {"type": "String"}}},
   "classroomUsage": "Classroom availability",
@@ -1465,7 +1390,6 @@
   "usageFree": "Available",
   "usageAllFree": "No classes or events scheduled",
   "downloadLibrary": "Downloaded papers",
-  "downloadLibrarySubtitle": "Manage, open and share downloaded papers",
   "downloadSearch": "Search by name",
   "downloadEmpty": "No downloaded papers",
   "downloadDelete": "Delete file",

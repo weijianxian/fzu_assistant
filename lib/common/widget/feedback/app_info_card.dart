@@ -6,13 +6,11 @@ class AppInfoCard extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
-    this.trailing,
     this.margin = const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
   });
 
   final Widget title;
   final Widget? subtitle;
-  final Widget? trailing;
   final EdgeInsetsGeometry margin;
 
   @override
@@ -23,7 +21,6 @@ class AppInfoCard extends StatelessWidget {
       leading: const Icon(Icons.info_outline),
       title: title,
       subtitle: subtitle,
-      trailing: trailing,
     ),
   );
 }

@@ -155,18 +155,6 @@ abstract class AppLocalizations {
   /// **'让吉祥物眨眼'**
   String get welcomeMascotBlink;
 
-  /// No description provided for @welcomeReminderHelp.
-  ///
-  /// In zh, this message translates to:
-  /// **'提醒需通知与精确闹钟权限；登录后根据课表安排'**
-  String get welcomeReminderHelp;
-
-  /// No description provided for @welcomeReminderPaused.
-  ///
-  /// In zh, this message translates to:
-  /// **'权限未齐，提醒暂不会运行'**
-  String get welcomeReminderPaused;
-
   /// No description provided for @welcomeBack.
   ///
   /// In zh, this message translates to:
@@ -263,23 +251,11 @@ abstract class AppLocalizations {
   /// **'覆盖前的远端备份'**
   String get webdavHistoryPrevious;
 
-  /// No description provided for @webdavHistoryRecordedAt.
-  ///
-  /// In zh, this message translates to:
-  /// **'快照保存时间'**
-  String get webdavHistoryRecordedAt;
-
   /// No description provided for @windowsNotifications.
   ///
   /// In zh, this message translates to:
   /// **'课程通知'**
   String get windowsNotifications;
-
-  /// No description provided for @windowsNotificationsDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'明日课程与课程实况通知'**
-  String get windowsNotificationsDescription;
 
   /// No description provided for @windowsNotificationsHelp.
   ///
@@ -442,12 +418,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'系统权限'**
   String get settingsPermissionsSection;
-
-  /// No description provided for @settingsRefreshSection.
-  ///
-  /// In zh, this message translates to:
-  /// **'课表更新'**
-  String get settingsRefreshSection;
 
   /// No description provided for @settingsManualSyncSection.
   ///
@@ -881,12 +851,6 @@ abstract class AppLocalizations {
   /// **'第 {week} 周'**
   String weekN(int week);
 
-  /// No description provided for @thisWeek.
-  ///
-  /// In zh, this message translates to:
-  /// **'本周'**
-  String get thisWeek;
-
   /// noScheduleData
   ///
   /// In zh, this message translates to:
@@ -1037,12 +1001,6 @@ abstract class AppLocalizations {
   /// **'代理地址'**
   String get githubProxyBaseUrl;
 
-  /// githubProxyBaseUrlDescription
-  ///
-  /// In zh, this message translates to:
-  /// **'填写 GitHub 下载代理地址，例如 https://gh-proxy.org/。'**
-  String get githubProxyBaseUrlDescription;
-
   /// webEnhancement
   ///
   /// In zh, this message translates to:
@@ -1066,18 +1024,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'语言'**
   String get language;
-
-  /// chinese
-  ///
-  /// In zh, this message translates to:
-  /// **'中文'**
-  String get chinese;
-
-  /// english
-  ///
-  /// In zh, this message translates to:
-  /// **'English'**
-  String get english;
 
   /// gradesAndCredits
   ///
@@ -1162,12 +1108,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'暂无绩点记录'**
   String get noGpaData;
-
-  /// dataParseError
-  ///
-  /// In zh, this message translates to:
-  /// **'数据解析异常'**
-  String get dataParseError;
 
   /// noMarksData
   ///
@@ -1493,12 +1433,6 @@ abstract class AppLocalizations {
   /// **'无法打开链接'**
   String get noticeLinkFailed;
 
-  /// No description provided for @pageN.
-  ///
-  /// In zh, this message translates to:
-  /// **'第 {page} 页'**
-  String pageN(int page);
-
   /// No description provided for @totalPages.
   ///
   /// In zh, this message translates to:
@@ -1805,35 +1739,11 @@ abstract class AppLocalizations {
   /// **'评议已提交'**
   String get evalSuccess;
 
-  /// No description provided for @evalScoreRequired.
-  ///
-  /// In zh, this message translates to:
-  /// **'{course} 的评分未填写'**
-  String evalScoreRequired(String course);
-
-  /// No description provided for @evalCommentRequired.
-  ///
-  /// In zh, this message translates to:
-  /// **'{course} 的评语未填写'**
-  String evalCommentRequired(String course);
-
   /// evalRefreshCaptcha
   ///
   /// In zh, this message translates to:
   /// **'更换验证码'**
   String get evalRefreshCaptcha;
-
-  /// evalNotAvailable
-  ///
-  /// In zh, this message translates to:
-  /// **'当前没有待评议的课程，您已经完成全部课程的评议，或评议尚未开始。'**
-  String get evalNotAvailable;
-
-  /// evalNoFilled
-  ///
-  /// In zh, this message translates to:
-  /// **'请先填写评议内容'**
-  String get evalNoFilled;
 
   /// No description provided for @evalSubmitFailed.
   ///
@@ -2591,24 +2501,6 @@ abstract class AppLocalizations {
   /// **'未允许'**
   String get permissionNotAllowed;
 
-  /// No description provided for @permissionSpecial.
-  ///
-  /// In zh, this message translates to:
-  /// **'特殊访问权限'**
-  String get permissionSpecial;
-
-  /// No description provided for @permissionRuntime.
-  ///
-  /// In zh, this message translates to:
-  /// **'运行时权限'**
-  String get permissionRuntime;
-
-  /// No description provided for @permissionInstall.
-  ///
-  /// In zh, this message translates to:
-  /// **'安装时权限'**
-  String get permissionInstall;
-
   /// No description provided for @reminderNotificationStyle.
   ///
   /// In zh, this message translates to:
@@ -2842,12 +2734,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'校本化（易班）'**
   String get campusYiban;
-
-  /// No description provided for @webViewLoadError.
-  ///
-  /// In zh, this message translates to:
-  /// **'网页加载失败'**
-  String get webViewLoadError;
 
   /// No description provided for @customCourses.
   ///
@@ -3226,12 +3112,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'此目录为空'**
   String get papersEmpty;
-
-  /// No description provided for @papersOpenDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'在浏览器查看或下载试卷，也可复制下载链接。'**
-  String get papersOpenDescription;
 
   /// No description provided for @papersOpenFailed.
   ///
@@ -4223,12 +4103,6 @@ abstract class AppLocalizations {
   /// **'立即联网更新'**
   String get nextCourseWidgetRefresh;
 
-  /// No description provided for @nextCourseWidgetRefreshDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'登录教务处并刷新本地校历、课表和所有小组件。'**
-  String get nextCourseWidgetRefreshDescription;
-
   /// No description provided for @nextCourseWidgetUpdated.
   ///
   /// In zh, this message translates to:
@@ -4312,12 +4186,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'夜间自动更新'**
   String get widgetSyncEnabled;
-
-  /// No description provided for @widgetSyncDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'每天登录教务处，更新本地课表和桌面小组件。'**
-  String get widgetSyncDescription;
 
   /// No description provided for @widgetSyncTime.
   ///
@@ -4475,12 +4343,6 @@ abstract class AppLocalizations {
   /// **'日程未全部删除，请检查日历权限后重试'**
   String get calendarSyncClearFailed;
 
-  /// No description provided for @calendarSyncStartHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'开启后，将课表写入系统日历。'**
-  String get calendarSyncStartHint;
-
   /// No description provided for @calendarSyncNever.
   ///
   /// In zh, this message translates to:
@@ -4541,35 +4403,11 @@ abstract class AppLocalizations {
   /// **'本次无变更'**
   String get calendarSyncNoChanges;
 
-  /// No description provided for @calendarSyncSharedTime.
-  ///
-  /// In zh, this message translates to:
-  /// **'与桌面小组件共用时间'**
-  String get calendarSyncSharedTime;
-
-  /// No description provided for @calendarSyncPermissions.
-  ///
-  /// In zh, this message translates to:
-  /// **'系统权限'**
-  String get calendarSyncPermissions;
-
-  /// No description provided for @calendarSyncPermissionsReady.
-  ///
-  /// In zh, this message translates to:
-  /// **'日历访问与定时同步均已允许'**
-  String get calendarSyncPermissionsReady;
-
   /// No description provided for @calendarSyncCalendarNeeded.
   ///
   /// In zh, this message translates to:
   /// **'需要日历访问权限'**
   String get calendarSyncCalendarNeeded;
-
-  /// No description provided for @calendarSyncAlarmNeeded.
-  ///
-  /// In zh, this message translates to:
-  /// **'需要定时同步权限'**
-  String get calendarSyncAlarmNeeded;
 
   /// No description provided for @calendarSyncAlarmHint.
   ///
@@ -4583,35 +4421,11 @@ abstract class AppLocalizations {
   /// **'允许日历访问'**
   String get calendarSyncGrantCalendar;
 
-  /// No description provided for @calendarSyncGrantAlarm.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许定时同步'**
-  String get calendarSyncGrantAlarm;
-
-  /// No description provided for @calendarSyncAllowed.
-  ///
-  /// In zh, this message translates to:
-  /// **'已允许'**
-  String get calendarSyncAllowed;
-
-  /// No description provided for @calendarSyncNotAllowed.
-  ///
-  /// In zh, this message translates to:
-  /// **'未允许'**
-  String get calendarSyncNotAllowed;
-
   /// No description provided for @calendarSyncCalendarPurpose.
   ///
   /// In zh, this message translates to:
   /// **'读写福大助手创建的日程'**
   String get calendarSyncCalendarPurpose;
-
-  /// No description provided for @calendarSyncAlarmPurpose.
-  ///
-  /// In zh, this message translates to:
-  /// **'用于在设定时间自动同步'**
-  String get calendarSyncAlarmPurpose;
 
   /// No description provided for @calendarSyncHelp.
   ///
@@ -5105,12 +4919,6 @@ abstract class AppLocalizations {
   /// **'分割线宽度'**
   String get themeDividerWidth;
 
-  /// No description provided for @themeScheduleColors.
-  ///
-  /// In zh, this message translates to:
-  /// **'课表颜色'**
-  String get themeScheduleColors;
-
   /// No description provided for @themeResetColor.
   ///
   /// In zh, this message translates to:
@@ -5177,12 +4985,6 @@ abstract class AppLocalizations {
   /// **'输入 6 位或 8 位十六进制数'**
   String get themeColorInvalid;
 
-  /// No description provided for @themeImageHelp.
-  ///
-  /// In zh, this message translates to:
-  /// **'分别设置浅色和深色背景图片'**
-  String get themeImageHelp;
-
   /// No description provided for @academicChangeDetectedAt.
   ///
   /// In zh, this message translates to:
@@ -5248,12 +5050,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已下载试卷'**
   String get downloadLibrary;
-
-  /// No description provided for @downloadLibrarySubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'管理本地试卷、离线打开与分享'**
-  String get downloadLibrarySubtitle;
 
   /// No description provided for @downloadSearch.
   ///

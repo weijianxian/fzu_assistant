@@ -8,25 +8,17 @@ class SettingsActionButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     this.busy = false,
-    this.destructive = false,
   });
 
   final String label;
   final IconData icon;
   final VoidCallback? onPressed;
-  final bool busy, destructive;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return FilledButton.icon(
       onPressed: busy ? null : onPressed,
-      style: destructive
-          ? FilledButton.styleFrom(
-              backgroundColor: colors.error,
-              foregroundColor: colors.onError,
-            )
-          : null,
       icon: busy
           ? const SizedBox.square(
               dimension: 18,

@@ -18,8 +18,4 @@ class DateText {
     }
     return date;
   }
-
-  static DateTime parseChineseDateOrEpoch(String value) {
-    return parseChineseDate(value) ?? DateTime(1970);
-  }
 }

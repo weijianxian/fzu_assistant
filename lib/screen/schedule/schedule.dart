@@ -193,7 +193,7 @@ class SchedulePage extends HookWidget {
     useEffect(() {
       if (trigger == null) return null;
       void onTrigger() {
-        if (pageController.hasClients && currentWeek.value > 0) {
+        if (pageController.hasClients) {
           pageController.animateToPage(
             currentWeek.value - 1,
             duration: const Duration(milliseconds: 300),

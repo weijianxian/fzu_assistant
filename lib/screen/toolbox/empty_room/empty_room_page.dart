@@ -286,7 +286,7 @@ class EmptyRoomPage extends HookWidget {
                 child: Center(child: Text(error.value!)),
               ),
             )
-          else if (hasSearched.value && !loading.value && rooms.value.isEmpty)
+          else if (hasSearched.value && rooms.value.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.only(top: 100),

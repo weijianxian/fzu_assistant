@@ -40,12 +40,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get welcomeMascotBlink => '让吉祥物眨眼';
 
   @override
-  String get welcomeReminderHelp => '提醒需通知与精确闹钟权限；登录后根据课表安排';
-
-  @override
-  String get welcomeReminderPaused => '权限未齐，提醒暂不会运行';
-
-  @override
   String get welcomeBack => '上一步';
 
   @override
@@ -95,13 +89,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webdavHistoryPrevious => '覆盖前的远端备份';
 
   @override
-  String get webdavHistoryRecordedAt => '快照保存时间';
-
-  @override
   String get windowsNotifications => '课程通知';
-
-  @override
-  String get windowsNotificationsDescription => '明日课程与课程实况通知';
 
   @override
   String get windowsNotificationsHelp => '接收通知需保持应用运行，可开启“关闭窗口后继续运行”';
@@ -183,9 +171,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPermissionsSection => '系统权限';
-
-  @override
-  String get settingsRefreshSection => '课表更新';
 
   @override
   String get settingsManualSyncSection => '手动同步';
@@ -415,9 +400,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get thisWeek => '本周';
-
-  @override
   String get noScheduleData => '暂无课表';
 
   @override
@@ -493,10 +475,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get githubProxyBaseUrl => '代理地址';
 
   @override
-  String get githubProxyBaseUrlDescription =>
-      '填写 GitHub 下载代理地址，例如 https://gh-proxy.org/。';
-
-  @override
   String get webEnhancement => '优化网页排版';
 
   @override
@@ -507,12 +485,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get language => '语言';
-
-  @override
-  String get chinese => '中文';
-
-  @override
-  String get english => 'English';
 
   @override
   String get gradesAndCredits => '成绩与学分';
@@ -555,9 +527,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noGpaData => '暂无绩点记录';
-
-  @override
-  String get dataParseError => '数据解析异常';
 
   @override
   String get noMarksData => '暂无成绩';
@@ -734,11 +703,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noticeLinkFailed => '无法打开链接';
 
   @override
-  String pageN(int page) {
-    return '第 $page 页';
-  }
-
-  @override
   String totalPages(int total) {
     return '共 $total 页';
   }
@@ -913,23 +877,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get evalSuccess => '评议已提交';
 
   @override
-  String evalScoreRequired(String course) {
-    return '$course 的评分未填写';
-  }
-
-  @override
-  String evalCommentRequired(String course) {
-    return '$course 的评语未填写';
-  }
-
-  @override
   String get evalRefreshCaptcha => '更换验证码';
-
-  @override
-  String get evalNotAvailable => '当前没有待评议的课程，您已经完成全部课程的评议，或评议尚未开始。';
-
-  @override
-  String get evalNoFilled => '请先填写评议内容';
 
   @override
   String evalSubmitFailed(String error) {
@@ -1334,15 +1282,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionNotAllowed => '未允许';
 
   @override
-  String get permissionSpecial => '特殊访问权限';
-
-  @override
-  String get permissionRuntime => '运行时权限';
-
-  @override
-  String get permissionInstall => '安装时权限';
-
-  @override
   String get reminderNotificationStyle => '通知样式';
 
   @override
@@ -1458,9 +1397,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get campusYiban => '校本化（易班）';
-
-  @override
-  String get webViewLoadError => '网页加载失败';
 
   @override
   String get customCourses => '自定义课程';
@@ -1650,9 +1586,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get papersEmpty => '此目录为空';
-
-  @override
-  String get papersOpenDescription => '在浏览器查看或下载试卷，也可复制下载链接。';
 
   @override
   String get papersOpenFailed => '无法打开浏览器，请复制链接后手动打开';
@@ -2156,9 +2089,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nextCourseWidgetRefresh => '立即联网更新';
 
   @override
-  String get nextCourseWidgetRefreshDescription => '登录教务处并刷新本地校历、课表和所有小组件。';
-
-  @override
   String get nextCourseWidgetUpdated => '小组件已更新';
 
   @override
@@ -2201,9 +2131,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get widgetSyncEnabled => '夜间自动更新';
-
-  @override
-  String get widgetSyncDescription => '每天登录教务处，更新本地课表和桌面小组件。';
 
   @override
   String get widgetSyncTime => '更新时间';
@@ -2287,9 +2214,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendarSyncClearFailed => '日程未全部删除，请检查日历权限后重试';
 
   @override
-  String get calendarSyncStartHint => '开启后，将课表写入系统日历。';
-
-  @override
   String get calendarSyncNever => '尚未同步';
 
   @override
@@ -2322,19 +2246,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendarSyncNoChanges => '本次无变更';
 
   @override
-  String get calendarSyncSharedTime => '与桌面小组件共用时间';
-
-  @override
-  String get calendarSyncPermissions => '系统权限';
-
-  @override
-  String get calendarSyncPermissionsReady => '日历访问与定时同步均已允许';
-
-  @override
   String get calendarSyncCalendarNeeded => '需要日历访问权限';
-
-  @override
-  String get calendarSyncAlarmNeeded => '需要定时同步权限';
 
   @override
   String get calendarSyncAlarmHint => '允许精确闹钟后，才能按时自动同步。';
@@ -2343,19 +2255,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendarSyncGrantCalendar => '允许日历访问';
 
   @override
-  String get calendarSyncGrantAlarm => '允许定时同步';
-
-  @override
-  String get calendarSyncAllowed => '已允许';
-
-  @override
-  String get calendarSyncNotAllowed => '未允许';
-
-  @override
   String get calendarSyncCalendarPurpose => '读写福大助手创建的日程';
-
-  @override
-  String get calendarSyncAlarmPurpose => '用于在设定时间自动同步';
 
   @override
   String get calendarSyncHelp => '同步说明';
@@ -2624,9 +2524,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeDividerWidth => '分割线宽度';
 
   @override
-  String get themeScheduleColors => '课表颜色';
-
-  @override
   String get themeResetColor => '恢复默认';
 
   @override
@@ -2658,9 +2555,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get themeColorInvalid => '输入 6 位或 8 位十六进制数';
-
-  @override
-  String get themeImageHelp => '分别设置浅色和深色背景图片';
 
   @override
   String academicChangeDetectedAt(String time) {
@@ -2696,9 +2590,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get downloadLibrary => '已下载试卷';
-
-  @override
-  String get downloadLibrarySubtitle => '管理本地试卷、离线打开与分享';
 
   @override
   String get downloadSearch => '搜索文件名';

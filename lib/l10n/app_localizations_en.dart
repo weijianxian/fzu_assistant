@@ -42,14 +42,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeMascotBlink => 'Make the mascot blink';
 
   @override
-  String get welcomeReminderHelp =>
-      'Reminders need notifications and exact alarms; your timetable is used after sign-in';
-
-  @override
-  String get welcomeReminderPaused =>
-      'Permission missing; reminders are paused';
-
-  @override
   String get welcomeBack => 'Back';
 
   @override
@@ -100,14 +92,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webdavHistoryPrevious => 'Remote backup before replacement';
 
   @override
-  String get webdavHistoryRecordedAt => 'Snapshot saved';
-
-  @override
   String get windowsNotifications => 'Course notifications';
-
-  @override
-  String get windowsNotificationsDescription =>
-      'Tomorrow’s courses and course live updates';
 
   @override
   String get windowsNotificationsHelp =>
@@ -199,9 +184,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPermissionsSection => 'System permissions';
-
-  @override
-  String get settingsRefreshSection => 'Timetable updates';
 
   @override
   String get settingsManualSyncSection => 'Manual sync';
@@ -439,9 +421,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get thisWeek => 'This week';
-
-  @override
   String get noScheduleData => 'No schedule available';
 
   @override
@@ -519,10 +498,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get githubProxyBaseUrl => 'Proxy URL';
 
   @override
-  String get githubProxyBaseUrlDescription =>
-      'Enter a GitHub download proxy such as https://gh-proxy.org/.';
-
-  @override
   String get webEnhancement => 'Improve web page layout';
 
   @override
@@ -533,12 +508,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language => 'Language';
-
-  @override
-  String get chinese => '中文';
-
-  @override
-  String get english => 'English';
 
   @override
   String get gradesAndCredits => 'Grades & credits';
@@ -581,9 +550,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noGpaData => 'No GPA records';
-
-  @override
-  String get dataParseError => 'Data parse error';
 
   @override
   String get noMarksData => 'No grades yet';
@@ -760,11 +726,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noticeLinkFailed => 'Could not open link';
-
-  @override
-  String pageN(int page) {
-    return 'Page $page';
-  }
 
   @override
   String totalPages(int total) {
@@ -949,23 +910,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evalSuccess => 'Submitted';
 
   @override
-  String evalScoreRequired(String course) {
-    return 'Score not filled for $course';
-  }
-
-  @override
-  String evalCommentRequired(String course) {
-    return 'Comment not filled for $course';
-  }
-
-  @override
   String get evalRefreshCaptcha => 'Refresh captcha';
-
-  @override
-  String get evalNotAvailable => 'There are no courses awaiting evaluation.';
-
-  @override
-  String get evalNoFilled => 'Please fill in evaluation content first';
 
   @override
   String evalSubmitFailed(String error) {
@@ -1395,15 +1340,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionNotAllowed => 'Not allowed';
 
   @override
-  String get permissionSpecial => 'Special access';
-
-  @override
-  String get permissionRuntime => 'Runtime permission';
-
-  @override
-  String get permissionInstall => 'Install-time permission';
-
-  @override
   String get reminderNotificationStyle => 'Notification style';
 
   @override
@@ -1532,9 +1468,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get campusYiban => 'Yiban campus services';
-
-  @override
-  String get webViewLoadError => 'Could not load webpage';
 
   @override
   String get customCourses => 'Custom courses';
@@ -1738,10 +1671,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get papersEmpty => 'This folder is empty';
-
-  @override
-  String get papersOpenDescription =>
-      'View or download the paper in your browser, or copy its link.';
 
   @override
   String get papersOpenFailed =>
@@ -2279,10 +2208,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextCourseWidgetRefresh => 'Refresh from academic services';
 
   @override
-  String get nextCourseWidgetRefreshDescription =>
-      'Sign in and refresh your cached calendar, timetable and all widgets.';
-
-  @override
   String get nextCourseWidgetUpdated => 'Widget updated';
 
   @override
@@ -2328,10 +2253,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetSyncEnabled => 'Automatic nightly refresh';
-
-  @override
-  String get widgetSyncDescription =>
-      'Sign in daily to update your cached timetable and home screen widgets.';
 
   @override
   String get widgetSyncTime => 'Update time';
@@ -2424,10 +2345,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some events may remain. Check calendar access and try again.';
 
   @override
-  String get calendarSyncStartHint =>
-      'Write your timetable to the system calendar when enabled.';
-
-  @override
   String get calendarSyncNever => 'Not synced yet';
 
   @override
@@ -2461,20 +2378,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarSyncNoChanges => 'No changes';
 
   @override
-  String get calendarSyncSharedTime => 'Time shared with home screen widgets';
-
-  @override
-  String get calendarSyncPermissions => 'System permissions';
-
-  @override
-  String get calendarSyncPermissionsReady =>
-      'Calendar access and scheduled sync allowed';
-
-  @override
   String get calendarSyncCalendarNeeded => 'Calendar access needed';
-
-  @override
-  String get calendarSyncAlarmNeeded => 'Scheduled sync needs permission';
 
   @override
   String get calendarSyncAlarmHint =>
@@ -2484,21 +2388,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarSyncGrantCalendar => 'Allow calendar access';
 
   @override
-  String get calendarSyncGrantAlarm => 'Allow scheduled sync';
-
-  @override
-  String get calendarSyncAllowed => 'Allowed';
-
-  @override
-  String get calendarSyncNotAllowed => 'Not allowed';
-
-  @override
   String get calendarSyncCalendarPurpose =>
       'Read and update events created by FZU Assistant';
-
-  @override
-  String get calendarSyncAlarmPurpose =>
-      'Run automatic sync at the selected time';
 
   @override
   String get calendarSyncHelp => 'About calendar sync';
@@ -2778,9 +2669,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDividerWidth => 'Divider width';
 
   @override
-  String get themeScheduleColors => 'Timetable colors';
-
-  @override
   String get themeResetColor => 'Reset to default';
 
   @override
@@ -2812,10 +2700,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeColorInvalid => 'Enter 6 or 8 hex digits';
-
-  @override
-  String get themeImageHelp =>
-      'Set separate background images for light and dark modes';
 
   @override
   String academicChangeDetectedAt(String time) {
@@ -2852,10 +2736,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloadLibrary => 'Downloaded papers';
-
-  @override
-  String get downloadLibrarySubtitle =>
-      'Manage, open and share downloaded papers';
 
   @override
   String get downloadSearch => 'Search by name';

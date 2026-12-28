@@ -9,8 +9,6 @@
   "welcomeLoginTitle": "登录教务系统",
   "welcomeSignedInDescription": "设置完成",
   "welcomeMascotBlink": "让吉祥物眨眼",
-  "welcomeReminderHelp": "提醒需通知与精确闹钟权限；登录后根据课表安排",
-  "welcomeReminderPaused": "权限未齐，提醒暂不会运行",
   "welcomeBack": "上一步",
   "welcomeNext": "继续",
   "welcomeFinish": "查看课表",
@@ -27,9 +25,7 @@
   "webdavLocalRecoveryDescription": "上次恢复前的设置和课程记录",
   "webdavHistorySaved": "同步快照",
   "webdavHistoryPrevious": "覆盖前的远端备份",
-  "webdavHistoryRecordedAt": "快照保存时间",
   "windowsNotifications": "课程通知",
-  "windowsNotificationsDescription": "明日课程与课程实况通知",
   "windowsNotificationsHelp": "接收通知需保持应用运行，可开启“关闭窗口后继续运行”",
   "windowsNotificationsSystemHint": "横幅和声音由 Windows 通知设置和勿扰模式控制",
   "windowsCourseStages": "课程实况通知",
@@ -57,7 +53,6 @@
   "settingsDataSection": "数据管理",
   "settingsConnectionSection": "连接配置",
   "settingsPermissionsSection": "系统权限",
-  "settingsRefreshSection": "课表更新",
   "settingsManualSyncSection": "手动同步",
   "settingsExportSection": "导出设置",
   "scheduleSync": "夜间自动更新课表",
@@ -192,10 +187,6 @@
       }
     }
   },
-  "thisWeek": "本周",
-  "@thisWeek": {
-    "desription": "thisWeek"
-  },
   "noScheduleData": "暂无课表",
   "scheduleRefreshFailed": "课表刷新失败，仍显示已保存的课程",
   "@noScheduleData": {
@@ -293,10 +284,6 @@
   "@githubProxyBaseUrl": {
     "description": "githubProxyBaseUrl"
   },
-  "githubProxyBaseUrlDescription": "填写 GitHub 下载代理地址，例如 https://gh-proxy.org/。",
-  "@githubProxyBaseUrlDescription": {
-    "description": "githubProxyBaseUrlDescription"
-  },
   "webEnhancement": "优化网页排版",
   "@webEnhancement": {
     "description": "webEnhancement"
@@ -312,14 +299,6 @@
   "language": "语言",
   "@language": {
     "description": "language"
-  },
-  "chinese": "中文",
-  "@chinese": {
-    "description": "chinese"
-  },
-  "english": "English",
-  "@english": {
-    "description": "english"
   },
   "gradesAndCredits": "成绩与学分",
   "@gradesAndCredits": {
@@ -376,10 +355,6 @@
   "noGpaData": "暂无绩点记录",
   "@noGpaData": {
     "description": "noGpaData"
-  },
-  "dataParseError": "数据解析异常",
-  "@dataParseError": {
-    "description": "dataParseError"
   },
   "noMarksData": "暂无成绩",
   "@noMarksData": {
@@ -597,14 +572,6 @@
   "@noNoticeData": {
     "description": "noNoticeData"
   },
-  "pageN": "第 {page} 页",
-  "@pageN": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "totalPages": "共 {total} 页",
   "@totalPages": {
     "placeholders": {
@@ -792,33 +759,9 @@
   "@evalSuccess": {
     "description": "evalSuccess"
   },
-  "evalScoreRequired": "{course} 的评分未填写",
-  "@evalScoreRequired": {
-    "placeholders": {
-      "course": {
-        "type": "String"
-      }
-    }
-  },
-  "evalCommentRequired": "{course} 的评语未填写",
-  "@evalCommentRequired": {
-    "placeholders": {
-      "course": {
-        "type": "String"
-      }
-    }
-  },
   "evalRefreshCaptcha": "更换验证码",
   "@evalRefreshCaptcha": {
     "description": "evalRefreshCaptcha"
-  },
-  "evalNotAvailable": "当前没有待评议的课程，您已经完成全部课程的评议，或评议尚未开始。",
-  "@evalNotAvailable": {
-    "description": "evalNotAvailable"
-  },
-  "evalNoFilled": "请先填写评议内容",
-  "@evalNoFilled": {
-    "description": "evalNoFilled"
   },
   "evalSubmitFailed": "提交失败（{error}）",
   "@evalSubmitFailed": {
@@ -989,9 +932,6 @@
   "permissionLoadFailed": "无法读取权限状态",
   "permissionAllowed": "已允许",
   "permissionNotAllowed": "未允许",
-  "permissionSpecial": "特殊访问权限",
-  "permissionRuntime": "运行时权限",
-  "permissionInstall": "安装时权限",
   "reminderNotificationStyle": "通知样式",
   "reminderNotificationStyleDescription": "锁屏显示、声音与横幅",
   "permissionPurposeNotifications": "发送课程提醒和定时通知",
@@ -1033,7 +973,6 @@
   "campusAttendance": "晚点名签到",
   "campusElectricBike": "电动车管理",
   "campusYiban": "校本化（易班）",
-  "webViewLoadError": "网页加载失败",
   "customCourses": "自定义课程",
   "customCoursesDescription": "按学期管理当前账号的课程",
   "customCoursesEmpty": "本学期暂无自定义课程",
@@ -1097,7 +1036,6 @@
   "papersHidden": "历年卷入口已隐藏",
   "papersSearch": "搜索当前目录",
   "papersEmpty": "此目录为空",
-  "papersOpenDescription": "在浏览器查看或下载试卷，也可复制下载链接。",
   "papersOpenFailed": "无法打开浏览器，请复制链接后手动打开",
   "utilityPayment": "水电缴费",
   "utilityDescription": "选择校区，在建行 App 查询和缴纳宿舍水电费",
@@ -1283,7 +1221,6 @@
   "nextCourseWidgetPinFailed": "添加失败，请重试或从桌面的小组件列表添加",
   "nextCourseWidgetPinUnavailable": "当前桌面不支持直接添加，请长按桌面，从小组件列表添加",
   "nextCourseWidgetRefresh": "立即联网更新",
-  "nextCourseWidgetRefreshDescription": "登录教务处并刷新本地校历、课表和所有小组件。",
   "nextCourseWidgetUpdated": "小组件已更新",
   "nextCourseWidgetFailed": "小组件更新失败",
   "nextCourseWidgetPrivacy": "桌面会显示课程名称、时间和地点，退出教务账号后清空。",
@@ -1299,7 +1236,6 @@
   "widgetAddVariant": "将 {variant} 小组件添加到桌面",
   "@widgetAddVariant": {"placeholders": {"variant": {"type": "String"}}},
   "widgetSyncEnabled": "夜间自动更新",
-  "widgetSyncDescription": "每天登录教务处，更新本地课表和桌面小组件。",
   "widgetSyncTime": "更新时间",
   "widgetSyncLastSuccess": "上次成功更新",
   "widgetSyncNever": "尚未成功更新",
@@ -1327,7 +1263,6 @@
   "calendarSyncClearHint": "将关闭日历同步，并删除福大助手为本机所有账号创建的课程和考试日程。手动添加的独立日程和其他日历会保留。",
   "calendarSyncCleared": "已删除日程并关闭日历同步",
   "calendarSyncClearFailed": "日程未全部删除，请检查日历权限后重试",
-  "calendarSyncStartHint": "开启后，将课表写入系统日历。",
   "calendarSyncNever": "尚未同步",
   "calendarSyncOff": "同步已关闭",
   "calendarSyncPending": "设置待同步",
@@ -1339,18 +1274,10 @@
   "calendarSyncOccurrences": "课程和考试共 {count} 次",
   "@calendarSyncOccurrences": {"placeholders": {"count": {"type": "int"}}},
   "calendarSyncNoChanges": "本次无变更",
-  "calendarSyncSharedTime": "与桌面小组件共用时间",
-  "calendarSyncPermissions": "系统权限",
-  "calendarSyncPermissionsReady": "日历访问与定时同步均已允许",
   "calendarSyncCalendarNeeded": "需要日历访问权限",
-  "calendarSyncAlarmNeeded": "需要定时同步权限",
   "calendarSyncAlarmHint": "允许精确闹钟后，才能按时自动同步。",
   "calendarSyncGrantCalendar": "允许日历访问",
-  "calendarSyncGrantAlarm": "允许定时同步",
-  "calendarSyncAllowed": "已允许",
-  "calendarSyncNotAllowed": "未允许",
   "calendarSyncCalendarPurpose": "读写福大助手创建的日程",
-  "calendarSyncAlarmPurpose": "用于在设定时间自动同步",
   "calendarSyncHelp": "同步说明",
   "calendarSyncRecurrenceHint": "课程会生成重复日程。调课和停课只影响对应课次，再次同步不会重复添加。",
   "calendarSyncPauseHelp": "关闭同步或退出账号后，已有日程会保留。可在本页底部删除。",
@@ -1443,7 +1370,6 @@
   "themeCardRadius": "界面卡片圆角",
   "themeCourseRadius": "课程卡片圆角",
   "themeDividerWidth": "分割线宽度",
-  "themeScheduleColors": "课表颜色",
   "themeResetColor": "恢复默认",
   "themeColorHex": "十六进制颜色",
   "themeColorHexHelp": "#RRGGBB 或 #AARRGGBB",
@@ -1455,7 +1381,6 @@
   "themeSaved": "主题已保存并应用",
   "themeNameRequired": "主题名称需为 1 至 80 个字符",
   "themeColorInvalid": "输入 6 位或 8 位十六进制数",
-  "themeImageHelp": "分别设置浅色和深色背景图片",
   "academicChangeDetectedAt": "发现于 {time}（北京时间）",
   "@academicChangeDetectedAt": {"placeholders": {"time": {"type": "String"}}},
   "classroomUsage": "教室全天占用",
@@ -1468,7 +1393,6 @@
   "usageFree": "空闲",
   "usageAllFree": "全天无占用安排",
   "downloadLibrary": "已下载试卷",
-  "downloadLibrarySubtitle": "管理本地试卷、离线打开与分享",
   "downloadSearch": "搜索文件名",
   "downloadEmpty": "暂无已下载试卷",
   "downloadDelete": "删除文件",

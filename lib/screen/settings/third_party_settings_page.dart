@@ -5,7 +5,7 @@ import 'package:fzu_assistant/l10n/app_localizations.dart';
 import 'package:fzu_assistant/model/feature_access.dart';
 import 'package:fzu_assistant/service/settings/app_settings.dart';
 
-class ThirdPartySettingsPage extends HookWidget {
+class ThirdPartySettingsPage extends StatelessWidget {
   const ThirdPartySettingsPage({super.key});
   @override
   Widget build(BuildContext context) {

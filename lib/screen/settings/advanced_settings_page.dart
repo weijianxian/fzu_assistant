@@ -73,7 +73,6 @@ class AdvancedSettingsPage extends HookWidget {
                     textInputAction: TextInputAction.done,
                     onChanged: (v) => settings.githubProxyBaseUrl.value = v,
                     onSubmitted: (_) => normalizeProxyUrl(),
-                    onEditingComplete: normalizeProxyUrl,
                   ),
                 ),
               ),

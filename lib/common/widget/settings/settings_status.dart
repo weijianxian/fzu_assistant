@@ -6,13 +6,12 @@ class SettingsStatus extends StatelessWidget {
     required this.title,
     this.details = const [],
     this.action,
-    this.footer,
     this.isError = false,
   });
 
   final String title;
   final List<String> details;
-  final Widget? action, footer;
+  final Widget? action;
   final bool isError;
 
   @override
@@ -43,7 +42,6 @@ class SettingsStatus extends StatelessWidget {
               ),
             ),
           if (action != null) ...[const SizedBox(height: 12), action!],
-          if (footer != null) ...[const SizedBox(height: 8), footer!],
         ],
       ),
     );

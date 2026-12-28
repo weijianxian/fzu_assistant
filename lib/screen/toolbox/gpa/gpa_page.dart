@@ -24,7 +24,7 @@ class GpaPage extends HookWidget {
         refreshTime: result.updatedAt,
         hasData: gpa != null && gpa.data.isNotEmpty,
         emptyText: AppLocalizations.of(context)!.noGpaData,
-        child: gpa != null && gpa.data.isNotEmpty
+        child: gpa != null
             ? _buildContent(context, gpa)
             : const SizedBox.shrink(),
       ),

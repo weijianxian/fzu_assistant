@@ -263,28 +263,16 @@ class _CodePanel extends StatelessWidget {
                           children: [
                             AspectRatio(
                               aspectRatio: 1,
-                              child: bytes != null
-                                  ? BarcodeWidget.fromBytes(
-                                      barcode: Barcode.qrCode(
-                                        errorCorrectLevel:
-                                            BarcodeQRCorrectionLevel.medium,
-                                      ),
-                                      data: bytes,
-                                      padding: const EdgeInsets.all(16),
-                                      backgroundColor: Colors.white,
-                                      drawText: false,
-                                    )
-                                  : Center(
-                                      child: loading || error == null
-                                          ? const CircularProgressIndicator()
-                                          : Text(
-                                              error!,
-                                              textAlign: TextAlign.center,
-                                              style: const TextStyle(
-                                                color: Colors.black87,
-                                              ),
-                                            ),
-                                    ),
+                              child: BarcodeWidget.fromBytes(
+                                barcode: Barcode.qrCode(
+                                  errorCorrectLevel:
+                                      BarcodeQRCorrectionLevel.medium,
+                                ),
+                                data: bytes!,
+                                padding: const EdgeInsets.all(16),
+                                backgroundColor: Colors.white,
+                                drawText: false,
+                              ),
                             ),
                             if (library && user != null) ...[
                               const SizedBox(height: 16),
@@ -325,7 +313,7 @@ class _CodePanel extends StatelessWidget {
                     ],
                     SizedBox(
                       height: 44,
-                      child: error != null && bytes != null
+                      child: error != null
                           ? Center(
                               child: Text(
                                 error!,

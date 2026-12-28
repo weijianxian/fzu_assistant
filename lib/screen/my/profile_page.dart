@@ -62,7 +62,7 @@ class ProfilePage extends HookWidget {
     final body = loading.value
         ? const Center(child: CircularProgressIndicator())
         : error.value != null
-        ? Center(child: Text(l10n.loadingFailed(error.value ?? '')))
+        ? Center(child: Text(l10n.loadingFailed(error.value!)))
         : _buildContent(context, info.value!, username.value, handleAvatarTap);
 
     if (!showAppBar) {

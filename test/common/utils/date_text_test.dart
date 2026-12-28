@@ -13,10 +13,4 @@ void main() {
       expect(DateText.parseChineseDate('2024年13月40日'), isNull);
     });
   });
-
-  group('DateText.parseChineseDateOrEpoch', () {
-    test('falls back to epoch date', () {
-      expect(DateText.parseChineseDateOrEpoch(''), DateTime(1970));
-    });
-  });
 }
