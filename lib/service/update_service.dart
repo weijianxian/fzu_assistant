@@ -12,7 +12,13 @@ import 'package:fzu_assistant/common/utils/github_proxy.dart';
 import 'package:fzu_assistant/common/utils/update_utils.dart';
 import 'package:fzu_assistant/model/github_release.dart';
 
-enum VersionCompareResult { outdated, upToDate, skipped, permanentlySkipped }
+enum VersionCompareResult {
+  outdated,
+  upToDate,
+  skipped,
+  permanentlySkipped,
+  unknown,
+}
 
 enum InstallApkResult { started, permissionRequired, failed }
 
@@ -64,7 +70,7 @@ class UpdateService {
 
     final release = await fetchLatestRelease();
     if (release == null) {
-      return const UpdateCheckResult(VersionCompareResult.upToDate);
+      return const UpdateCheckResult(VersionCompareResult.unknown);
     }
 
     try {

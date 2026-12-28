@@ -97,6 +97,16 @@ class _AboutPageState extends State<AboutPage> {
           break;
         case VersionCompareResult.permanentlySkipped:
           break;
+        case VersionCompareResult.unknown:
+          if (!silent) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(AppLocalizations.of(context)!.updateCheckFailed),
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          }
+          break;
       }
     } catch (_) {
       if (!mounted) return;
